@@ -38,7 +38,6 @@ class RegionsTest {
         assertEquals(
             listOf(ProfessorEvent.ChooseRegion(listOf(Region.JOHTO, Region.HOENN, Region.UNOVA))),
             ProfessorEvents.pending(true, 120, afterSinnoh, openedAt = mapOf(Region.SINNOH to 50))
-                .filterNot { it is ProfessorEvent.LegendaryGifts }
         )
     }
 
@@ -72,6 +71,13 @@ class RegionsTest {
         assertFalse(Item.TIDAL_BELL in gifts(409))
         assertTrue(Item.TIDAL_BELL in gifts(410))
         assertEquals(410, RegionPath(all, opened).pokedexFor(Region.JOHTO, 160))
+        // Opened early, at 50: Dialga and Palkia still wait for 250, like with the old order
+        val early = setOf(Item.POKEDEX_KANTO, Item.POKEDEX_SINNOH)
+        fun sinnoh(count: Int) = ProfessorEvents.pending(true, count, early, openedAt = mapOf(Region.SINNOH to 50))
+            .flatMap { it.gifts }
+        assertFalse(Item.ADAMANT_ORB in sinnoh(120))
+        assertTrue(Item.ADAMANT_ORB in sinnoh(250))
+        assertEquals(250, RegionPath(early, mapOf(Region.SINNOH to 50)).pokedexFor(Region.SINNOH, 250))
         // A closed region is never far enough along
         assertFalse(RegionPath(emptySet()).progress(Region.JOHTO, 649) >= 0)
     }

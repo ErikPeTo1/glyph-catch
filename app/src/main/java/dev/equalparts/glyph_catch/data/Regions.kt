@@ -70,16 +70,17 @@ class RegionPath(owned: Set<Item>, private val openedAt: Map<Region, Int> = empt
 
     /**
      * What a region's own milestones (legendaries, rumors) count: species registered since it
-     * opened, on its original scale. With the old fixed order this is just the Pokédex size.
+     * opened, on its original scale, but never more than the Pokédex itself, so nothing comes
+     * sooner than with the old fixed order (where both are the same).
      */
     fun progress(region: Region, pokedexCount: Int): Int {
         if (region !in open) return Int.MIN_VALUE
-        return pokedexCount - (openedAt[region] ?: region.baseline) + region.baseline
+        return minOf(pokedexCount, pokedexCount - (openedAt[region] ?: region.baseline) + region.baseline)
     }
 
     /** The Pokédex size at which a region reaches [amount] of progress, or `null` while it's closed. */
     fun pokedexFor(region: Region, amount: Int): Int? =
-        if (region in open) amount - region.baseline + (openedAt[region] ?: region.baseline) else null
+        if (region in open) maxOf(amount, amount - region.baseline + (openedAt[region] ?: region.baseline)) else null
 }
 
 /**
