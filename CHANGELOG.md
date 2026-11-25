@@ -6,6 +6,7 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 
 ### New
 
+- Japanese: the whole app, with the official Japanese names and Pokédex entries. You can also pick Glyph Catch's language on its own in Android's app settings.
 - Choose your own path: after Kanto, each time a new region is due (at 50, 120, 200 and 300 species) Professor Oak asks which one you'd like to explore next, and its professor calls with the Pokédex. Legendaries and rumors count from when their region opened, so they keep their pace whatever order you pick, and never come sooner than they used to. Saves already under way keep the regions they have and choose the rest.
 - The mine: after 25 catches, Roark calls and sends you rock fragments, one every 10 catches (you can keep up to three). Dig them out with the pick and the hammer before the wall gives way. Every blow is saved, so you can put the phone down whenever you like.
 - Fossils from Kanto, Hoenn, Sinnoh and Unova come out of the mine, from the regions you have active. Ada, a scientist, brings them back to life in about an hour, and then they show up on the Glyph Matrix to catch, shiny odds included.
@@ -19,6 +20,7 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 ### Changed
 
 - Fossil Pokémon no longer appear in the wild: they only come from the mine.
+- In black and white, the widgets show each Pokémon's sprite without color, like the rest of the app, instead of the Glyph Matrix dots.
 - The Pokémon Breeder now shows up with your second region, whichever it is, and Oak's Exp. Share comes once every region is open.
 - The Bag is split into pockets (Evolution, Encounters, Fossils, Passive, Key items) with a fixed order that's the same in every language. Arrows or a sideways swipe flip through them one at a time, or you can see everything at once, as a grid or a list.
 

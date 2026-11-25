@@ -86,32 +86,21 @@ private fun loadSprite(
     color: Boolean,
     female: Boolean = false
 ): WidgetSprite? {
-    val resource = if (color) {
-        PokemonSpriteUtils.getColorResourceId(context, speciesId, shiny, form, female)
-    } else {
-        PokemonSpriteUtils.getMatrixResourceId(context, speciesId, form)
-    }
+    val resource = PokemonSpriteUtils.getColorResourceId(context, speciesId, shiny, form, female)
     if (resource == 0) return null
     val options = BitmapFactory.Options().apply { inScaled = false }
     val source = BitmapFactory.decodeResource(context.resources, resource, options) ?: return null
     // Keep the pixels crisp: scale small sprites up by whole steps, without filtering
     val factor = (SPRITE_PIXELS / source.width).coerceAtLeast(1)
     val scaled = if (factor > 1) source.scale(source.width * factor, source.height * factor, false) else source
-    // Shinies use the negative image in Glyph style, just like in the app and on the Glyph Matrix
-    return WidgetSprite(if (shiny && !color) scaled.inverted() else scaled)
+    // Black and white is the color sprite without saturation, like in the Pokémon's details
+    return WidgetSprite(if (color) scaled else scaled.desaturated())
 }
 
-private fun Bitmap.inverted(): Bitmap {
+private fun Bitmap.desaturated(): Bitmap {
     val out = createBitmap(width, height)
-    val invert = ColorMatrix(
-        floatArrayOf(
-            -1f, 0f, 0f, 0f, 255f,
-            0f, -1f, 0f, 0f, 255f,
-            0f, 0f, -1f, 0f, 255f,
-            0f, 0f, 0f, 1f, 0f
-        )
-    )
-    Canvas(out).drawBitmap(this, 0f, 0f, Paint().apply { colorFilter = ColorMatrixColorFilter(invert) })
+    val gray = ColorMatrix().apply { setSaturation(0f) }
+    Canvas(out).drawBitmap(this, 0f, 0f, Paint().apply { colorFilter = ColorMatrixColorFilter(gray) })
     return out
 }
 

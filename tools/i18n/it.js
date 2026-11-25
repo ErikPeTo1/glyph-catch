@@ -387,13 +387,13 @@ module.exports = {
     "Quando la batteria è quasi scarica possono apparire alcuni Pokémon di tipo Elettro. Tieni d'occhio il 10 %.",
     "Alcuni Pokémon escono solo di notte. Attento a Zubat e Hoothoot dopo il tramonto!",
     "La luna piena risveglia i Pokémon di tipo Folletto. Clefairy adora ballare al chiaro di luna!",
-    "I Pokémon antichi rigenerati dai fossili appaiono man mano che il Pokédex avanza.",
+    "I fossili vengono dalla miniera: Pedro ti manda frammenti di roccia e Ada riporta in vita ciò che scavi.",
     "Allena lo stesso compagno per più giorni di fila: alcuni Pokémon rispettano solo gli allenatori costanti.",
     "Catturare un Pokémon che hai già ti dà una Caramella Rara. Il Repellente li tiene lontani se vuoi solo quelli nuovi.",
     "A San Valentino, al Pokémon Day, a Capodanno e a San Giovanni si radunano Pokémon speciali. Tieni d'occhio il calendario!",
     "Ogni volta che catturi un Pokémon, potresti trovare un nuovo strumento nella Borsa.",
-    "I Pokémon baby come Pichu o Togepi nascono solo dalle Uova. Troverai le prime quando avrai il Pokédex di Johto. Puoi portarne tre alla volta, e si schiudono dopo qualche ora.",
-    "Ogni professore ti dà il Pokédex della sua regione man mano che il tuo cresce: Johto a 50 Pokémon, Hoenn a 120, Sinnoh a 200 e Unima a 300.",
+    "I Pokémon baby come Pichu o Togepi nascono solo dalle Uova. Quando apri la tua seconda regione si fa vivo un allevatore di Pokémon. Puoi portarne tre alla volta, e si schiudono in poche ore.",
+    "Man mano che il tuo Pokédex cresce, Professor Oak ti fa scegliere la prossima regione: a 50, 120, 200 e 300 Pokémon. Poi il professore di quella regione ti chiama con il suo Pokédex.",
     "Tocca il telefono in alto nella schermata Home per aprire il Pokégear. Un punto rosso vuol dire che un professore ha qualcosa per te; altrimenti ti dirà come va il tuo Pokédex e le ultime voci.",
     "Alcuni Pokémon leggendari non appaiono senza il loro strumento chiave, come il Biglietto Eone. Quando senti la loro voce, il loro professore te lo tiene da parte sul Pokégear.",
     "Un Pokémon leggendario liberato può apparire di nuovo, uno alla volta. Bella notizia per i cacciatori di cromatici: un leggendario è cromatico 1 volta su 32!",
@@ -401,7 +401,7 @@ module.exports = {
     "Completa il Pokédex Nazionale e il Professor Oak ti ricompenserà con il Cromamuleto.",
     "Lasci il telefono in carica? I Pokémon di tipo Elettro come Pikachu, Magnemite o Shinx gli si radunano intorno.",
     "Tieni premuta la schermata Home per aggiungere i widget di Glyph Catch: la tua squadra o i Pokémon in attesa sulla tua Glyph Matrix. Scegli i loro sfondi in Impostazioni → Aspetto.",
-    "Aggiungi fino a sei preferiti alla squadra dalla scheda di ogni Pokémon. Con il Condividi Esp., il regalo del Professor Oak quando arrivi a Unima, tutta la squadra riceve esperienza.",
+    "Aggiungi fino a sei preferiti alla tua squadra dai dettagli di ogni Pokémon. Con il Condividi Esp., il regalo di Professor Oak quando tutte le regioni sono aperte, tutta la squadra ottiene esperienza.",
     "Alcuni sfondi dei box del PC sono bloccati: ognuno è un obiettivo, come catturare un Pikachu o far schiudere 10 Uova. Li trovi in Impostazioni → Aspetto.",
     "Senza Pokémon selvatici in giro, la tua Glyph Matrix può mostrare un compagno al posto dell’orologio. Sceglilo con «Mostra sulla Glyph Matrix» nella sua scheda.",
     "Ogni cattura di una specie conta per la sua catena cromatica: a 10, 25 e 50 catture il suo cromatico diventa più probabile. La scheda di ogni Pokémon mostra a che punto sei.",
@@ -409,6 +409,6 @@ module.exports = {
     "Poco dopo il Pokédex di Sinnoh, un Pigliamosche ti regala il Miele. Spalmalo dallo Zaino e per un’ora arriveranno Pokémon golosi come Combee o Heracross.",
     "Accendi un Incenso e i Pokémon appariranno due volte più in fretta per un’ora. Si vince con le missioni o a volte catturando un Pokémon.",
     "A 150 specie, il commesso ti porta il Superrepellente: si avvicinano solo i Pokémon che non hai nel PC. I leggendari non si spaventano mai con un repellente.",
-    "Tieni i tuoi preferiti in squadra e allenali. Con molta amicizia si allenano di più, e alcune specie si evolvono solo grazie a essa."
+    "Tieni i tuoi preferiti in squadra e allenali. Con molta amicizia si allenano di più, e alcune specie si evolvono solo grazie a essa.",
   ]
 };

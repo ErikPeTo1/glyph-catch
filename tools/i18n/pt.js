@@ -393,13 +393,13 @@ module.exports = {
     "Quando a bateria está acabando, certos Pokémon do tipo Elétrico podem aparecer. Fique de olho abaixo de 10 %.",
     "Alguns Pokémon só saem à noite. Cuidado com Zubat e Hoothoot quando escurece!",
     "A lua cheia desperta os Pokémon do tipo Fada. Clefairy adora dançar sob o luar!",
-    "Pokémon antigos restaurados de fósseis aparecem conforme sua Pokédex avança.",
+    "Os fósseis vêm da mina: Roark te manda fragmentos de rocha, e a Ada traz de volta à vida o que você desenterrar.",
     "Treine o mesmo parceiro vários dias seguidos: alguns Pokémon só respeitam treinadores dedicados.",
     "Capturar um Pokémon que você já tem dá um Doce Raro. O Repelente os afasta se você só quiser novos.",
     "No Dia dos Namorados, no Dia de Pokémon, no Ano-Novo e no São João se reúnem Pokémon especiais. Fique de olho no calendário!",
     "Toda vez que você captura um Pokémon, pode encontrar um item novo na Mochila.",
-    "Pokémon bebês como Pichu ou Togepi só nascem de Ovos. Você vai encontrar os primeiros quando tiver a Pokédex de Johto. Dá para levar três ao mesmo tempo, e eles chocam depois de algumas horas.",
-    "Cada professor te dá a Pokédex da região dele conforme a sua cresce: Johto com 50 Pokémon, Hoenn com 120, Sinnoh com 200 e Unova com 300.",
+    "Pokémon bebês como Pichu ou Togepi só nascem de Ovos. Um criador de Pokémon aparece quando você abre sua segunda região. Você pode levar três de cada vez, e eles chocam em algumas horas.",
+    "Conforme sua Pokédex cresce, o Professor Carvalho deixa você escolher a próxima região: com 50, 120, 200 e 300 Pokémon. Depois, o professor dessa região liga com a Pokédex dela.",
     "Toque no telefone no topo da tela inicial para abrir o Pokégear. Um ponto vermelho quer dizer que um professor tem algo para você; se não, ele conta como vai sua Pokédex e os últimos rumores.",
     "Alguns Pokémon lendários não aparecem sem o item-chave deles, como o Eon Ticket. Quando você ouve o rumor, o professor deles guarda o item para você no Pokégear.",
     "Um Pokémon lendário que você soltar pode aparecer de novo, um de cada vez. Boa notícia para os caçadores de brilhantes: um lendário é brilhante 1 em cada 32 vezes!",
@@ -407,7 +407,7 @@ module.exports = {
     "Complete a Pokédex Nacional e o Professor Carvalho vai te recompensar com o Shiny Charm.",
     "Deixou o celular carregando? Pokémon do tipo Elétrico, como Pikachu, Magnemite ou Shinx, se juntam por perto.",
     "Toque e segure a tela inicial para adicionar os widgets do Glyph Catch: sua equipe ou os Pokémon esperando na sua Glyph Matrix. Escolha os fundos em Ajustes → Aparência.",
-    "Adicione até seis favoritos à sua equipe pela ficha de cada Pokémon. Com o Exp. Share, o presente do Professor Carvalho quando você chega a Unova, toda a equipe ganha experiência.",
+    "Adicione até seis favoritos à sua equipe pelos detalhes de cada Pokémon. Com o Exp. Share, o presente do Professor Carvalho quando todas as regiões estão abertas, toda a equipe ganha experiência.",
     "Alguns fundos das caixas do PC estão bloqueados: cada um é uma conquista, como capturar um Pikachu ou chocar 10 Ovos. Eles ficam em Ajustes → Aparência.",
     "Sem Pokémon selvagens por perto, sua Glyph Matrix pode mostrar um companheiro no lugar do relógio. Escolha-o com \"Mostrar na Glyph Matrix\" na ficha dele.",
     "Cada captura de uma espécie conta para a corrente brilhante dela: com 10, 25 e 50 capturas o brilhante fica mais provável. A ficha de cada Pokémon mostra quanto falta.",
@@ -415,6 +415,6 @@ module.exports = {
     "Pouco depois da Pokédex de Sinnoh, um Caçador de Insetos te dá Honey. Espalhe pela Mochila e, durante uma hora, virão Pokémon gulosos como Combee ou Heracross.",
     "Acenda um Incense e os Pokémon aparecem duas vezes mais rápido durante uma hora. Dá para ganhar em missões ou às vezes ao capturar um Pokémon.",
     "Com 150 espécies, o vendedor te traz o Super Repel: só se aproximam os Pokémon que você não tem no PC. Lendários nunca se assustam com repelentes.",
-    "Leve seus favoritos na equipe e treine eles. Com muita amizade eles treinam com mais vontade, e algumas espécies só evoluem graças a ela."
+    "Leve seus favoritos na equipe e treine eles. Com muita amizade eles treinam com mais vontade, e algumas espécies só evoluem graças a ela.",
   ]
 };
