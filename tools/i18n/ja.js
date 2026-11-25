@@ -338,7 +338,7 @@ module.exports = {
     stats_shinies: "色違いの種類",
     stats_chart_title: "ロックを解除しなかった時間",
     stats_catches_short: "%1$d匹捕獲",
-    home_stats_label: "今日ロックを解除しなかった時間",
+    home_stats_label: "今日のロック時間",
     home_missions_label: "ミッション",
     home_missions_ready: "%1$d件受け取れる！",
     home_update_banner: "バージョン%1$sが公開されています",

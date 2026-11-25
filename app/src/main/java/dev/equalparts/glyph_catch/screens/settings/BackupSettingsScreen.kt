@@ -1,5 +1,6 @@
 package dev.equalparts.glyph_catch.screens.settings
 
+import android.text.format.DateFormat
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -130,7 +131,10 @@ fun BackupSettingsScreen(modifier: Modifier) {
 
     pendingImport?.let { save ->
         val summary = SaveBackup.summary(save)
-        val exportedAt = SimpleDateFormat("dd MMM yyyy HH:mm", Locale.getDefault()).format(Date(save.exportedAt))
+        val exportedAt = SimpleDateFormat(
+            DateFormat.getBestDateTimePattern(Locale.getDefault(), "dMMMyyyyHHmm"),
+            Locale.getDefault()
+        ).format(Date(save.exportedAt))
         AlertDialog(
             onDismissRequest = { if (!busy) pendingImport = null },
             title = { Text(stringResource(R.string.settings_backup_import_confirm_title)) },

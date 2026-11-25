@@ -1,6 +1,7 @@
 package dev.equalparts.glyph_catch.screens
 
 import android.content.Intent
+import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -907,7 +908,10 @@ private fun HomeStatusBanner(
 @Composable
 private fun RecentCatchCard(pokemon: CaughtPokemon, referenceTimeMillis: Long, onClick: () -> Unit) {
     val species = Pokemon[pokemon.speciesId]
-    val dateFormat = remember { SimpleDateFormat("MMM dd", Locale.getDefault()) }
+    val dateFormat =
+        remember {
+            SimpleDateFormat(DateFormat.getBestDateTimePattern(Locale.getDefault(), "MMMd"), Locale.getDefault())
+        }
     val showNewBadge = remember(pokemon.caughtAt, referenceTimeMillis) {
         pokemon.isRecent(referenceTimeMillis)
     }

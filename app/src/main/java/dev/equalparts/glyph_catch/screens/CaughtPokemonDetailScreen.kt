@@ -1,5 +1,6 @@
 package dev.equalparts.glyph_catch.screens
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -498,7 +499,13 @@ private fun CaptureDetails(pokemon: CaughtPokemon, pokemonDao: PokemonDao) {
     val species = Pokemon[pokemon.speciesId]
     val formsFound by remember(pokemon.speciesId) { pokemonDao.watchFormsFound(pokemon.speciesId) }
         .collectAsStateWithLifecycle(emptyList())
-    val dateFormat = remember { SimpleDateFormat("MMM dd, yyyy HH:mm", Locale.getDefault()) }
+    val dateFormat =
+        remember {
+            SimpleDateFormat(
+                DateFormat.getBestDateTimePattern(Locale.getDefault(), "MMMdyyyyHHmm"),
+                Locale.getDefault()
+            )
+        }
     val appearedAtFormatted = remember(pokemon.spawnedAt) {
         pokemon.spawnedAt.takeIf { it > 0L }?.let { Date(it) }?.let(dateFormat::format)
     }

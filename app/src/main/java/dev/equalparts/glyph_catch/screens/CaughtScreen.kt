@@ -1,5 +1,6 @@
 package dev.equalparts.glyph_catch.screens
 
+import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -492,7 +493,13 @@ fun CaughtPokemonCard(
     isSelected: Boolean = false
 ) {
     val species = Pokemon[pokemon.speciesId]!!
-    val dateFormat = remember { SimpleDateFormat("MMM dd, yyyy HH:mm", Locale.getDefault()) }
+    val dateFormat =
+        remember {
+            SimpleDateFormat(
+                DateFormat.getBestDateTimePattern(Locale.getDefault(), "MMMdyyyyHHmm"),
+                Locale.getDefault()
+            )
+        }
     val formattedDate = remember(pokemon.caughtAt) { dateFormat.format(Date(pokemon.caughtAt)) }
     val dimmed = isSelecting && pokemon.isProtected
 
