@@ -318,9 +318,9 @@
     <string name="item_exp_share_description">Un regalo del Professor Oak. Finché il telefono è bloccato, tutta la squadra riceve esperienza, un po’ meno del Pokémon che stai allenando.</string>
     <string name="item_helix_fossil_name">Helixfossile</string>
     <string name="item_dome_fossil_name">Domofossile</string>
-    <string name="item_old_amber_name">Ambra Antica</string>
+    <string name="item_old_amber_name">Ambra antica</string>
     <string name="item_root_fossil_name">Radifossile</string>
-    <string name="item_claw_fossil_name">Unghiafossile</string>
+    <string name="item_claw_fossil_name">Fossilunghia</string>
     <string name="item_skull_fossil_name">Fossilcranio</string>
     <string name="item_armor_fossil_name">Fossilscudo</string>
     <string name="item_cover_fossil_name">Fossiltappo</string>
