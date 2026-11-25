@@ -27,6 +27,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -165,7 +166,9 @@ private fun NpcEventHost(db: PokemonDatabase, preferencesManager: PreferencesMan
         preferencesManager.eeveeGiftReceived,
         preferencesManager.minerMet,
         preferencesManager.scientistMet,
-        preferencesManager.regionPath(inBag)
+        preferencesManager.regionPath(inBag),
+        japaneseThanks = !preferencesManager.japaneseThanked &&
+            LocalConfiguration.current.locales[0].language == "ja"
     )
         .firstOrNull { it !in finished } ?: return
 

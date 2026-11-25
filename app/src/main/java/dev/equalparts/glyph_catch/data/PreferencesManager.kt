@@ -133,6 +133,11 @@ class PreferencesManager(context: Context) {
         get() = SpawnPace.entries.getOrNull(prefs.getInt(KEY_SPAWN_PACE, 0)) ?: SpawnPace.FAST
         set(value) = prefs.edit { putInt(KEY_SPAWN_PACE, value.ordinal) }
 
+    /** Whether Erik has called the players who use the app in Japanese (see NpcEvent.JapaneseThanks). */
+    var japaneseThanked: Boolean
+        get() = prefs.getBoolean(KEY_JAPANESE_THANKED, false)
+        set(value) = prefs.edit { putBoolean(KEY_JAPANESE_THANKED, value) }
+
     /** Whether the developer's call about the anonymous stats has come. */
     var developerCalled: Boolean
         get() = prefs.getBoolean(KEY_DEVELOPER_CALLED, false)
@@ -820,6 +825,7 @@ class PreferencesManager(context: Context) {
         private const val KEY_STURDY_WALL = "sturdy_wall"
         private const val KEY_REGION_OPENED_AT = "region_opened_at"
         private const val KEY_CHOSEN_REGION = "chosen_region"
+        private const val KEY_JAPANESE_THANKED = "japanese_thanked"
         private const val KEY_CATCH_COUNTS = "catch_counts"
         private const val KEY_NPC_VARIANT_PREFIX = "npc_variant_female_"
         private const val KEY_HIDDEN_SETTINGS_UNLOCKED = "hidden_settings_unlocked"

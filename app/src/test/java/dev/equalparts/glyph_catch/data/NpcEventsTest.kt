@@ -78,4 +78,19 @@ class NpcEventsTest {
         assertEquals(now + 30_000L, Revival.hurriedReadyAt(now + 30_000L, now))
         assertEquals(0.5f, Revival.progress(0L, 100L, 50L))
     }
+
+    @Test
+    fun `only players in Japanese get Erik's call about the translation, after the Eevee`() {
+        fun calls(japanese: Boolean, eevee: Boolean) = NpcEvents.pending(
+            caughtEver = 10,
+            pokedexCount = 10,
+            inBag = emptySet(),
+            breederMet = false,
+            eeveeReceived = eevee,
+            japaneseThanks = japanese
+        )
+        assertTrue(NpcEvent.JapaneseThanks in calls(japanese = true, eevee = true))
+        assertFalse(NpcEvent.JapaneseThanks in calls(japanese = false, eevee = true))
+        assertFalse(NpcEvent.JapaneseThanks in calls(japanese = true, eevee = false))
+    }
 }

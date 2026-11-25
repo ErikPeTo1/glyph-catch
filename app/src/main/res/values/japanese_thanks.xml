@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Erik's call for players who use the app in Japanese. Not translated on purpose -->
+<resources>
+    <string name="developer_japanese_1">Hello? It\'s Erik, the one behind Glyph Catch. Thank you so much for playing in Japanese!</string>
+    <string name="developer_japanese_2">To be honest, I don\'t speak Japanese, and I didn\'t do this translation myself.</string>
+    <string name="developer_japanese_3">So if you spot any typo or anything that doesn\'t make sense, please tell me: on the Glyph Catch thread in the Nothing Community, by email (erikpeto02@gmail.com) or wherever you like.</string>
+    <string name="developer_japanese_4">I\'ll keep working so everyone can enjoy it. Thank you!</string>
+</resources>

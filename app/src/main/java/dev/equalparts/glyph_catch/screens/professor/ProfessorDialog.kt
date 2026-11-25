@@ -367,6 +367,12 @@ object NpcScripts {
             DialoguePage(context.getString(R.string.collector_intro_2)),
             DialoguePage(context.getString(R.string.professor_number))
         )
+        NpcEvent.JapaneseThanks -> listOf(
+            R.string.developer_japanese_1,
+            R.string.developer_japanese_2,
+            R.string.developer_japanese_3,
+            R.string.developer_japanese_4
+        ).map { DialoguePage(context.getString(it)) }
         NpcEvent.Developer -> {
             val preferences = PreferencesManager(context)
             listOf(

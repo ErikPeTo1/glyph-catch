@@ -53,6 +53,9 @@ sealed class NpcEvent(val gift: Item?) {
     /** After a few catches, a mysterious call: the developer asks whether to share anonymous stats. */
     data object Developer : NpcEvent(null)
 
+    /** For those playing in Japanese: thanks, and a word that Erik doesn't speak it, so they can report mistakes. */
+    data object JapaneseThanks : NpcEvent(null)
+
     /**
      * After the first few catches, the developer calls with an Eevee: something special early on, and a use for
      * the evolution stones every new player starts with.
@@ -90,7 +93,8 @@ object NpcEvents {
         eeveeReceived: Boolean = true,
         minerMet: Boolean = true,
         scientistMet: Boolean = true,
-        regionPath: RegionPath? = null
+        regionPath: RegionPath? = null,
+        japaneseThanks: Boolean = false
     ): List<NpcEvent> = buildList {
         if (!eeveeReceived && caughtEver >= EEVEE_GIFT_CATCHES) add(NpcEvent.EeveeGift)
         ROD_UNLOCK_COUNTS.forEach { (rod, count) ->
@@ -107,6 +111,8 @@ object NpcEvents {
         if (breederMet && !collectorMet) add(NpcEvent.Collector)
         // Whoever hasn't had the Eevee yet gets asked during that call instead
         if (!developerCalled && eeveeReceived && caughtEver >= DEVELOPER_CALL_CATCHES) add(NpcEvent.Developer)
+        // After the Eevee, so the first call a new player gets is still the welcome one
+        if (japaneseThanks && eeveeReceived) add(NpcEvent.JapaneseThanks)
         if (!minerMet && caughtEver >= MiningConfig.MINER_CALL_CATCHES) add(NpcEvent.Miner)
         if (!scientistMet && inBag.any { it.isFossil }) add(NpcEvent.Scientist)
     }
@@ -117,7 +123,7 @@ object NpcEvents {
         NpcEvent.Breeder -> if (preferences.npcVariantFemale(BREEDER)) Npc.BREEDER_F else Npc.BREEDER_M
         NpcEvent.Honey -> Npc.BUG_CATCHER
         NpcEvent.Collector -> Npc.COLLECTOR
-        NpcEvent.Developer -> Npc.DEVELOPER
+        NpcEvent.Developer, NpcEvent.JapaneseThanks -> Npc.DEVELOPER
         NpcEvent.EeveeGift -> Npc.DEVELOPER
         NpcEvent.Miner -> Npc.MINER
         NpcEvent.Scientist -> Npc.SCIENTIST
@@ -135,6 +141,7 @@ object NpcEvents {
             NpcEvent.SuperRepel, NpcEvent.Honey -> Unit
             NpcEvent.Collector -> preferences.collectorMet = true
             NpcEvent.Developer -> preferences.developerCalled = true
+            NpcEvent.JapaneseThanks -> preferences.japaneseThanked = true
             NpcEvent.Miner -> {
                 preferences.minerMet = true
                 preferences.miningFragments += 1
