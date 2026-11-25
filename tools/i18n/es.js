@@ -157,6 +157,8 @@ module.exports = {
     form_trash: 'Tronco Basura',
     form_west: 'Mar Oeste',
     form_east: 'Mar Este',
+    form_white: 'Blanco',
+    form_black: 'Negro',
     settings_backup_title: 'Datos y privacidad',
     settings_section_backup_description: 'Guarda tu progreso y elige si compartir estadísticas anónimas',
     settings_backup_export_title: 'Exportar progreso',

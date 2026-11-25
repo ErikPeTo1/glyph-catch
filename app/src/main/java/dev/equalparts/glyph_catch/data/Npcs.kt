@@ -5,8 +5,6 @@ import androidx.annotation.StringRes
 import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.gameplay.CatchRecorder
 import dev.equalparts.glyph_catch.gameplay.PersistentSpawn
-import dev.equalparts.glyph_catch.util.EventHelpers
-import kotlin.random.Random
 
 /**
  * People who show up once to hand over an item. The clerk and the breeder are a man or a woman
@@ -24,7 +22,13 @@ enum class Npc(@param:DrawableRes val sprite: Int, @param:StringRes val nameRes:
     COLLECTOR(R.drawable.npc_collector, R.string.npc_collector),
 
     /** An unknown number: the developer, asking about the anonymous stats. */
-    DEVELOPER(R.drawable.npc_unknown, R.string.npc_unknown_number)
+    DEVELOPER(R.drawable.npc_unknown, R.string.npc_unknown_number),
+
+    /** On the Pokégear once he calls: sends the rock fragments dug in the mine. */
+    MINER(R.drawable.npc_miner, R.string.npc_miner),
+
+    /** On the Pokégear once you find a fossil: revives it. */
+    SCIENTIST(R.drawable.npc_scientist, R.string.npc_scientist)
 }
 
 sealed class NpcEvent(val gift: Item?) {
@@ -54,13 +58,21 @@ sealed class NpcEvent(val gift: Item?) {
      * the evolution stones every new player starts with.
      */
     data object EeveeGift : NpcEvent(null)
+
+    /** After some catches, the miner calls with a first rock fragment and sends more as you keep catching. */
+    data object Miner : NpcEvent(null)
+
+    /** With the first fossil in the Bag, the scientist who revives them introduces herself. */
+    data object Scientist : NpcEvent(null)
 }
 
 object NpcEvents {
     val ROD_UNLOCK_COUNTS = listOf(Item.OLD_ROD to 15, Item.GOOD_ROD to 45, Item.SUPER_ROD to 100)
     const val REPEL_UNLOCK_SPECIES_COUNT = 50
     const val SUPER_REPEL_UNLOCK_SPECIES_COUNT = 150
-    val HONEY_UNLOCK_SPECIES_COUNT = Region.SINNOH.unlockAt + 5
+
+    /** Five species after Sinnoh opens, on Sinnoh's own scale (see [RegionPath.progress]). */
+    val HONEY_UNLOCK_SPECIES_COUNT = Region.SINNOH.baseline + 5
     const val DEVELOPER_CALL_CATCHES = 10
     const val EEVEE_GIFT_CATCHES = 5
 
@@ -75,7 +87,10 @@ object NpcEvents {
         breederMet: Boolean,
         collectorMet: Boolean = true,
         developerCalled: Boolean = true,
-        eeveeReceived: Boolean = true
+        eeveeReceived: Boolean = true,
+        minerMet: Boolean = true,
+        scientistMet: Boolean = true,
+        regionPath: RegionPath? = null
     ): List<NpcEvent> = buildList {
         if (!eeveeReceived && caughtEver >= EEVEE_GIFT_CATCHES) add(NpcEvent.EeveeGift)
         ROD_UNLOCK_COUNTS.forEach { (rod, count) ->
@@ -83,13 +98,17 @@ object NpcEvents {
         }
         if (Item.REPEL !in inBag && pokedexCount >= REPEL_UNLOCK_SPECIES_COUNT) add(NpcEvent.Repel)
         if (Item.SUPER_REPEL !in inBag && pokedexCount >= SUPER_REPEL_UNLOCK_SPECIES_COUNT) add(NpcEvent.SuperRepel)
-        if (Item.HONEY !in inBag && Item.POKEDEX_SINNOH in inBag && pokedexCount >= HONEY_UNLOCK_SPECIES_COUNT) {
+        val sinnoh = regionPath?.progress(Region.SINNOH, pokedexCount) ?: pokedexCount
+        if (Item.HONEY !in inBag && Item.POKEDEX_SINNOH in inBag && sinnoh >= HONEY_UNLOCK_SPECIES_COUNT) {
             add(NpcEvent.Honey)
         }
-        if (!breederMet && Item.POKEDEX_JOHTO in inBag) add(NpcEvent.Breeder)
+        // With the second region, whichever it is (Johto used to always come second)
+        if (!breederMet && REGION_POKEDEXES.any { it in inBag }) add(NpcEvent.Breeder)
         if (breederMet && !collectorMet) add(NpcEvent.Collector)
         // Whoever hasn't had the Eevee yet gets asked during that call instead
         if (!developerCalled && eeveeReceived && caughtEver >= DEVELOPER_CALL_CATCHES) add(NpcEvent.Developer)
+        if (!minerMet && caughtEver >= MiningConfig.MINER_CALL_CATCHES) add(NpcEvent.Miner)
+        if (!scientistMet && inBag.any { it.isFossil }) add(NpcEvent.Scientist)
     }
 
     fun npcFor(event: NpcEvent, preferences: PreferencesManager): Npc = when (event) {
@@ -100,6 +119,8 @@ object NpcEvents {
         NpcEvent.Collector -> Npc.COLLECTOR
         NpcEvent.Developer -> Npc.DEVELOPER
         NpcEvent.EeveeGift -> Npc.DEVELOPER
+        NpcEvent.Miner -> Npc.MINER
+        NpcEvent.Scientist -> Npc.SCIENTIST
     }
 
     suspend fun complete(event: NpcEvent, db: PokemonDatabase, preferences: PreferencesManager) {
@@ -114,6 +135,11 @@ object NpcEvents {
             NpcEvent.SuperRepel, NpcEvent.Honey -> Unit
             NpcEvent.Collector -> preferences.collectorMet = true
             NpcEvent.Developer -> preferences.developerCalled = true
+            NpcEvent.Miner -> {
+                preferences.minerMet = true
+                preferences.miningFragments += 1
+            }
+            NpcEvent.Scientist -> preferences.scientistMet = true
             NpcEvent.EeveeGift -> {
                 // The same call asks about the stats, so there's no second one
                 preferences.developerCalled = true
@@ -137,9 +163,6 @@ object NpcEvents {
     private suspend fun giveEevee(db: PokemonDatabase, preferences: PreferencesManager) {
         if (preferences.eeveeGiftReceived) return
         preferences.eeveeGiftReceived = true
-        val firstShiny = db.pokemonDao().getShinyPokedexSpeciesIds().isEmpty()
-        val chain = preferences.shinyChainCounts[EEVEE] ?: 0
-        val odds = EventHelpers.wildShinyOdds(EventHelpers.shinyMultiplier(EEVEE, chain, firstShiny))
         val owned = db.inventoryDao().getAllItems()
             .filter { it.quantity > 0 }
             .mapNotNull { Item.entries.getOrNull(it.itemId) }
@@ -154,7 +177,7 @@ object NpcEvents {
                 isSpecial = false,
                 isConditional = false,
                 screenOffDurationMinutes = 0,
-                isShiny = Random.nextInt(odds) == 0
+                isShiny = Revival.rollShiny(db, preferences, EEVEE)
             ),
             canSpawn = { canSpawnSpecies(it, owned, regions) }
         )

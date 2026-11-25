@@ -40,6 +40,7 @@ import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.Region
 import dev.equalparts.glyph_catch.data.descriptionRes
 import dev.equalparts.glyph_catch.data.effectDurationMinutes
+import dev.equalparts.glyph_catch.data.isFossil
 import dev.equalparts.glyph_catch.data.isKeyItem
 import dev.equalparts.glyph_catch.data.isUsedUp
 import dev.equalparts.glyph_catch.data.nameRes
@@ -94,6 +95,8 @@ fun InventoryItemContent(
             initial = preferencesManager.expShareEnabled
         ) { on -> preferencesManager.expShareEnabled = on }
         item.isKeyItem -> Unit
+        // Fossils and the Max Revive are taken to Ada in the Pokégear, not used on a Pokémon
+        item.isFossil || item == Item.MAX_REVIVE -> Unit
         else -> UseOnPokemonButton(name, quantity) { onSelectPokemonClick(item) }
     }
 }
@@ -286,7 +289,7 @@ private suspend fun activateItem(db: PokemonDatabase, item: Item, durationMinute
  * Key items explain who gave them and what they're for.
  */
 @Composable
-private fun itemDescription(item: Item): String {
+internal fun itemDescription(item: Item): String {
     val pokedexRegion = Region.ofPokedex(item)
     return when {
         pokedexRegion != null -> stringResource(

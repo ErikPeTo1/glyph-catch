@@ -207,6 +207,24 @@ class PreferencesManager(context: Context) {
             ?.let { runCatching { json.decodeFromString<Map<Int, Int>>(it) }.getOrNull() }
             .orEmpty()
 
+    /** The Pokédex size when each region opened (by name), for [RegionPath]. */
+    var regionOpenedAt: Map<Region, Int>
+        get() = prefs.getString(KEY_REGION_OPENED_AT, null)
+            ?.let { runCatching { json.decodeFromString<Map<String, Int>>(it) }.getOrNull() }
+            .orEmpty()
+            .mapNotNull { (name, count) -> Region.entries.firstOrNull { it.name == name }?.let { it to count } }
+            .toMap()
+        set(value) = prefs.edit {
+            putString(KEY_REGION_OPENED_AT, json.encodeToString(value.mapKeys { it.key.name }))
+        }
+
+    /** The region the player told Oak they want next, until its professor calls. */
+    var chosenRegion: Region?
+        get() = prefs.getString(KEY_CHOSEN_REGION, null)?.let { name -> Region.entries.firstOrNull { it.name == name } }
+        set(value) = prefs.edit { putString(KEY_CHOSEN_REGION, value?.name) }
+
+    fun regionPath(owned: Set<Item>): RegionPath = RegionPath(owned, regionOpenedAt)
+
     fun addCatch(speciesId: Int) {
         val counts = catchCounts.toMutableMap()
         counts[speciesId] = (counts[speciesId] ?: 0) + 1
@@ -247,6 +265,16 @@ class PreferencesManager(context: Context) {
         get() = prefs.getBoolean(KEY_CAUGHT_GRID_VIEW, false)
         set(value) = prefs.edit { putBoolean(KEY_CAUGHT_GRID_VIEW, value) }
 
+    /** The Bag shows items in a 3-column grid (the default) instead of a list. */
+    var bagGridView: Boolean
+        get() = prefs.getBoolean(KEY_BAG_GRID_VIEW, true)
+        set(value) = prefs.edit { putBoolean(KEY_BAG_GRID_VIEW, value) }
+
+    /** The mine wall takes twice the cracks before it gives way. */
+    var sturdyWall: Boolean
+        get() = prefs.getBoolean(KEY_STURDY_WALL, false)
+        set(value) = prefs.edit { putBoolean(KEY_STURDY_WALL, value) }
+
     /** The Pokémon Breeder has explained how Eggs work. */
     var breederMet: Boolean
         get() = prefs.getBoolean(KEY_BREEDER_MET, false)
@@ -256,6 +284,50 @@ class PreferencesManager(context: Context) {
     var collectorMet: Boolean
         get() = prefs.getBoolean(KEY_COLLECTOR_MET, false)
         set(value) = prefs.edit { putBoolean(KEY_COLLECTOR_MET, value) }
+
+    /** The miner has called and sends rock fragments from now on. */
+    var minerMet: Boolean
+        get() = prefs.getBoolean(KEY_MINER_MET, false)
+        set(value) = prefs.edit { putBoolean(KEY_MINER_MET, value) }
+
+    /** Rock fragments waiting to be dug, not counting the one already started. */
+    var miningFragments: Int
+        get() = prefs.getInt(KEY_MINING_FRAGMENTS, 0)
+        set(value) = prefs.edit { putInt(KEY_MINING_FRAGMENTS, value) }
+
+    /** The fragment being dug, saved after every hit so leaving never loses anything. */
+    var miningDig: Dig?
+        get() = prefs.getString(KEY_MINING_DIG, null)
+            ?.let { runCatching { json.decodeFromString<Dig>(it) }.getOrNull() }
+        set(value) = prefs.edit {
+            if (value == null) remove(KEY_MINING_DIG) else putString(KEY_MINING_DIG, json.encodeToString(value))
+        }
+
+    /** The scientist who revives fossils is in the Pokégear. */
+    var scientistMet: Boolean
+        get() = prefs.getBoolean(KEY_SCIENTIST_MET, false)
+        set(value) = prefs.edit { putBoolean(KEY_SCIENTIST_MET, value) }
+
+    /** The fossil being revived (0: none), when it started and when it's ready. */
+    var reviveSpecies: Int
+        get() = prefs.getInt(KEY_REVIVE_SPECIES, 0)
+        set(value) = prefs.edit { putInt(KEY_REVIVE_SPECIES, value) }
+
+    var reviveStartedAt: Long
+        get() = prefs.getLong(KEY_REVIVE_STARTED_AT, 0L)
+        set(value) = prefs.edit { putLong(KEY_REVIVE_STARTED_AT, value) }
+
+    var reviveReadyAt: Long
+        get() = prefs.getLong(KEY_REVIVE_READY_AT, 0L)
+        set(value) = prefs.edit { putLong(KEY_REVIVE_READY_AT, value) }
+
+    /**
+     * How a reviving fossil shows on the Glyph Matrix: [PROGRESS_RING] around the clock,
+     * [PROGRESS_NOTHING] (the system draws the notification's progress bar) or [PROGRESS_OFF].
+     */
+    var matrixProgress: String
+        get() = prefs.getString(KEY_MATRIX_PROGRESS, null) ?: PROGRESS_RING
+        set(value) = prefs.edit { putString(KEY_MATRIX_PROGRESS, value) }
 
     /** Whether a character (clerk, breeder) is a woman in this save; chosen at random once. */
     fun npcVariantFemale(npc: String): Boolean {
@@ -681,6 +753,9 @@ class PreferencesManager(context: Context) {
         const val IDLE_CLOCK = "clock"
         const val IDLE_COMPANION = "companion"
         const val IDLE_NONE = "none"
+        const val PROGRESS_RING = "ring"
+        const val PROGRESS_NOTHING = "nothing"
+        const val PROGRESS_OFF = "off"
         private const val KEY_GLYPH_IDLE_DISPLAY = "glyph_idle_display"
         private const val KEY_SPAWN_PACE = "spawn_pace"
         private const val KEY_SHARE_STATS = "share_stats"
@@ -732,7 +807,19 @@ class PreferencesManager(context: Context) {
         private const val KEY_PLAYER_NAME = "player_name"
         private const val KEY_BREEDER_MET = "breeder_met"
         private const val KEY_COLLECTOR_MET = "collector_met"
+        private const val KEY_MINER_MET = "miner_met"
+        private const val KEY_MINING_FRAGMENTS = "mining_fragments"
+        private const val KEY_MINING_DIG = "mining_dig"
+        private const val KEY_SCIENTIST_MET = "scientist_met"
+        private const val KEY_REVIVE_SPECIES = "revive_species"
+        private const val KEY_REVIVE_STARTED_AT = "revive_started_at"
+        private const val KEY_REVIVE_READY_AT = "revive_ready_at"
+        private const val KEY_MATRIX_PROGRESS = "matrix_progress"
         private const val KEY_CAUGHT_GRID_VIEW = "caught_grid_view"
+        private const val KEY_BAG_GRID_VIEW = "bag_grid_view"
+        private const val KEY_STURDY_WALL = "sturdy_wall"
+        private const val KEY_REGION_OPENED_AT = "region_opened_at"
+        private const val KEY_CHOSEN_REGION = "chosen_region"
         private const val KEY_CATCH_COUNTS = "catch_counts"
         private const val KEY_NPC_VARIANT_PREFIX = "npc_variant_female_"
         private const val KEY_HIDDEN_SETTINGS_UNLOCKED = "hidden_settings_unlocked"

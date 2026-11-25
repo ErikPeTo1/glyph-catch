@@ -22,24 +22,70 @@ class RegionsTest {
     }
 
     @Test
-    fun `each professor hands over their Pokédex at the milestone`() {
-        val events = ProfessorEvents.pending(true, 120, emptySet()).filterIsInstance<ProfessorEvent.RegionPokedex>()
+    fun `at each stage Oak asks where to go, and that professor brings their Pokédex`() {
+        val kanto = setOf(Item.POKEDEX_KANTO)
+        assertTrue(ProfessorEvents.pending(true, 49, kanto).isEmpty())
         assertEquals(
-            listOf(ProfessorEvent.RegionPokedex(Region.JOHTO), ProfessorEvent.RegionPokedex(Region.HOENN)),
-            events
+            listOf(ProfessorEvent.ChooseRegion(listOf(Region.JOHTO, Region.HOENN, Region.SINNOH, Region.UNOVA))),
+            ProfessorEvents.pending(true, 50, kanto)
+        )
+        // Sinnoh picked at 50: Rowan calls, and the next choice waits for 120
+        assertEquals(
+            listOf(ProfessorEvent.RegionPokedex(Region.SINNOH)),
+            ProfessorEvents.pending(true, 60, kanto, chosen = Region.SINNOH)
+        )
+        val afterSinnoh = kanto + Item.POKEDEX_SINNOH
+        assertEquals(
+            listOf(ProfessorEvent.ChooseRegion(listOf(Region.JOHTO, Region.HOENN, Region.UNOVA))),
+            ProfessorEvents.pending(true, 120, afterSinnoh, openedAt = mapOf(Region.SINNOH to 50))
+                .filterNot { it is ProfessorEvent.LegendaryGifts }
         )
     }
 
     @Test
+    fun `the last region needs no asking`() {
+        val owned = setOf(Item.POKEDEX_KANTO, Item.POKEDEX_JOHTO, Item.POKEDEX_SINNOH, Item.POKEDEX_UNOVA)
+        val events = ProfessorEvents.pending(true, 300, owned)
+        assertEquals(ProfessorEvent.RegionPokedex(Region.HOENN), events.first())
+        assertTrue(events.none { it is ProfessorEvent.ChooseRegion })
+    }
+
+    @Test
+    fun `a save from before keeps its regions and picks the rest`() {
+        val owned = setOf(Item.POKEDEX_KANTO, Item.POKEDEX_JOHTO, Item.POKEDEX_HOENN)
+        assertEquals(
+            listOf(ProfessorEvent.ChooseRegion(listOf(Region.SINNOH, Region.UNOVA))),
+            ProfessorEvents.pending(true, 200, owned).filterNot { it is ProfessorEvent.LegendaryGifts }
+        )
+        // Regions opened back then count from their old milestone: nothing changes for them
+        val path = RegionPath(owned)
+        assertEquals(180, path.progress(Region.JOHTO, 180))
+        assertEquals(180, path.progress(Region.HOENN, 180))
+    }
+
+    @Test
+    fun `legendaries keep their pace whichever order the regions open in`() {
+        // Johto opened last, at 300: Lugia's rumor (160 with the old order) comes 110 species later
+        val all = REGION_POKEDEXES.toSet() + Item.POKEDEX_KANTO + Item.TOWN_MAP + Item.EXP_SHARE
+        val opened = mapOf(Region.JOHTO to 300)
+        fun gifts(count: Int) = ProfessorEvents.pending(true, count, all, openedAt = opened).flatMap { it.gifts }
+        assertFalse(Item.TIDAL_BELL in gifts(409))
+        assertTrue(Item.TIDAL_BELL in gifts(410))
+        assertEquals(410, RegionPath(all, opened).pokedexFor(Region.JOHTO, 160))
+        // A closed region is never far enough along
+        assertFalse(RegionPath(emptySet()).progress(Region.JOHTO, 649) >= 0)
+    }
+
+    @Test
     fun `an advanced save gets everything in order, ending with the legendary items`() {
-        val events = ProfessorEvents.pending(false, 649, emptySet())
+        val events = ProfessorEvents.pending(false, 649, REGION_POKEDEXES.toSet())
         assertEquals(ProfessorEvent.Intro, events.first())
-        assertEquals(ProfessorEvent.ExpShare, events[5])
-        assertEquals(ProfessorEvent.TownMap, events[6])
-        assertEquals(ProfessorEvent.ShinyCharm, events[7])
-        val gifts = events.drop(8).flatMap { it.gifts }
+        assertEquals(ProfessorEvent.ExpShare, events[1])
+        assertEquals(ProfessorEvent.TownMap, events[2])
+        assertEquals(ProfessorEvent.ShinyCharm, events[3])
+        val gifts = events.drop(4).flatMap { it.gifts }
         assertEquals(LegendaryItems.species.keys, gifts.toSet())
-        events.drop(8).forEach { event ->
+        events.drop(4).forEach { event ->
             event.gifts.forEach { assertEquals(event.professor, LegendaryItems.region(it).professor) }
         }
     }
@@ -74,7 +120,7 @@ class RegionsTest {
     }
 
     @Test
-    fun `Oak gives the Exp Share once Unova is unlocked`() {
+    fun `Oak gives the Exp Share once every region is open`() {
         val before = setOf(Item.POKEDEX_KANTO, Item.POKEDEX_JOHTO, Item.POKEDEX_HOENN, Item.POKEDEX_SINNOH)
         assertTrue(ProfessorEvent.ExpShare !in ProfessorEvents.pending(true, 299, before))
         assertTrue(ProfessorEvent.ExpShare in ProfessorEvents.pending(true, 300, before))

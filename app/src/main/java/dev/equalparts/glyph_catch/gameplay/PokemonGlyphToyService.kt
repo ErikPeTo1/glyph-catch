@@ -17,10 +17,12 @@ import dev.equalparts.glyph_catch.data.Forms
 import dev.equalparts.glyph_catch.data.FriendshipDaily
 import dev.equalparts.glyph_catch.data.FriendshipRules
 import dev.equalparts.glyph_catch.data.Item
+import dev.equalparts.glyph_catch.data.Mining
 import dev.equalparts.glyph_catch.data.PokedexData
 import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.PokemonDatabase
 import dev.equalparts.glyph_catch.data.PreferencesManager
+import dev.equalparts.glyph_catch.data.Revival
 import dev.equalparts.glyph_catch.data.Stat
 import dev.equalparts.glyph_catch.data.creditTeamFriendship
 import dev.equalparts.glyph_catch.debug.DebugCaptureManager
@@ -28,6 +30,7 @@ import dev.equalparts.glyph_catch.debug.DebugExceptionTracker
 import dev.equalparts.glyph_catch.debug.DebugSnapshot
 import dev.equalparts.glyph_catch.gameplay.animation.AnimationCoordinator
 import dev.equalparts.glyph_catch.gameplay.animation.GlyphMatrixHelper
+import dev.equalparts.glyph_catch.gameplay.animation.ProgressRing
 import dev.equalparts.glyph_catch.gameplay.animation.SmallClock
 import dev.equalparts.glyph_catch.gameplay.spawner.GameplayContext
 import dev.equalparts.glyph_catch.gameplay.spawner.SpawnCadenceController
@@ -289,6 +292,8 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         }
         // Eggs are timers: they hatch on time whether the phone is in use or not
         coroutineScope?.launch { advanceEggs() }
+        // A fossil revived at the lab joins the queue like a hatched egg
+        coroutineScope?.launch { reviveFossil() }
         if (!gameplayContext.phone.countsAsAway) spawnHistory.resetAfterScreenOn()
 
         if (gameplayContext.sleep.hasSleepBonus) {
@@ -454,6 +459,22 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         withContext(Dispatchers.Main) { updateGlyphMatrix() }
     }
 
+    private suspend fun reviveFossil() {
+        val species = Revival.take(preferencesManager) ?: return
+        ReviveNotification.update(this)
+        val pokemon = Pokemon[species] ?: return
+        addToQueue(
+            SpawnResult(
+                pokemon = pokemon,
+                pool = spawnEngine.rules.pools.first { it.name == Mining.FOSSIL_POOL },
+                screenOffDurationMinutes = gameplayContext.phone.minutesOff,
+                spawnedAtMillis = System.currentTimeMillis(),
+                isShiny = Revival.rollShiny(db, preferencesManager, species)
+            )
+        )
+        withContext(Dispatchers.Main) { updateGlyphMatrix() }
+    }
+
     /**
      * Adds a spawn to the queue, removing oldest non-special spawns if needed.
      */
@@ -571,7 +592,10 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
                     isShiny = companion.isShiny,
                     form = companion.form
                 )
-                else -> clearGlyphMatrix()
+                // Nothing else to show, but a fossil coming back to life still gets its ring
+                else -> glyphMatrixManager?.setMatrixFrame(
+                    withProgress(frameFactory.renderBlankFrame(), GLYPH_MATRIX_SIZE)
+                )
             }
         }
     }
@@ -587,7 +611,9 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
             if (!GlyphDevice.isPhone4aPro) return false
             displayedSpawn = null
             if (preferencesManager.glyphIdleDisplay == PreferencesManager.IDLE_NONE) {
-                clearGlyphMatrix()
+                glyphMatrixManager?.setMatrixFrame(
+                    withProgress(IntArray(SmallClock.SIZE * SmallClock.SIZE), SmallClock.SIZE)
+                )
             } else {
                 showSmallClock(brightnessFactor)
             }
@@ -673,7 +699,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
                 .addTop(text)
                 .build(applicationContext)
 
-            gmm.setMatrixFrame(frame.render())
+            gmm.setMatrixFrame(withProgress(frame.render(), GLYPH_MATRIX_SIZE))
         }
     }
 
@@ -686,8 +712,21 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         val is24Hour = DateFormat.is24HourFormat(applicationContext)
         // The 12-hour clock says 12, not 0, at noon and midnight
         val hour = if (is24Hour) now.get(Calendar.HOUR_OF_DAY) else now.get(Calendar.HOUR).takeIf { it != 0 } ?: 12
-        val frame = SmallClock.render(hour, now.get(Calendar.MINUTE), padHour = is24Hour)
+        val frame = withProgress(SmallClock.render(hour, now.get(Calendar.MINUTE), padHour = is24Hour), SmallClock.SIZE)
         glyphMatrixManager?.setMatrixFrame(brightnessFactor?.let { frameFactory.adjustBrightness(frame, it) } ?: frame)
+    }
+
+    /** A fossil coming back to life fills a ring around the clock (only the clock, never a Pokémon). */
+    private fun withProgress(frame: IntArray, size: Int): IntArray {
+        if (preferencesManager.matrixProgress != PreferencesManager.PROGRESS_RING) return frame
+        if (!Revival.isReviving(preferencesManager)) return frame
+        val fraction = Revival.progress(
+            preferencesManager.reviveStartedAt,
+            preferencesManager.reviveReadyAt,
+            System.currentTimeMillis()
+        )
+        val avoid = if (size == SmallClock.SIZE) SmallClock.reach else emptySet()
+        return ProgressRing.overlay(frame, size, fraction, avoid)
     }
 
     /**

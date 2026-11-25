@@ -163,6 +163,8 @@
     <string name="form_trash">Manto Scarti</string>
     <string name="form_west">Mare Ovest</string>
     <string name="form_east">Mare Est</string>
+    <string name="form_white">Bianco</string>
+    <string name="form_black">Nero</string>
     <string name="settings_backup_title">Dati e privacy</string>
     <string name="settings_section_backup_description">Salva i tuoi progressi e scegli se condividere statistiche anonime</string>
     <string name="settings_backup_export_title">Esporta progressi</string>

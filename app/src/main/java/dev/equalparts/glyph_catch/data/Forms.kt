@@ -20,7 +20,9 @@ object Forms {
         422 to SEAS,
         423 to SEAS,
         585 to SEASONS,
-        586 to SEASONS
+        586 to SEASONS,
+        // Kyurem fused with Reshiram or Zekrom (KyuremFusion); never like this in the wild
+        646 to listOf("normal", "white", "black")
     )
 
     /**
@@ -49,6 +51,7 @@ object Forms {
             else -> "normal"
         }
         585, 586 -> conditions.season
+        646 -> "normal"
         else -> forms[speciesId]?.random(random)
     }
 

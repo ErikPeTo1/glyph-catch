@@ -24,5 +24,7 @@ fun formLabel(form: String): String = when (form) {
     "trash" -> stringResource(R.string.form_trash)
     "west" -> stringResource(R.string.form_west)
     "east" -> stringResource(R.string.form_east)
+    "white" -> stringResource(R.string.form_white)
+    "black" -> stringResource(R.string.form_black)
     else -> form.uppercase()
 }

@@ -170,6 +170,8 @@
     <string name="form_trash">Trash Cloak</string>
     <string name="form_west">West Sea</string>
     <string name="form_east">East Sea</string>
+    <string name="form_white">White</string>
+    <string name="form_black">Black</string>
     <string name="settings_backup_title">Data &amp; privacy</string>
     <string name="settings_section_backup_description">Back up your progress and choose whether to share anonymous stats</string>
     <string name="settings_backup_export_title">Export progress</string>

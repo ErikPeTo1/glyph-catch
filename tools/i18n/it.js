@@ -157,6 +157,8 @@ module.exports = {
     form_trash: 'Manto Scarti',
     form_west: 'Mare Ovest',
     form_east: 'Mare Est',
+    form_white: 'Bianco',
+    form_black: 'Nero',
     settings_backup_title: 'Dati e privacy',
     settings_section_backup_description: 'Salva i tuoi progressi e scegli se condividere statistiche anonime',
     settings_backup_export_title: 'Esporta progressi',

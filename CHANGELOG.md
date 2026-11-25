@@ -2,6 +2,26 @@
 
 All notable changes to Glyph Catch since it was continued from [Equal Parts' original](https://github.com/equalparts/glyph-catch).
 
+## 3.10.0-Beta
+
+### New
+
+- Choose your own path: after Kanto, each time a new region is due (at 50, 120, 200 and 300 species) Professor Oak asks which one you'd like to explore next, and its professor calls with the Pokédex. Legendaries and rumors count from when their region opened, so they keep the same pace whatever order you pick. Saves already under way keep the regions they have and choose the rest.
+- The mine: after 25 catches, Roark calls and sends you rock fragments, one every 10 catches (you can keep up to three). Dig them out with the pick and the hammer before the wall gives way. Every blow is saved, so you can put the phone down whenever you like.
+- Fossils from Kanto, Hoenn, Sinnoh and Unova come out of the mine, from the regions you have active. Ada, a scientist, brings them back to life in about an hour, and then they show up on the Glyph Matrix to catch, shiny odds included.
+- Max Revive: a rare find in the mine that makes a fossil ready in two minutes.
+- At most one fossil per rock fragment, however many regions you have active.
+- Sturdy wall (Settings): the mine wall takes twice as many cracks before it gives way.
+- Kyurem fusions: with the DNA Splicers, Kyurem can absorb a Reshiram (White Kyurem) or a Zekrom (Black Kyurem) from your PC. The absorbed one is kept exactly as it was and comes back when you split them, and a fused Kyurem is only shiny if both of them are.
+- While a fossil is being revived, a ring fills up around the clock on the Glyph Matrix (never over a wild Pokémon). In Settings you can swap it for Nothing's own progress bar, or turn it off.
+- A notification follows the revival like a delivery tracker, with a progress bar and a countdown.
+
+### Changed
+
+- Fossil Pokémon no longer appear in the wild: they only come from the mine.
+- The Pokémon Breeder now shows up with your second region, whichever it is, and Oak's Exp. Share comes once every region is open.
+- The Bag is split into pockets (Evolution, Encounters, Fossils, Passive, Key items) with a fixed order that's the same in every language. Arrows or a sideways swipe flip through them one at a time, or you can see everything at once, as a grid or a list.
+
 ## 3.9.5
 
 ### New

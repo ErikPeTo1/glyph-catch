@@ -6,6 +6,10 @@ package dev.equalparts.glyph_catch.data
  */
 suspend fun releasePokemon(db: PokemonDatabase, preferences: PreferencesManager, ids: List<String>) {
     if (ids.isEmpty()) return
+    // A fused Kyurem lets its Reshiram or Zekrom out first: releasing one never loses the other
+    ids.forEach { id ->
+        db.pokemonDao().getCaughtPokemon(id)?.takeIf { it.fusedWith != null }?.let { KyuremFusion.split(db, it) }
+    }
     db.pokemonDao().deleteCaught(ids)
     preferences.forgetMissingPokemon(db)
     preferences.releasedCount += ids.size

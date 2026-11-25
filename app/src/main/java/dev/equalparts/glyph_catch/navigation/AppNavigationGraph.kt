@@ -27,6 +27,7 @@ import dev.equalparts.glyph_catch.screens.RumorsScreen
 import dev.equalparts.glyph_catch.screens.SettingsScreen
 import dev.equalparts.glyph_catch.screens.StatsScreen
 import dev.equalparts.glyph_catch.screens.inventory.InventoryItemDetailScreen
+import dev.equalparts.glyph_catch.screens.professor.MiningScreen
 import dev.equalparts.glyph_catch.screens.professor.PokegearScreen
 import dev.equalparts.glyph_catch.util.TrainerTipsProvider
 
@@ -78,9 +79,15 @@ fun AppNavigationGraph(navController: NavHostController, db: PokemonDatabase) {
             )
         }
         composable("home/pokegear") {
-            PokegearScreen(db = db, preferencesManager = preferencesManager, onBackClick = {
-                navController.navigateUp()
-            })
+            PokegearScreen(
+                db = db,
+                preferencesManager = preferencesManager,
+                onBackClick = { navController.navigateUp() },
+                onMine = { navController.navigate("home/pokegear/mine") }
+            )
+        }
+        composable("home/pokegear/mine") {
+            MiningScreen(db = db, preferencesManager = preferencesManager, onBackClick = { navController.navigateUp() })
         }
         composable("home/stats") {
             StatsScreen(db = db, preferencesManager = preferencesManager, onBackClick = { navController.navigateUp() })

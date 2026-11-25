@@ -1,7 +1,9 @@
 package dev.equalparts.glyph_catch.gameplay.spawner
 
 import dev.equalparts.glyph_catch.data.Eggs
+import dev.equalparts.glyph_catch.data.FOSSILS
 import dev.equalparts.glyph_catch.data.Item
+import dev.equalparts.glyph_catch.data.Mining
 import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.Type
 import dev.equalparts.glyph_catch.gameplay.spawner.models.SpawnRules
@@ -242,6 +244,13 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
             Eggs.species.forEach { it at 1.0f }
         }
 
+        // Fossils only come back to life at the lab (see Mining): this pool never spawns on its own;
+        // revived fossils are added to the queue with it.
+
+        pool(Mining.FOSSIL_POOL) {
+            FOSSILS.values.mapNotNull { Pokemon[it] }.forEach { it at 1.0f }
+        }
+
         // Fishing
         // =======
         //
@@ -451,28 +460,6 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
             Pokemon.ABSOL at 1.0f
             Pokemon.ROTOM at 1.0f
             Pokemon.SPIRITOMB at 1.0f
-        }
-
-        // Fossil events
-        // =============
-        //
-        // As the player progresses their Pokédex, fossil Pokémon appear at
-        // various milestones, with either Omanyte or Kabuto appearing first.
-
-        val fossils = listOf(
-            Pokemon.OMANYTE, // ༼ つ ◕_◕ ༽つ
-            Pokemon.KABUTO
-        )
-
-        fossils.forEach { fossil ->
-            special(fossil) {
-                activate(30.percent) given { trainer.hasNotFoundAny(fossils) && trainer.pokedexCount >= 30 }
-                activate(30.percent) given { trainer.hasNotFound(it) && trainer.pokedexCount >= 60 }
-            }
-        }
-
-        special(Pokemon.AERODACTYL) {
-            activate(30.percent) given { trainer.hasNotFound(it) && trainer.pokedexCount >= 90 }
         }
 
         // Halloween event
@@ -728,7 +715,7 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
 
         special(Pokemon.ZAPDOS) {
             activate(50.percent) during weather::thunderstorm given {
-                trainer.hasNotFound(it) && trainer.pokedexCount > 40
+                trainer.hasNotFound(it) && trainer.progress(it) > 40
             }
         }
 
@@ -761,26 +748,7 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
         // Mew is a one-time spawn once the Pokédex reaches 300 entries.
 
         special(Pokemon.MEW) {
-            activate(10.percent) given { trainer.hasNotFound(it) && trainer.pokedexCount >= 300 }
-        }
-
-        // Hoenn, Sinnoh & Unova fossils
-        // =============================
-        //
-        // One fossil from each pair appears at higher Pokédex milestones, the
-        // other one a bit later.
-
-        listOf(
-            listOf(Pokemon.LILEEP, Pokemon.ANORITH) to 160,
-            listOf(Pokemon.CRANIDOS, Pokemon.SHIELDON) to 260,
-            listOf(Pokemon.TIRTOUGA, Pokemon.ARCHEN) to 360
-        ).forEach { (pair, milestone) ->
-            pair.forEach { fossil ->
-                special(fossil) {
-                    activate(30.percent) given { trainer.pokedexCount >= milestone && trainer.hasNotFoundAny(pair) }
-                    activate(30.percent) given { trainer.pokedexCount >= milestone + 30 && trainer.hasNotFound(it) }
-                }
-            }
+            activate(10.percent) given { trainer.hasNotFound(it) && trainer.progress(it) >= 300 }
         }
 
         // Shedinja
@@ -822,25 +790,25 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
 
         special(Pokemon.RAIKOU) {
             activate(30.percent) during weather::thunderstorm given {
-                trainer.pokedexCount >= 100 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 100 && trainer.hasNotFound(it)
             }
         }
 
         special(Pokemon.ENTEI) {
             activate(5.percent) during weather::clear during time::day given {
-                trainer.pokedexCount >= 120 && phone.minutesOff > 60 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 120 && phone.minutesOff > 60 && trainer.hasNotFound(it)
             }
         }
 
         special(Pokemon.SUICUNE) {
             activate(10.percent) during weather::rain given {
-                trainer.pokedexCount >= 120 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 120 && trainer.hasNotFound(it)
             }
         }
 
         special(Pokemon.LUGIA) {
             activate(20.percent) during weather::rain during time::night given {
-                trainer.pokedexCount >= 180 && phone.minutesOff > 120 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 180 && phone.minutesOff > 120 && trainer.hasNotFound(it)
             }
         }
 
@@ -855,9 +823,9 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
 
         special(Pokemon.CELEBI) {
             activate(10.percent) during season::spring given {
-                trainer.pokedexCount >= 240 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 240 && trainer.hasNotFound(it)
             }
-            activate(2.percent) given { trainer.pokedexCount >= 250 && trainer.hasNotFound(it) }
+            activate(2.percent) given { trainer.progress(it) >= 250 && trainer.hasNotFound(it) }
         }
 
         // Hoenn legendaries
@@ -865,46 +833,46 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
 
         special(Pokemon.REGIROCK) {
             activate(5.percent) during weather::clear given {
-                trainer.pokedexCount >= 200 && phone.minutesOff > 60 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 200 && phone.minutesOff > 60 && trainer.hasNotFound(it)
             }
         }
 
         special(Pokemon.REGICE) {
             activate(10.percent) during weather::snow given {
-                trainer.pokedexCount >= 200 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 200 && trainer.hasNotFound(it)
             }
             activate(2.percent) during season::winter given {
-                trainer.pokedexCount >= 200 && phone.minutesOff > 60 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 200 && phone.minutesOff > 60 && trainer.hasNotFound(it)
             }
         }
 
         special(Pokemon.REGISTEEL) {
             activate(5.percent) during weather::cloudy given {
-                trainer.pokedexCount >= 200 && phone.minutesOff > 60 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 200 && phone.minutesOff > 60 && trainer.hasNotFound(it)
             }
         }
 
         special(Pokemon.LATIAS) {
             activate(10.percent) during time::day given {
-                trainer.pokedexCount >= 220 && trainer.currentPartnerDays >= 5 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 220 && trainer.currentPartnerDays >= 5 && trainer.hasNotFound(it)
             }
         }
 
         special(Pokemon.LATIOS) {
             activate(10.percent) during time::night given {
-                trainer.pokedexCount >= 220 && trainer.currentPartnerDays >= 5 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 220 && trainer.currentPartnerDays >= 5 && trainer.hasNotFound(it)
             }
         }
 
         special(Pokemon.KYOGRE) {
             activate(20.percent) during weather::rain given {
-                trainer.pokedexCount >= 300 && phone.minutesOff > 90 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 300 && phone.minutesOff > 90 && trainer.hasNotFound(it)
             }
         }
 
         special(Pokemon.GROUDON) {
             activate(20.percent) during weather::clear during time::day given {
-                trainer.pokedexCount >= 300 && phone.minutesOff > 90 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 300 && phone.minutesOff > 90 && trainer.hasNotFound(it)
             }
         }
 
@@ -918,13 +886,13 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
 
         special(Pokemon.JIRACHI) {
             activate(10.percent) during weather::clear during time::night given {
-                trainer.pokedexCount >= 250 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 250 && trainer.hasNotFound(it)
             }
         }
 
         special(Pokemon.DEOXYS) {
             activate(5.percent) during weather::clear during time::night given {
-                trainer.pokedexCount >= 380 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 380 && trainer.hasNotFound(it)
             }
         }
 
@@ -933,19 +901,19 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
 
         special(Pokemon.UXIE) {
             activate(20.percent) given {
-                trainer.pokedexCount >= 250 && trainer.countPokemonAtLevel(50) >= 3 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 250 && trainer.countPokemonAtLevel(50) >= 3 && trainer.hasNotFound(it)
             }
         }
 
         special(Pokemon.MESPRIT) {
             activate(20.percent) during events::fullMoon given {
-                trainer.pokedexCount >= 250 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 250 && trainer.hasNotFound(it)
             }
         }
 
         special(Pokemon.AZELF) {
             activate(20.percent) given {
-                trainer.pokedexCount >= 250 && trainer.currentPartnerDays >= 7 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 250 && trainer.currentPartnerDays >= 7 && trainer.hasNotFound(it)
             }
         }
 
@@ -970,16 +938,16 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
                     trainer.hasRegistered(Pokemon.PALKIA)
             }
             activate(3.percent) during time::night given {
-                trainer.pokedexCount >= 420 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 420 && trainer.hasNotFound(it)
             }
         }
 
         special(Pokemon.HEATRAN) {
             activate(10.percent) during season::summer during weather::clear given {
-                trainer.pokedexCount >= 350 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 350 && trainer.hasNotFound(it)
             }
             activate(1.percent) during weather::clear given {
-                trainer.pokedexCount >= 400 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 400 && trainer.hasNotFound(it)
             }
         }
 
@@ -992,7 +960,7 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
 
         special(Pokemon.CRESSELIA) {
             activate(20.percent) during events::fullMoon during time::night given {
-                trainer.pokedexCount >= 380 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 380 && trainer.hasNotFound(it)
             }
         }
 
@@ -1004,7 +972,7 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
 
         special(Pokemon.MANAPHY) {
             activate(10.percent) given {
-                trainer.pokedexCount >= 400 && trainer.isUsingItem(Item.SUPER_ROD) && trainer.hasNotFound(it)
+                trainer.progress(it) >= 400 && trainer.isUsingItem(Item.SUPER_ROD) && trainer.hasNotFound(it)
             }
         }
 
@@ -1014,15 +982,15 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
 
         special(Pokemon.SHAYMIN) {
             activate(10.percent) during season::spring during weather::clear given {
-                trainer.pokedexCount >= 400 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 400 && trainer.hasNotFound(it)
             }
             activate(1.percent) during weather::clear during time::day given {
-                trainer.pokedexCount >= 450 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 450 && trainer.hasNotFound(it)
             }
         }
 
         special(Pokemon.ARCEUS) {
-            activate(10.percent) given { trainer.pokedexCount >= 490 && trainer.hasNotFound(it) }
+            activate(10.percent) given { trainer.progress(it) >= 490 && trainer.hasNotFound(it) }
         }
 
         // Unova legendaries
@@ -1034,34 +1002,34 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
 
         special(Pokemon.COBALION) {
             activate(10.percent) during weather::cloudy given {
-                trainer.pokedexCount >= 450 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 450 && trainer.hasNotFound(it)
             }
         }
 
         special(Pokemon.TERRAKION) {
             activate(10.percent) during weather::clear given {
-                trainer.pokedexCount >= 450 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 450 && trainer.hasNotFound(it)
             }
         }
 
         special(Pokemon.VIRIZION) {
             activate(10.percent) during weather::rain given {
-                trainer.pokedexCount >= 450 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 450 && trainer.hasNotFound(it)
             }
         }
 
         special(Pokemon.TORNADUS) {
             activate(10.percent) during weather::cloudy given {
-                trainer.pokedexCount >= 470 && phone.minutesOff > 120 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 470 && phone.minutesOff > 120 && trainer.hasNotFound(it)
             }
         }
 
         special(Pokemon.THUNDURUS) {
             activate(30.percent) during weather::thunderstorm given {
-                trainer.pokedexCount >= 470 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 470 && trainer.hasNotFound(it)
             }
             activate(1.percent) during weather::rain given {
-                trainer.pokedexCount >= 520 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 520 && trainer.hasNotFound(it)
             }
         }
 
@@ -1075,13 +1043,13 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
 
         special(Pokemon.RESHIRAM) {
             activate(10.percent) during time::day given {
-                trainer.pokedexCount >= 500 && trainer.countPokemonAtLevel(70) >= 3 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 500 && trainer.countPokemonAtLevel(70) >= 3 && trainer.hasNotFound(it)
             }
         }
 
         special(Pokemon.ZEKROM) {
             activate(10.percent) during time::night given {
-                trainer.pokedexCount >= 500 && trainer.countPokemonAtLevel(70) >= 3 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 500 && trainer.countPokemonAtLevel(70) >= 3 && trainer.hasNotFound(it)
             }
         }
 
@@ -1107,12 +1075,12 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
 
         special(Pokemon.MELOETTA) {
             activate(10.percent) during events::fullMoon given {
-                trainer.pokedexCount >= 550 && trainer.hasNotFound(it)
+                trainer.progress(it) >= 550 && trainer.hasNotFound(it)
             }
         }
 
         special(Pokemon.GENESECT) {
-            activate(10.percent) given { trainer.pokedexCount >= 600 && trainer.hasNotFound(it) }
+            activate(10.percent) given { trainer.progress(it) >= 600 && trainer.hasNotFound(it) }
         }
     }
 }

@@ -12,6 +12,9 @@ sealed class ProfessorEvent(val professor: Professor, val gifts: List<Item>) {
 
     data class RegionPokedex(val region: Region) : ProfessorEvent(region.professor, listOfNotNull(region.pokedex))
 
+    /** Oak asks which region the player wants to go to next; its professor calls afterwards. */
+    data class ChooseRegion(val options: List<Region>) : ProfessorEvent(Professor.OAK, emptyList())
+
     data object TownMap : ProfessorEvent(Professor.OAK, listOf(Item.TOWN_MAP))
 
     /** Oak's present for reaching Unova: the whole team earns experience. */
@@ -27,7 +30,13 @@ object ProfessorEvents {
     /**
      * Everything the player has earned but not received yet, in the order it's told.
      */
-    fun pending(introSeen: Boolean, pokedexCount: Int, owned: Set<Item>): List<ProfessorEvent> {
+    fun pending(
+        introSeen: Boolean,
+        pokedexCount: Int,
+        owned: Set<Item>,
+        chosen: Region? = null,
+        openedAt: Map<Region, Int> = emptyMap()
+    ): List<ProfessorEvent> {
         val events = mutableListOf<ProfessorEvent>()
         val willOwn = owned.toMutableSet()
         if (!introSeen) {
@@ -36,14 +45,25 @@ object ProfessorEvents {
             events += ProfessorEvent.KantoPokedex
         }
 
-        Region.entries.forEach { region ->
-            val pokedex = region.pokedex ?: return@forEach
-            if (pokedex !in willOwn && pokedexCount >= region.unlockAt) {
-                events += ProfessorEvent.RegionPokedex(region)
-                willOwn += pokedex
+        // One region per stage, in the order the player picks; the last one needs no asking
+        val opened = openedAt.toMutableMap()
+        var pick = chosen
+        var path = RegionPath(willOwn, opened)
+        while (true) {
+            val stage = path.nextStageAt ?: break
+            if (pokedexCount < stage) break
+            val next = pick?.takeIf { it in path.remaining } ?: path.remaining.singleOrNull()
+            if (next == null) {
+                events += ProfessorEvent.ChooseRegion(path.remaining)
+                break
             }
+            events += ProfessorEvent.RegionPokedex(next)
+            willOwn += next.pokedex!!
+            opened[next] = pokedexCount
+            pick = null
+            path = RegionPath(willOwn, opened)
         }
-        if (Item.EXP_SHARE !in willOwn && Item.POKEDEX_UNOVA in willOwn) {
+        if (Item.EXP_SHARE !in willOwn && path.remaining.isEmpty()) {
             events += ProfessorEvent.ExpShare
         }
         if (Item.TOWN_MAP !in willOwn && willOwn.containsAll(REGION_POKEDEXES)) {
@@ -54,10 +74,11 @@ object ProfessorEvents {
             events += ProfessorEvent.ShinyCharm
         }
 
-        val unlockedRegions = Region.entries.filter { it.pokedex == null || it.pokedex in willOwn }
         LegendaryItems.species.keys
-            .filter { it !in willOwn && pokedexCount >= LegendaryItems.unlockAt(it) }
-            .filter { LegendaryItems.region(it) in unlockedRegions }
+            .filter {
+                it !in willOwn &&
+                    path.progress(LegendaryItems.region(it), pokedexCount) >= LegendaryItems.unlockAt(it)
+            }
             .groupBy { LegendaryItems.region(it).professor }
             .toSortedMap()
             .forEach { (professor, items) ->
@@ -75,6 +96,11 @@ object ProfessorEvents {
     }
 
     suspend fun complete(event: ProfessorEvent, db: PokemonDatabase, preferences: PreferencesManager) {
+        if (event is ProfessorEvent.RegionPokedex) {
+            // Saved before the Pokédex lands in the Bag, so the next check already counts from here
+            preferences.regionOpenedAt += event.region to db.pokemonDao().getUniqueSpeciesCount()
+            preferences.chosenRegion = null
+        }
         val dao = db.inventoryDao()
         event.gifts.forEach { item ->
             if ((dao.getItem(item.ordinal)?.quantity ?: 0) > 0) return@forEach

@@ -9,6 +9,8 @@ import dev.equalparts.glyph_catch.data.EvolutionRequirement
 import dev.equalparts.glyph_catch.data.FriendshipRules
 import dev.equalparts.glyph_catch.data.InventoryItem
 import dev.equalparts.glyph_catch.data.Item
+import dev.equalparts.glyph_catch.data.Mining
+import dev.equalparts.glyph_catch.data.MiningConfig
 import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.PokemonDatabase
 import dev.equalparts.glyph_catch.data.PreferencesManager
@@ -132,6 +134,15 @@ internal object CatchRecorder {
         if (linkingCordGuaranteed || Random.nextDouble() < LINKING_CORD_DROP_CHANCE) {
             grant(db, Item.LINKING_CORD)
             onAward(Item.LINKING_CORD, if (linkingCordGuaranteed) "milestone" else "chance")
+        }
+
+        // The miner sends a rock fragment every so many catches, up to the most you can hold
+        val digging = preferences.miningDig != null
+        if (preferences.minerMet &&
+            totalCaught % MiningConfig.CATCHES_PER_FRAGMENT == 0 &&
+            Mining.canReceiveFragment(preferences.miningFragments, digging)
+        ) {
+            preferences.miningFragments += 1
         }
     }
 

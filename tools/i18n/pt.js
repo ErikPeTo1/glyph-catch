@@ -163,6 +163,8 @@ module.exports = {
     form_trash: 'Capa de Lixo',
     form_west: 'Mar Oeste',
     form_east: 'Mar Leste',
+    form_white: 'Branco',
+    form_black: 'Preto',
     settings_backup_title: 'Dados e privacidade',
     settings_section_backup_description: 'Salve seu progresso e escolha se quer compartilhar estatísticas anônimas',
     settings_backup_export_title: 'Exportar progresso',

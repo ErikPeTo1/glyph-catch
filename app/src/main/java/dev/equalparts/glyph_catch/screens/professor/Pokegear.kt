@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,6 +38,7 @@ import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.data.InventoryItem
 import dev.equalparts.glyph_catch.data.Item
+import dev.equalparts.glyph_catch.data.Npc
 import dev.equalparts.glyph_catch.data.NpcEvent
 import dev.equalparts.glyph_catch.data.NpcEvents
 import dev.equalparts.glyph_catch.data.PokemonDatabase
@@ -66,11 +68,14 @@ fun rememberPendingCalls(db: PokemonDatabase, preferencesManager: PreferencesMan
     val inventory by db.inventoryDao().watchAllItems().collectAsStateWithLifecycle(emptyList())
     val introSeen = preferencesManager.professorIntroSeen
     val owned = inventory.ownedItems()
-    return remember(introSeen, pokedexCount, owned) {
+    // Read on every recomposition: picking a region with Oak brings that professor's call
+    val chosen = preferencesManager.chosenRegion
+    return remember(introSeen, pokedexCount, owned, chosen) {
         if (!introSeen) {
             emptyList()
         } else {
-            ProfessorEvents.pending(true, pokedexCount, owned).filter { it != ProfessorEvent.Intro }
+            ProfessorEvents.pending(true, pokedexCount, owned, chosen, preferencesManager.regionOpenedAt)
+                .filter { it != ProfessorEvent.Intro }
         }
     }
 }
@@ -157,7 +162,10 @@ private fun NpcEventHost(db: PokemonDatabase, preferencesManager: PreferencesMan
         preferencesManager.collectorMet,
         // Never in hidden mode: those stats aren't sent anyway
         preferencesManager.developerCalled || preferencesManager.playWhileInUse,
-        preferencesManager.eeveeGiftReceived
+        preferencesManager.eeveeGiftReceived,
+        preferencesManager.minerMet,
+        preferencesManager.scientistMet,
+        preferencesManager.regionPath(inBag)
     )
         .firstOrNull { it !in finished } ?: return
 
@@ -176,7 +184,12 @@ private fun NpcEventHost(db: PokemonDatabase, preferencesManager: PreferencesMan
  * and the latest rumors. A professor with something for you has a call waiting.
  */
 @Composable
-fun PokegearScreen(db: PokemonDatabase, preferencesManager: PreferencesManager, onBackClick: () -> Unit) {
+fun PokegearScreen(
+    db: PokemonDatabase,
+    preferencesManager: PreferencesManager,
+    onBackClick: () -> Unit,
+    onMine: () -> Unit
+) {
     val inventory by db.inventoryDao().watchAllItems().collectAsStateWithLifecycle(emptyList())
     val pokedexIds by db.pokemonDao().watchCaughtSpeciesIds().collectAsStateWithLifecycle(emptyList())
     val pendingCalls = rememberPendingCalls(db, preferencesManager)
@@ -187,6 +200,7 @@ fun PokegearScreen(db: PokemonDatabase, preferencesManager: PreferencesManager, 
     }
     var calling by remember { mutableStateOf<Professor?>(null) }
     var callingCollector by remember { mutableStateOf(false) }
+    var callingScientist by remember { mutableStateOf(false) }
     var giftCall by remember { mutableStateOf(false) }
     var finished by remember { mutableStateOf(emptySet<ProfessorEvent>()) }
     val context = LocalContext.current
@@ -211,11 +225,34 @@ fun PokegearScreen(db: PokemonDatabase, preferencesManager: PreferencesManager, 
             if (preferencesManager.collectorMet) {
                 item { CollectorContactCard(onCall = { callingCollector = true }) }
             }
+            if (preferencesManager.minerMet) {
+                item {
+                    val dig = preferencesManager.miningDig
+                    val fragments = preferencesManager.miningFragments + if (dig != null) 1 else 0
+                    NpcContactCard(
+                        Npc.MINER,
+                        pluralStringResource(R.plurals.miner_subtitle, fragments, fragments),
+                        action = stringResource(R.string.miner_dig),
+                        onCall = onMine
+                    )
+                }
+            }
+            if (preferencesManager.scientistMet) {
+                item {
+                    NpcContactCard(Npc.SCIENTIST, stringResource(R.string.scientist_subtitle), onCall = {
+                        callingScientist = true
+                    })
+                }
+            }
         }
     }
 
     if (callingCollector) {
         CollectorCall(db, preferencesManager, onClose = { callingCollector = false })
+        return
+    }
+    if (callingScientist) {
+        ScientistCall(db, preferencesManager, onClose = { callingScientist = false })
         return
     }
 
@@ -234,7 +271,7 @@ fun PokegearScreen(db: PokemonDatabase, preferencesManager: PreferencesManager, 
         })
     } else {
         val pages = remember(professor) {
-            ProfessorScripts.call(context, professor, pokedexIds.toSet(), preferencesManager)
+            ProfessorScripts.call(context, professor, pokedexIds.toSet(), preferencesManager, inventory.ownedItems())
         }
         ProfessorDialog(
             professor = professor,

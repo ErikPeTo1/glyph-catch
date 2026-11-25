@@ -14,6 +14,7 @@ import dev.equalparts.glyph_catch.data.PokemonDatabase
 import dev.equalparts.glyph_catch.data.PokemonSpecies
 import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.Region
+import dev.equalparts.glyph_catch.data.RegionPath
 import dev.equalparts.glyph_catch.data.canSpawnSpecies
 import dev.equalparts.glyph_catch.util.EventHelpers
 import java.time.LocalTime
@@ -309,6 +310,7 @@ data class GameplayContext(
         var companion: CaughtPokemon? = null
         var ownedItems: Set<Item> = emptySet()
         var activeRegions: Set<Region> = Region.entries.toSet()
+        var regionPath: RegionPath = RegionPath(Item.entries.toSet())
         var catchCounts: Map<Int, Int> = emptyMap()
 
         /** Whether a shiny is in the Pokédex yet; until then they're likelier. */
@@ -331,6 +333,12 @@ data class GameplayContext(
             }
             return@runBlocking spawnQueue.none { it.pokemon.id == species.id }
         }
+
+        /**
+         * The Pokédex as the species' region sees it: counted from when that region opened, so
+         * legendaries keep their pace whatever order the player picked (see [RegionPath.progress]).
+         */
+        fun progress(species: PokemonSpecies): Int = regionPath.progress(Region.of(species.id), pokedexCount)
 
         /**
          * Yields `true` if the species is in the Pokédex, even if it was released later.
@@ -410,6 +418,7 @@ data class GameplayContext(
                     .mapNotNull { Item.entries.getOrNull(it.itemId) }
                     .toSet()
                 activeRegions = Region.active(ownedItems, preferences.disabledRegions)
+                regionPath = preferences.regionPath(ownedItems)
                 EventHelpers.hasShinyCharm = Item.SHINY_CHARM in ownedItems && preferences.shinyCharmEnabled
                 if (!preferences.hasCatchCounts) {
                     preferences.seedCatchCounts(dao.countOwnedBySpecies().associate { it.speciesId to it.count })

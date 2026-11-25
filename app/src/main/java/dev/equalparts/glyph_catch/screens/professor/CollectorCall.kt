@@ -311,6 +311,17 @@ private fun Collector.Offer.labelRes(): Int = when (this) {
 /** The Collector in the Pokégear's contacts. */
 @Composable
 fun CollectorContactCard(onCall: () -> Unit) {
+    NpcContactCard(Npc.COLLECTOR, stringResource(R.string.collector_subtitle), onCall = onCall)
+}
+
+/** Someone met along the way who stays in the Pokégear's contacts. */
+@Composable
+fun NpcContactCard(
+    npc: Npc,
+    subtitle: String,
+    action: String = stringResource(R.string.pokegear_call),
+    onCall: () -> Unit
+) {
     dev.equalparts.glyph_catch.AppCard(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -319,20 +330,16 @@ fun CollectorContactCard(onCall: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AppSizes.spacingMedium)
         ) {
-            CharacterSprite(
-                Npc.COLLECTOR.sprite,
-                stringResource(Npc.COLLECTOR.nameRes),
-                modifier = Modifier.size(64.dp)
-            )
+            CharacterSprite(npc.sprite, stringResource(npc.nameRes), modifier = Modifier.size(64.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = stringResource(Npc.COLLECTOR.nameRes), style = MaterialTheme.typography.titleMedium)
+                Text(text = stringResource(npc.nameRes), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    text = stringResource(R.string.collector_subtitle),
+                    text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Button(onClick = onCall) { Text(stringResource(R.string.pokegear_call)) }
+            Button(onClick = onCall) { Text(action) }
         }
     }
 }

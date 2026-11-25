@@ -53,7 +53,12 @@ import dev.equalparts.glyph_catch.util.ItemSpriteUtils
 import dev.equalparts.glyph_catch.util.PokemonSpriteUtils
 
 @Composable
-fun AppScreenHeader(modifier: Modifier = Modifier, title: String, subtitle: String? = null) {
+fun AppScreenHeader(
+    modifier: Modifier = Modifier,
+    title: String,
+    subtitle: String? = null,
+    trailing: (@Composable () -> Unit)? = null
+) {
     Column(modifier = modifier) {
         Spacer(modifier = Modifier.Companion.height(AppSizes.spacingMedium))
 
@@ -77,6 +82,7 @@ fun AppScreenHeader(modifier: Modifier = Modifier, title: String, subtitle: Stri
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            trailing?.invoke()
         }
 
         Spacer(modifier = Modifier.Companion.height(AppSizes.spacingMedium))

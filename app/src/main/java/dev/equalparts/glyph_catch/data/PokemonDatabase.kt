@@ -46,7 +46,9 @@ data class CaughtPokemon(
     @ColumnInfo(defaultValue = "0") val isShiny: Boolean = false,
     @ColumnInfo(defaultValue = "0") val evolutionLocked: Boolean = false,
     val form: String? = null,
-    @ColumnInfo(defaultValue = "70") val friendship: Int = FriendshipRules.CAUGHT
+    @ColumnInfo(defaultValue = "70") val friendship: Int = FriendshipRules.CAUGHT,
+    /** A fused Kyurem keeps the Reshiram or Zekrom it absorbed here, as JSON (see [KyuremFusion]). */
+    val fusedWith: String? = null
 )
 
 /** How many Pokémon of a species are in the PC. */
@@ -215,6 +217,9 @@ interface PokemonDao {
 
     @Query("UPDATE caught_pokemon SET form = :form WHERE id = :pokemonId")
     suspend fun updateForm(pokemonId: String, form: String?)
+
+    @Query("UPDATE caught_pokemon SET form = :form, fusedWith = :fusedWith, isShiny = :isShiny WHERE id = :pokemonId")
+    suspend fun updateFusion(pokemonId: String, form: String?, fusedWith: String?, isShiny: Boolean)
 
     /**
      * Evolves a caught Pokémon, keeping its form when the evolution shares it, and registers
@@ -395,7 +400,7 @@ interface ActiveItemDao {
         Egg::class,
         DebugEvent::class
     ],
-    version = 15,
+    version = 16,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 4, to = 5),
@@ -406,7 +411,8 @@ interface ActiveItemDao {
         AutoMigration(from = 11, to = 12),
         AutoMigration(from = 12, to = 13),
         AutoMigration(from = 13, to = 14),
-        AutoMigration(from = 14, to = 15)
+        AutoMigration(from = 14, to = 15),
+        AutoMigration(from = 15, to = 16)
     ]
 )
 abstract class PokemonDatabase : RoomDatabase() {

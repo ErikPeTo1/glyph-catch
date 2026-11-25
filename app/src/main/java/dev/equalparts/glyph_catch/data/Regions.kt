@@ -14,13 +14,14 @@ enum class Professor(@param:DrawableRes val sprite: Int, @param:StringRes val na
 
 /**
  * Kanto is open from the start. Every other region opens when its professor hands over the
- * regional Pokédex, once the national Pokédex reaches [unlockAt] entries.
+ * regional Pokédex; the player picks the order (see [RegionPath]). [baseline] is the Pokédex size
+ * it used to open at, back when the order was fixed: the pace its legendaries were tuned to.
  */
 enum class Region(
     val ids: IntRange,
     val professor: Professor,
     val pokedex: Item?,
-    val unlockAt: Int,
+    val baseline: Int,
     @param:StringRes val nameRes: Int
 ) {
     KANTO(1..151, Professor.OAK, null, 0, R.string.pokedex_region_kanto),
@@ -51,6 +52,34 @@ enum class Region(
             return unlocked.filter { it.name !in disabled }.toSet().ifEmpty { unlocked }
         }
     }
+}
+
+/** The Pokédex sizes at which the 2nd, 3rd, 4th and 5th regions open, whichever the player picks. */
+val REGION_STAGES = listOf(50, 120, 200, 300)
+
+/**
+ * The player's own path through the regions. [openedAt] holds the Pokédex size when each one
+ * opened; regions opened before players could choose count from their [Region.baseline].
+ */
+class RegionPath(owned: Set<Item>, private val openedAt: Map<Region, Int> = emptyMap()) {
+    val open: List<Region> = Region.entries.filter { it.pokedex == null || it.pokedex in owned }
+    val remaining: List<Region> = Region.entries.filter { it !in open }
+
+    /** When the next region opens, or `null` once they're all open. */
+    val nextStageAt: Int? = if (remaining.isEmpty()) null else REGION_STAGES.getOrNull(open.size - 1)
+
+    /**
+     * What a region's own milestones (legendaries, rumors) count: species registered since it
+     * opened, on its original scale. With the old fixed order this is just the Pokédex size.
+     */
+    fun progress(region: Region, pokedexCount: Int): Int {
+        if (region !in open) return Int.MIN_VALUE
+        return pokedexCount - (openedAt[region] ?: region.baseline) + region.baseline
+    }
+
+    /** The Pokédex size at which a region reaches [amount] of progress, or `null` while it's closed. */
+    fun pokedexFor(region: Region, amount: Int): Int? =
+        if (region in open) amount - region.baseline + (openedAt[region] ?: region.baseline) else null
 }
 
 /**

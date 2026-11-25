@@ -86,7 +86,19 @@ enum class Item {
     EXP_SHARE,
     SUPER_REPEL,
     HONEY,
-    INCENSE
+    INCENSE,
+
+    // Fossils dug up in the mine (the saved Bag uses the ordinal: only ever add at the end)
+    HELIX_FOSSIL,
+    DOME_FOSSIL,
+    OLD_AMBER,
+    ROOT_FOSSIL,
+    CLAW_FOSSIL,
+    SKULL_FOSSIL,
+    ARMOR_FOSSIL,
+    COVER_FOSSIL,
+    PLUME_FOSSIL,
+    MAX_REVIVE
 }
 
 /**

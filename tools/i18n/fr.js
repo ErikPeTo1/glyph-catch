@@ -157,6 +157,8 @@ module.exports = {
     form_trash: 'Cape Déchet',
     form_west: 'Mer Occident',
     form_east: 'Mer Orient',
+    form_white: 'Blanc',
+    form_black: 'Noir',
     settings_backup_title: 'Données et confidentialité',
     settings_section_backup_description: 'Sauvegarde ta progression et choisis de partager ou non des statistiques anonymes',
     settings_backup_export_title: 'Exporter la progression',

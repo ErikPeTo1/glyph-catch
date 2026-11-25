@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -27,6 +28,7 @@ import dev.equalparts.glyph_catch.PokedexSpriteCircle
 import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.PokemonDatabase
+import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.Region
 import dev.equalparts.glyph_catch.data.Rumor
 import dev.equalparts.glyph_catch.data.Rumors
@@ -44,8 +46,11 @@ fun RumorsScreen(db: PokemonDatabase, onBackClick: () -> Unit) {
     val shinyIds by db.pokemonDao().watchShinySpeciesIds().collectAsStateWithLifecycle(emptyList())
     val shinySet = remember(shinyIds) { shinyIds.toSet() }
     val inventory by db.inventoryDao().watchAllItems().collectAsStateWithLifecycle(emptyList())
-    val openRegions = Region.active(inventory.ownedItems(), emptySet())
-    val unlocked = Rumors.all.count { pokedexCount >= it.unlockAt }
+    val context = LocalContext.current
+    // Each rumor counts from when its region opened, so any order of regions keeps their pace
+    val path = remember(inventory) { PreferencesManager(context).regionPath(inventory.ownedItems()) }
+    fun unlocked(rumor: Rumor) = path.progress(Region.of(rumor.speciesId), pokedexCount) >= rumor.unlockAt
+    val unlocked = Rumors.all.count { unlocked(it) }
 
     AppScaffoldWithTopBar(
         title = stringResource(R.string.rumors_title),
@@ -69,8 +74,9 @@ fun RumorsScreen(db: PokemonDatabase, onBackClick: () -> Unit) {
             items(Rumors.all, key = { it.speciesId }) { rumor ->
                 RumorCard(
                     rumor = rumor,
-                    regionOpen = Region.of(rumor.speciesId) in openRegions,
-                    unlocked = pokedexCount >= rumor.unlockAt,
+                    regionOpen = Region.of(rumor.speciesId) in path.open,
+                    unlocked = unlocked(rumor),
+                    unlockAt = path.pokedexFor(Region.of(rumor.speciesId), rumor.unlockAt) ?: rumor.unlockAt,
                     found = rumor.speciesId in caughtSet,
                     shinyCaught = rumor.speciesId in shinySet
                 )
@@ -81,7 +87,14 @@ fun RumorsScreen(db: PokemonDatabase, onBackClick: () -> Unit) {
 }
 
 @Composable
-private fun RumorCard(rumor: Rumor, regionOpen: Boolean, unlocked: Boolean, found: Boolean, shinyCaught: Boolean) {
+private fun RumorCard(
+    rumor: Rumor,
+    regionOpen: Boolean,
+    unlocked: Boolean,
+    unlockAt: Int,
+    found: Boolean,
+    shinyCaught: Boolean
+) {
     val species = Pokemon[rumor.speciesId]
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -114,7 +127,7 @@ private fun RumorCard(rumor: Rumor, regionOpen: Boolean, unlocked: Boolean, foun
                     } else if (unlocked) {
                         stringResource(rumor.textRes)
                     } else {
-                        stringResource(R.string.rumors_locked, rumor.unlockAt)
+                        stringResource(R.string.rumors_locked, unlockAt)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant

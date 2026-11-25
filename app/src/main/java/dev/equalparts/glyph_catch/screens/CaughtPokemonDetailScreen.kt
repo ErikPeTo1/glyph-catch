@@ -44,6 +44,8 @@ import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.components.formLabel
 import dev.equalparts.glyph_catch.data.CaughtPokemon
 import dev.equalparts.glyph_catch.data.Forms
+import dev.equalparts.glyph_catch.data.Item
+import dev.equalparts.glyph_catch.data.KyuremFusion
 import dev.equalparts.glyph_catch.data.LEGENDARY_SPECIES
 import dev.equalparts.glyph_catch.data.NpcEvents
 import dev.equalparts.glyph_catch.data.Pokemon
@@ -54,6 +56,7 @@ import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.SHEDINJA_POOL
 import dev.equalparts.glyph_catch.data.Stat
 import dev.equalparts.glyph_catch.data.displayName
+import dev.equalparts.glyph_catch.data.nameRes
 import dev.equalparts.glyph_catch.data.releasePokemon
 import dev.equalparts.glyph_catch.util.EventHelpers
 import dev.equalparts.glyph_catch.util.GlyphDevice
@@ -112,6 +115,7 @@ fun CaughtPokemonDetailScreen(
                     .fillMaxSize()
                     .padding(AppSizes.spacingLarge),
                 pokemon = caughtPokemon,
+                db = db,
                 pokemonDao = pokemonDao,
                 preferencesManager = preferencesManager,
                 onRelease = { pokemon ->
@@ -150,6 +154,7 @@ private fun InfoRow(label: String, value: String) {
 private fun CaughtPokemonDetailContent(
     modifier: Modifier,
     pokemon: CaughtPokemon?,
+    db: PokemonDatabase,
     pokemonDao: PokemonDao,
     preferencesManager: PreferencesManager,
     onRelease: (CaughtPokemon) -> Unit,
@@ -266,6 +271,8 @@ private fun CaughtPokemonDetailContent(
                 }
             }
 
+            KyuremFusionSection(db = db, preferences = preferencesManager, kyurem = pokemon)
+
             val everstone = canHoldEverstone(pokemon)
             if (everstone || friendshipEvolutions(pokemon).isNotEmpty()) {
                 DetailSection(title = stringResource(R.string.detail_section_evolution)) {
@@ -367,6 +374,73 @@ private fun ReleaseButton(pokemon: CaughtPokemon, onRelease: () -> Unit) {
         )
     }
 }
+
+/**
+ * The DNA Splicers on a Kyurem: fuse it with a Reshiram or Zekrom from the PC, or split them again.
+ * The absorbed one comes back exactly as it went in.
+ */
+@Composable
+private fun KyuremFusionSection(db: PokemonDatabase, preferences: PreferencesManager, kyurem: CaughtPokemon) {
+    if (kyurem.speciesId != KyuremFusion.KYUREM) return
+    val inventory by db.inventoryDao().watchAllItems().collectAsStateWithLifecycle(emptyList())
+    val fusion = remember(kyurem.fusedWith) { KyuremFusion.decode(kyurem) }
+    val hasSplicers = inventory.any { it.itemId == Item.DNA_SPLICERS.ordinal && it.quantity > 0 }
+    if (!hasSplicers && fusion == null) return
+    val all by db.pokemonDao().watchAllCaught().collectAsStateWithLifecycle(emptyList())
+    val partners = all.filter { KyuremFusion.canBeAbsorbed(it) }
+    val scope = rememberCoroutineScope()
+    var confirm by remember { mutableStateOf<CaughtPokemon?>(null) }
+
+    DetailSection(title = stringResource(Item.DNA_SPLICERS.nameRes()), initiallyOpen = true) {
+        Column(verticalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)) {
+            when {
+                fusion != null -> {
+                    Text(
+                        text = stringResource(R.string.fusion_fused_with, partnerLabel(fusion.partner)),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    OutlinedButton(
+                        onClick = { scope.launch { KyuremFusion.split(db, kyurem) } },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(stringResource(R.string.fusion_split)) }
+                }
+                partners.isEmpty() -> Text(
+                    text = stringResource(R.string.fusion_none),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                else -> partners.forEach { partner ->
+                    Button(onClick = { confirm = partner }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.fusion_with, partnerLabel(partner)))
+                    }
+                }
+            }
+        }
+    }
+
+    confirm?.let { partner ->
+        AlertDialog(
+            onDismissRequest = { confirm = null },
+            title = { Text(stringResource(R.string.fusion_title)) },
+            text = { Text(stringResource(R.string.fusion_confirm, partnerLabel(partner))) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirm = null
+                    scope.launch { KyuremFusion.fuse(db, preferences, kyurem, partner) }
+                }) { Text(stringResource(R.string.fusion_title)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.caught_screen_release_cancel)) }
+            }
+        )
+    }
+}
+
+/** "Reshiram Lv. 42 ✨", or its nickname. */
+@Composable
+private fun partnerLabel(pokemon: CaughtPokemon): String =
+    (pokemon.nickname ?: Pokemon[pokemon.speciesId]?.displayName.orEmpty()) + " " +
+        stringResource(R.string.components_level_chip, pokemon.level) + if (pokemon.isShiny) " ✨" else ""
 
 @Composable
 private fun EvolutionChoiceCard(choices: List<PokemonSpecies>, onChoose: (PokemonSpecies) -> Unit) {

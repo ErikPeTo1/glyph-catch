@@ -39,4 +39,43 @@ class NpcEventsTest {
     fun `players further along get the Eevee before the rest`() {
         assertEquals(NpcEvent.EeveeGift, pending(caughtEver = 20, eeveeReceived = false).first())
     }
+
+    private fun mine(
+        caughtEver: Int,
+        inBag: Set<Item> = emptySet(),
+        minerMet: Boolean = false,
+        scientistMet: Boolean = false
+    ) = NpcEvents.pending(
+        caughtEver = caughtEver,
+        pokedexCount = caughtEver,
+        inBag = inBag,
+        breederMet = false,
+        minerMet = minerMet,
+        scientistMet = scientistMet
+    )
+
+    @Test
+    fun `the miner calls once, after enough catches`() {
+        assertFalse(NpcEvent.Miner in mine(caughtEver = MiningConfig.MINER_CALL_CATCHES - 1))
+        assertTrue(NpcEvent.Miner in mine(caughtEver = MiningConfig.MINER_CALL_CATCHES))
+        assertFalse(NpcEvent.Miner in mine(caughtEver = 200, minerMet = true))
+    }
+
+    @Test
+    fun `the scientist shows up with the first fossil`() {
+        assertFalse(NpcEvent.Scientist in mine(caughtEver = 30, inBag = setOf(Item.FIRE_STONE)))
+        assertTrue(NpcEvent.Scientist in mine(caughtEver = 30, inBag = setOf(Item.OLD_AMBER)))
+        assertFalse(NpcEvent.Scientist in mine(caughtEver = 30, inBag = setOf(Item.OLD_AMBER), scientistMet = true))
+    }
+
+    @Test
+    fun `a Max Revive only ever shortens the wait`() {
+        val now = 1_000_000L
+        assertEquals(
+            now + MiningConfig.MAX_REVIVE_MILLIS,
+            Revival.hurriedReadyAt(now + MiningConfig.REVIVE_MILLIS, now)
+        )
+        assertEquals(now + 30_000L, Revival.hurriedReadyAt(now + 30_000L, now))
+        assertEquals(0.5f, Revival.progress(0L, 100L, 50L))
+    }
 }

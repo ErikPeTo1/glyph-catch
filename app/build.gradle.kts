@@ -30,8 +30,8 @@ android {
         applicationId = "dev.erikpeto.glyphcatch"
         minSdk = 35
         targetSdk = 36
-        versionCode = 310000
-        versionName = "3.9.5"
+        versionCode = 310100
+        versionName = "3.10.0-Beta"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

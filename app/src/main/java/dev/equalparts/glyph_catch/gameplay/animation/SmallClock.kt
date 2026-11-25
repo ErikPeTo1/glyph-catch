@@ -30,6 +30,13 @@ internal object SmallClock {
      * A frame with [hour] above [minute]; [hour] is drawn as given, so pass 1–12 for a 12-hour
      * clock (a single digit is centered) and 0–23 with [padHour] for a 24-hour one.
      */
+    /** Every LED the clock may ever light, in 12- or 24-hour mode, so nothing else covers a digit. */
+    val reach: Set<Int> by lazy {
+        val frames = (0..23).flatMap { h -> (0..59).map { m -> render(h, m, padHour = true) } } +
+            (1..12).flatMap { h -> (0..59).map { m -> render(h, m, padHour = false) } }
+        frames.flatMap { frame -> frame.indices.filter { frame[it] > 0 } }.toSet()
+    }
+
     fun render(hour: Int, minute: Int, padHour: Boolean, brightness: Int = MAX_LED_BRIGHTNESS): IntArray {
         val frame = IntArray(SIZE * SIZE)
         val hourText = if (padHour) "%02d".format(hour) else hour.toString()

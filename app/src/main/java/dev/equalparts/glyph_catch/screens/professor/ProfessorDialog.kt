@@ -418,6 +418,17 @@ object NpcScripts {
             }
             gift + favor + DialoguePage(context.getString(R.string.eevee_gift_4))
         }
+        NpcEvent.Miner -> listOf(
+            DialoguePage(context.getString(R.string.miner_call_1)),
+            DialoguePage(context.getString(R.string.miner_call_2)),
+            DialoguePage(context.getString(R.string.miner_call_3)),
+            DialoguePage(context.getString(R.string.professor_number))
+        )
+        NpcEvent.Scientist -> listOf(
+            DialoguePage(context.getString(R.string.scientist_call_1)),
+            DialoguePage(context.getString(R.string.scientist_call_2)),
+            DialoguePage(context.getString(R.string.professor_number))
+        )
     }
 }
 
@@ -480,6 +491,19 @@ object ProfessorScripts {
                 DialoguePage(context.getString(R.string.oak_forgot)),
                 DialoguePage(context.getString(R.string.oak_kanto_gift), gift = Item.POKEDEX_KANTO)
             )
+            is ProfessorEvent.ChooseRegion -> {
+                val preferences = PreferencesManager(context)
+                listOf(
+                    DialoguePage(context.getString(R.string.oak_choose_region_1, pokedexCount)),
+                    DialoguePage(
+                        context.getString(R.string.oak_choose_region_ask),
+                        choices = event.options.map { region ->
+                            DialogueChoice(context.getString(region.nameRes)) { preferences.chosenRegion = region }
+                        }
+                    ),
+                    DialoguePage(context.getString(R.string.oak_choose_region_done))
+                )
+            }
             is ProfessorEvent.RegionPokedex -> {
                 val region = context.getString(event.region.nameRes)
                 listOf(
@@ -549,7 +573,8 @@ object ProfessorScripts {
         context: Context,
         professor: Professor,
         pokedexIds: Set<Int>,
-        preferences: PreferencesManager
+        preferences: PreferencesManager,
+        owned: Set<Item>
     ): List<DialoguePage> {
         val region = Region.ofProfessor(professor)
         val regionName = context.getString(region.nameRes)
@@ -560,7 +585,8 @@ object ProfessorScripts {
             caught * 3 >= region.size -> R.string.call_eval_mid
             else -> R.string.call_eval_low
         }
-        val rumors = Rumors.all.filter { pokedexIds.size >= it.unlockAt && Region.of(it.speciesId) == region }
+        val progress = preferences.regionPath(owned).progress(region, pokedexIds.size)
+        val rumors = Rumors.all.filter { Region.of(it.speciesId) == region && progress >= it.unlockAt }
         return buildList {
             add(DialoguePage(context.getString(R.string.call_hello, context.getString(professor.nameRes))))
             add(DialoguePage(context.getString(R.string.call_progress, caught, region.size, regionName)))

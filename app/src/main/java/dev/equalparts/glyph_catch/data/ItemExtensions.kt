@@ -79,6 +79,16 @@ fun Item.nameRes(): Int = when (this) {
     Item.POKEDEX_KANTO -> R.string.item_pokedex_kanto_name
     Item.SHINY_CHARM -> R.string.item_shiny_charm_name
     Item.EXP_SHARE -> R.string.item_exp_share_name
+    Item.HELIX_FOSSIL -> R.string.item_helix_fossil_name
+    Item.DOME_FOSSIL -> R.string.item_dome_fossil_name
+    Item.OLD_AMBER -> R.string.item_old_amber_name
+    Item.ROOT_FOSSIL -> R.string.item_root_fossil_name
+    Item.CLAW_FOSSIL -> R.string.item_claw_fossil_name
+    Item.SKULL_FOSSIL -> R.string.item_skull_fossil_name
+    Item.ARMOR_FOSSIL -> R.string.item_armor_fossil_name
+    Item.COVER_FOSSIL -> R.string.item_cover_fossil_name
+    Item.PLUME_FOSSIL -> R.string.item_plume_fossil_name
+    Item.MAX_REVIVE -> R.string.item_max_revive_name
 }
 
 @StringRes
@@ -128,25 +138,72 @@ fun Item.descriptionRes(): Int = when (this) {
     Item.DARK_STONE,
     Item.DNA_SPLICERS,
     Item.REVEAL_GLASS -> R.string.item_legendary_description
+    Item.HELIX_FOSSIL, Item.DOME_FOSSIL, Item.OLD_AMBER, Item.ROOT_FOSSIL, Item.CLAW_FOSSIL,
+    Item.SKULL_FOSSIL, Item.ARMOR_FOSSIL, Item.COVER_FOSSIL, Item.PLUME_FOSSIL -> R.string.item_fossil_description
+    Item.MAX_REVIVE -> R.string.item_max_revive_description
 }
+
+/** The fossil each Pokémon is revived from, by the region it belongs to. */
+val FOSSILS: Map<Item, Int> = mapOf(
+    Item.HELIX_FOSSIL to 138,
+    Item.DOME_FOSSIL to 140,
+    Item.OLD_AMBER to 142,
+    Item.ROOT_FOSSIL to 345,
+    Item.CLAW_FOSSIL to 347,
+    Item.SKULL_FOSSIL to 408,
+    Item.ARMOR_FOSSIL to 410,
+    Item.COVER_FOSSIL to 564,
+    Item.PLUME_FOSSIL to 566
+)
+
+val Item.isFossil: Boolean get() = this in FOSSILS
 
 fun Item.effectDurationMinutes(): Int? = when (this) {
     Item.OLD_ROD, Item.GOOD_ROD, Item.SUPER_ROD, Item.HONEY, Item.INCENSE -> SUPER_ROD_DURATION_MINUTES
     else -> null
 }
 
-/**
- * Groups items like the Bag pockets of the main games: stones, other evolution items,
- * fishing rods, everything else and key items.
- */
-fun Item.category(): Int = when (this) {
-    Item.FIRE_STONE, Item.WATER_STONE, Item.THUNDER_STONE, Item.LEAF_STONE, Item.MOON_STONE,
-    Item.SUN_STONE, Item.SHINY_STONE, Item.DUSK_STONE, Item.DAWN_STONE, Item.ICE_STONE -> 0
-    Item.RARE_CANDY, Item.LINKING_CORD -> 1
-    Item.OLD_ROD, Item.GOOD_ROD, Item.SUPER_ROD, Item.HONEY -> 2
-    Item.REPEL, Item.SUPER_REPEL, Item.INCENSE -> 3
-    else -> 4
+/** The Bag's pockets, like in the main games, in the order they're shown. */
+enum class BagPocket(@StringRes val label: Int) {
+    EVOLUTION(R.string.bag_pocket_evolution),
+    ENCOUNTERS(R.string.bag_pocket_encounters),
+    FOSSILS(R.string.bag_pocket_fossils),
+    PASSIVE(R.string.bag_pocket_passive),
+    KEY_ITEMS(R.string.bag_pocket_key)
 }
+
+/**
+ * Every item in its pocket, in a fixed order that's the same in every language: stones as the
+ * games introduced them, rods from worst to best, fossils and legendary items by Pokédex number.
+ */
+val BAG_ORDER: List<Pair<BagPocket, List<Item>>> = listOf(
+    BagPocket.EVOLUTION to EVOLUTION_STONES + listOf(Item.LINKING_CORD, Item.RARE_CANDY),
+    BagPocket.ENCOUNTERS to FISHING_RODS + listOf(Item.HONEY, Item.INCENSE, Item.REPEL, Item.SUPER_REPEL),
+    BagPocket.FOSSILS to listOf(
+        Item.HELIX_FOSSIL, Item.DOME_FOSSIL, Item.OLD_AMBER, Item.ROOT_FOSSIL, Item.CLAW_FOSSIL,
+        Item.SKULL_FOSSIL, Item.ARMOR_FOSSIL, Item.COVER_FOSSIL, Item.PLUME_FOSSIL, Item.MAX_REVIVE
+    ),
+    // Work on their own and can be switched on and off
+    BagPocket.PASSIVE to listOf(Item.SHINY_CHARM, Item.EXP_SHARE),
+    BagPocket.KEY_ITEMS to listOf(
+        Item.POKEDEX_KANTO, Item.POKEDEX_JOHTO, Item.POKEDEX_HOENN, Item.POKEDEX_SINNOH, Item.POKEDEX_UNOVA,
+        Item.TOWN_MAP,
+        Item.OLD_SEA_MAP,
+        Item.TIDAL_BELL, Item.CLEAR_BELL,
+        Item.EON_TICKET, Item.BLUE_ORB, Item.RED_ORB, Item.JADE_ORB, Item.METEORITE,
+        Item.ADAMANT_ORB, Item.LUSTROUS_ORB, Item.MAGMA_STONE, Item.GRISEOUS_ORB, Item.LUNAR_WING,
+        Item.MEMBER_CARD, Item.OAKS_LETTER, Item.AZURE_FLUTE,
+        Item.LIBERTY_PASS, Item.REVEAL_GLASS, Item.LIGHT_STONE, Item.DARK_STONE, Item.DNA_SPLICERS
+    )
+)
+
+private val bagIndexes: Map<Item, Int> = BAG_ORDER.flatMap { it.second }.withIndex().associate { it.value to it.index }
+private val bagPockets: Map<Item, BagPocket> = BAG_ORDER.flatMap { (pocket, items) ->
+    items.map { it to pocket }
+}.toMap()
+
+val Item.bagIndex: Int get() = bagIndexes.getValue(this)
+val Item.pocket: BagPocket get() = bagPockets.getValue(this)
 
 /** When an effect ends after [count] more uses: they start once what's already burning ([current]) is over. */
 fun stackedExpiresAt(current: Long?, now: Long, durationMinutes: Int, count: Int): Long =

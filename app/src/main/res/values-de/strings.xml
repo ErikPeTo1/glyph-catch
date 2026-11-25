@@ -163,6 +163,8 @@
     <string name="form_trash">Lumpenumhang</string>
     <string name="form_west">Westliches Meer</string>
     <string name="form_east">Östliches Meer</string>
+    <string name="form_white">Weiß</string>
+    <string name="form_black">Schwarz</string>
     <string name="settings_backup_title">Daten &amp; Datenschutz</string>
     <string name="settings_section_backup_description">Fortschritt sichern und entscheiden, ob du anonyme Statistiken teilst</string>
     <string name="settings_backup_export_title">Fortschritt exportieren</string>

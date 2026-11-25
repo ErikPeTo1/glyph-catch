@@ -163,6 +163,8 @@
     <string name="form_trash">Cape Déchet</string>
     <string name="form_west">Mer Occident</string>
     <string name="form_east">Mer Orient</string>
+    <string name="form_white">Blanc</string>
+    <string name="form_black">Noir</string>
     <string name="settings_backup_title">Données et confidentialité</string>
     <string name="settings_section_backup_description">Sauvegarde ta progression et choisis de partager ou non des statistiques anonymes</string>
     <string name="settings_backup_export_title">Exporter la progression</string>

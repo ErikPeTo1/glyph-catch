@@ -157,6 +157,8 @@ module.exports = {
     form_trash: 'Lumpenumhang',
     form_west: 'Westliches Meer',
     form_east: 'Östliches Meer',
+    form_white: 'Weiß',
+    form_black: 'Schwarz',
     settings_backup_title: 'Daten & Datenschutz',
     settings_section_backup_description: 'Fortschritt sichern und entscheiden, ob du anonyme Statistiken teilst',
     settings_backup_export_title: 'Fortschritt exportieren',

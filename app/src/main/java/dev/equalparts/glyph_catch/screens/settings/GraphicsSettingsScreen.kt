@@ -58,6 +58,7 @@ import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.SpawnPace
+import dev.equalparts.glyph_catch.gameplay.ReviveNotification
 import dev.equalparts.glyph_catch.gameplay.WaitingNotification
 import dev.equalparts.glyph_catch.util.GlyphDevice
 import dev.equalparts.glyph_catch.widget.Achievement
@@ -111,6 +112,19 @@ fun GraphicsSettingsScreen(modifier: Modifier) {
             subtitle = stringResource(R.string.settings_graphics_brightness_subtitle),
             checked = lowerBrightness,
             onCheckedChange = { enabled -> prefs.glyphToyLowerBrightness = enabled }
+        )
+
+        MatrixProgressCard(prefs)
+
+        var sturdyWall by remember { mutableStateOf(prefs.sturdyWall) }
+        VisualToggleCard(
+            title = stringResource(R.string.settings_sturdy_wall_title),
+            subtitle = stringResource(R.string.settings_sturdy_wall_subtitle),
+            checked = sturdyWall,
+            onCheckedChange = { on ->
+                prefs.sturdyWall = on
+                sturdyWall = on
+            }
         )
 
         Text(
@@ -288,6 +302,51 @@ private fun IdleDisplayCard(prefs: PreferencesManager) {
         }
     }
 }
+
+/**
+ * How a reviving fossil shows on the Glyph Matrix: Glyph Catch's ring around the clock, or the
+ * progress bar Nothing OS draws for the notification. Both at once would clash.
+ */
+@Composable
+private fun MatrixProgressCard(prefs: PreferencesManager) {
+    val context = LocalContext.current
+    var selected by remember { mutableStateOf(prefs.matrixProgress) }
+    AppCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(AppSizes.spacingLarge)) {
+            Text(
+                text = stringResource(R.string.settings_matrix_progress_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            Spacer(modifier = Modifier.height(AppSizes.spacingTiny))
+            Text(
+                text = stringResource(R.string.settings_matrix_progress_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(AppSizes.spacingMedium))
+            Row(horizontalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)) {
+                PROGRESS_OPTIONS.forEach { (value, label) ->
+                    FilterChip(
+                        selected = selected == value,
+                        onClick = {
+                            selected = value
+                            prefs.matrixProgress = value
+                            ReviveNotification.update(context, restart = true)
+                        },
+                        label = { Text(stringResource(label)) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+private val PROGRESS_OPTIONS = listOf(
+    PreferencesManager.PROGRESS_RING to R.string.settings_matrix_progress_ring,
+    PreferencesManager.PROGRESS_NOTHING to R.string.settings_matrix_progress_nothing,
+    PreferencesManager.PROGRESS_OFF to R.string.settings_matrix_progress_off
+)
 
 private val IDLE_OPTIONS = listOf(
     PreferencesManager.IDLE_CLOCK to R.string.glyph_idle_clock,
