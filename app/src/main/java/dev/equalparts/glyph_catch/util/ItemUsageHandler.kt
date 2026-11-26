@@ -85,9 +85,10 @@ private suspend fun applyEvolutionItem(
         ?: return@withTransaction ItemUsageResult.Error(ItemUsageError.NO_APPLICABLE_EVOLUTION, refreshed)
 
     inventoryDao.useItem(item.ordinal)
-    pokemonDao.evolveCaught(refreshed, target.id, refreshed.level, refreshed.exp)
+    val registered = pokemonDao.evolveCaught(refreshed, target.id, refreshed.level, refreshed.exp)
     preferencesManager.dailyStats.add(Stat.ITEMS_USED)
     preferencesManager.dailyStats.add(Stat.EVOLUTIONS)
+    preferencesManager.dailyStats.add(Stat.NEW_SPECIES, registered)
 
     val updated = pokemonDao.getCaughtPokemon(refreshed.id) ?: refreshed.copy(speciesId = target.id)
     preferencesManager.enqueueEvolutionNotification(refreshed.speciesId, target.id, refreshed.isShiny, refreshed.id)
@@ -134,8 +135,9 @@ private suspend fun applyRareCandy(
 
         val evolution = findLevelEvolutionTarget(pokemon)
         if (evolution != null) {
-            pokemonDao.evolveCaught(pokemon, evolution.id, newLevel, 0)
+            val registered = pokemonDao.evolveCaught(pokemon, evolution.id, newLevel, 0)
             preferencesManager.dailyStats.add(Stat.EVOLUTIONS)
+            preferencesManager.dailyStats.add(Stat.NEW_SPECIES, registered)
             preferencesManager.enqueueEvolutionNotification(
                 pokemon.speciesId,
                 evolution.id,

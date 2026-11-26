@@ -34,6 +34,7 @@ import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.data.FISHING_RODS
 import dev.equalparts.glyph_catch.data.MissionProgress
 import dev.equalparts.glyph_catch.data.Missions
+import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.PokemonDatabase
 import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.Stat
@@ -53,7 +54,10 @@ fun rememberMissionProgress(db: PokemonDatabase, preferencesManager: Preferences
             value = withContext(Dispatchers.IO) {
                 val hasRod = FISHING_RODS.any { (db.inventoryDao().getItem(it.ordinal)?.quantity ?: 0) > 0 }
                 val claimed = preferencesManager.claimedMissions
-                Missions.current(hasRod = hasRod).map { Missions.progress(it, preferencesManager.dailyStats, claimed) }
+                val complete = db.pokemonDao().getUniqueSpeciesCount() >= Pokemon.POKEDEX_SIZE
+                Missions.current(hasRod = hasRod, pokedexComplete = complete).map {
+                    Missions.progress(it, preferencesManager.dailyStats, claimed)
+                }
             }
             delay(15_000)
         }

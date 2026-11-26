@@ -434,8 +434,9 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
     private suspend fun maybeTriggerEvolution(pokemon: CaughtPokemon) {
         val species = Pokemon[pokemon.speciesId] ?: return
         val target = findLevelEvolutionTarget(pokemon) ?: return
-        db.pokemonDao().evolveCaught(pokemon, target.id, pokemon.level, pokemon.exp)
+        val registered = db.pokemonDao().evolveCaught(pokemon, target.id, pokemon.level, pokemon.exp)
         preferencesManager.dailyStats.add(Stat.EVOLUTIONS)
+        preferencesManager.dailyStats.add(Stat.NEW_SPECIES, registered)
         preferencesManager.enqueueEvolutionNotification(
             previousSpeciesId = species.id,
             newSpeciesId = target.id,

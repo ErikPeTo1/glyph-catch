@@ -28,6 +28,12 @@ class MissionsTest {
     fun `no fishing missions without a rod`() {
         (0L until 60L).map { LocalDate.of(2026, 1, 1).plusDays(it) }.forEach { date ->
             assertTrue(Missions.current(date, hasRod = false).none { it.stat == Stat.ROD_CATCHES })
+            // With every species registered, there's nothing new to register
+            assertTrue(
+                Missions.current(date, hasRod = true, pokedexComplete = true).none {
+                    it.stat == Stat.NEW_SPECIES
+                }
+            )
         }
     }
 

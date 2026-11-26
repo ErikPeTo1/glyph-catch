@@ -260,8 +260,9 @@ private fun CaughtPokemonDetailContent(
             if (choices.isNotEmpty()) {
                 EvolutionChoiceCard(choices = choices) { target ->
                     scope.launch {
-                        pokemonDao.evolveCaught(pokemon, target.id, pokemon.level, pokemon.exp)
+                        val registered = pokemonDao.evolveCaught(pokemon, target.id, pokemon.level, pokemon.exp)
                         preferencesManager.dailyStats.add(Stat.EVOLUTIONS)
+                        preferencesManager.dailyStats.add(Stat.NEW_SPECIES, registered)
                         preferencesManager.enqueueEvolutionNotification(
                             pokemon.speciesId,
                             target.id,

@@ -192,8 +192,10 @@ interface PokemonDao {
     suspend fun markShinyCaught(speciesId: Int)
 
     @Transaction
-    suspend fun recordPokedexEntry(speciesId: Int, shiny: Boolean = false, form: String? = null) {
-        if (!hasPokedexEntry(speciesId)) {
+    /** Returns whether the species is new to the Pokédex. */
+    suspend fun recordPokedexEntry(speciesId: Int, shiny: Boolean = false, form: String? = null): Boolean {
+        val isNew = !hasPokedexEntry(speciesId)
+        if (isNew) {
             upsertPokedexRecord(PokedexRecord(speciesId = speciesId, shinyCaught = shiny))
         } else if (shiny) {
             markShinyCaught(speciesId)
@@ -201,6 +203,7 @@ interface PokemonDao {
         if (form != null) {
             insertForm(PokedexForm(speciesId, form))
         }
+        return isNew
     }
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
@@ -227,11 +230,12 @@ interface PokemonDao {
      * its shell behind when it becomes Ninjask: a Shedinja joins the PC.
      */
     @Transaction
-    suspend fun evolveCaught(pokemon: CaughtPokemon, targetSpeciesId: Int, newLevel: Int, newExp: Int) {
+    /** Returns how many species it added to the Pokédex (the evolution, and Shedinja with Ninjask). */
+    suspend fun evolveCaught(pokemon: CaughtPokemon, targetSpeciesId: Int, newLevel: Int, newExp: Int): Int {
         evolvePokemon(pokemon.id, targetSpeciesId, newLevel, newExp)
         val form = Forms.formAfterEvolution(pokemon.form, targetSpeciesId)
         updateForm(pokemon.id, form)
-        recordPokedexEntry(targetSpeciesId, pokemon.isShiny, form)
+        var registered = if (recordPokedexEntry(targetSpeciesId, pokemon.isShiny, form)) 1 else 0
         if (pokemon.speciesId == Pokemon.NINCADA.id && targetSpeciesId == Pokemon.NINJASK.id) {
             insert(
                 CaughtPokemon(
@@ -242,8 +246,9 @@ interface PokemonDao {
                     isShiny = pokemon.isShiny
                 )
             )
-            recordPokedexEntry(Pokemon.SHEDINJA.id, pokemon.isShiny)
+            if (recordPokedexEntry(Pokemon.SHEDINJA.id, pokemon.isShiny)) registered++
         }
+        return registered
     }
 
     @Query(

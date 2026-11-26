@@ -75,9 +75,11 @@ object Missions {
      * Today's missions: three daily ones, then the weekly one. Rod missions only show up once
      * the player owns a rod.
      */
-    fun current(date: LocalDate = LocalDate.now(), hasRod: Boolean): List<Mission> {
+    fun current(date: LocalDate = LocalDate.now(), hasRod: Boolean, pokedexComplete: Boolean = false): List<Mission> {
+        fun possible(stat: Stat) =
+            (hasRod || stat != Stat.ROD_CATCHES) && !(pokedexComplete && stat == Stat.NEW_SPECIES)
         val dailyRandom = Random(date.toEpochDay())
-        val dailyStats = dailyTargets.keys.filter { hasRod || it != Stat.ROD_CATCHES }.shuffled(dailyRandom).take(3)
+        val dailyStats = dailyTargets.keys.filter(::possible).shuffled(dailyRandom).take(3)
         val daily = dailyStats.mapIndexed { index, stat ->
             val (reward, amount) = dailyRewards.random(dailyRandom)
             Mission("d:$date:$index", stat, dailyTargets.getValue(stat).random(dailyRandom), false, reward, amount)
@@ -85,7 +87,7 @@ object Missions {
 
         val week = weekStart(date)
         val weeklyRandom = Random(week.toEpochDay() * 31)
-        val weeklyStat = weeklyTargets.keys.random(weeklyRandom)
+        val weeklyStat = weeklyTargets.keys.filter(::possible).random(weeklyRandom)
         val (reward, amount) = weeklyRewards.random(weeklyRandom)
         val weekly =
             Mission(
