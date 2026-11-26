@@ -512,15 +512,22 @@ object ProfessorScripts {
             }
             is ProfessorEvent.RegionPokedex -> {
                 val region = context.getString(event.region.nameRes)
-                listOf(
-                    DialoguePage(context.getString(event.professor.helloRes())),
-                    DialoguePage(context.getString(R.string.professor_pokedex_count, pokedexCount)),
-                    DialoguePage(
-                        context.getString(R.string.professor_pokedex_gift, region),
-                        gift = event.region.pokedex
-                    ),
-                    DialoguePage(context.getString(R.string.professor_number))
-                )
+                // Birch answers the phone running from a Poochyena, like when you first meet him
+                val chased = event.region == Region.HOENN
+                val poochyena = Pokemon.POOCHYENA.displayName
+                buildList {
+                    if (chased) add(DialoguePage(context.getString(R.string.birch_poochyena_1, poochyena)))
+                    add(DialoguePage(context.getString(event.professor.helloRes())))
+                    add(DialoguePage(context.getString(R.string.professor_pokedex_count, pokedexCount)))
+                    add(
+                        DialoguePage(
+                            context.getString(R.string.professor_pokedex_gift, region),
+                            gift = event.region.pokedex
+                        )
+                    )
+                    if (chased) add(DialoguePage(context.getString(R.string.birch_poochyena_2, poochyena)))
+                    add(DialoguePage(context.getString(R.string.professor_number)))
+                }
             }
             ProfessorEvent.ShinyCharm -> listOf(
                 DialoguePage(context.getString(R.string.oak_charm_1, pokedexCount)),

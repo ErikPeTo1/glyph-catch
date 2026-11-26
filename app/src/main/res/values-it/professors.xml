@@ -31,6 +31,8 @@
     <string name="oak_intro_8">La tua leggenda Pokémon sta per cominciare! Ti aspetta un mondo di sogni e avventure con i Pokémon! Andiamo!</string>
     <string name="professor_elm_hello">Ciao! Sono il Professor Elm, di Borgo Foglianova, a Johto. Il Professor Oak mi ha parlato molto di te!</string>
     <string name="professor_birch_hello">Ehilà! Sono il Professor Birch, di Albanova, a Hoenn. Preferisco mille volte la ricerca sul campo al laboratorio!</string>
+    <string name="birch_poochyena_1">Aiuto! Qualcuno mi aiuti! Un %1$s selvatico mi sta inseguendo!</string>
+    <string name="birch_poochyena_2">Uff, l’ho scampata… ma quel %1$s è ancora in giro. Catturalo sulla tua Glyph Matrix prima che insegua qualcun altro!</string>
     <string name="professor_rowan_hello">Mmh… Dunque sei tu l’Allenatore di cui Oak parla sempre. Sono Rowan, di Sabbiafine, a Sinnoh. Studio l’evoluzione dei Pokémon.</string>
     <string name="professor_juniper_hello">Ciao! Sono la Professoressa Aralia, di Soffiolieve, a Unima. Studio l’origine dei Pokémon.</string>
     <string name="professor_pokedex_count">Hai già registrato %1$d Pokémon. Notevole!</string>

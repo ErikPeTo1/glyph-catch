@@ -31,6 +31,8 @@
     <string name="oak_intro_8">¡Tu propia leyenda Pokémon está a punto de comenzar! ¡Te espera un mundo de sueños y aventuras con los Pokémon! ¡Adelante!</string>
     <string name="professor_elm_hello">¡Hola! Soy el Profesor Elm, de Pueblo Primavera, en Johto. ¡El Profesor Oak me ha hablado mucho de ti!</string>
     <string name="professor_birch_hello">¡Muy buenas! Soy el Profesor Abedul, de Villa Raíz, en Hoenn. ¡Prefiero mil veces el trabajo de campo que estar encerrado en el laboratorio!</string>
+    <string name="birch_poochyena_1">¡Socorro! ¡Que alguien me ayude! ¡Me persigue un %1$s salvaje!</string>
+    <string name="birch_poochyena_2">Uf, me he librado… pero ese %1$s sigue por ahí. ¡Atrápalo en tu Glyph Matrix antes de que persiga a alguien más!</string>
     <string name="professor_rowan_hello">Mmm… Así que tú eres el entrenador del que tanto habla Oak. Soy Serbal, de Pueblo Arena, en Sinnoh. Estudio la evolución de los Pokémon.</string>
     <string name="professor_juniper_hello">¡Hola! Soy la Profesora Encina, de Pueblo Arcilla, en Teselia. Investigo el origen de los Pokémon.</string>
     <string name="professor_pokedex_count">Ya has registrado %1$d Pokémon. ¡Impresionante!</string>

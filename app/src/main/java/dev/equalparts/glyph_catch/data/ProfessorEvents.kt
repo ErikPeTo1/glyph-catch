@@ -120,5 +120,11 @@ object ProfessorEvents {
         }
         if (event is ProfessorEvent.Intro) preferences.professorIntroSeen = true
         if (event is ProfessorEvent.CompassTip) preferences.compassTipSeen = true
+        // Like in Ruby and Sapphire: the Poochyena chasing Birch turns up on the Glyph Matrix
+        if (event is ProfessorEvent.RegionPokedex &&
+            event.region == Region.HOENN
+        ) {
+            preferences.birchPoochyenaPending = true
+        }
     }
 }

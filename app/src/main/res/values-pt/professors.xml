@@ -31,6 +31,8 @@
     <string name="oak_intro_8">A sua própria lenda Pokémon está para começar! Um mundo de sonhos e aventuras com Pokémon espera por você! Vamos lá!</string>
     <string name="professor_elm_hello">Oi! Sou o Professor Elm, de New Bark Town, em Johto. O Professor Carvalho me falou muito de você!</string>
     <string name="professor_birch_hello">E aí! Sou o Professor Birch, de Littleroot Town, em Hoenn. Prefiro mil vezes o trabalho de campo ao laboratório!</string>
+    <string name="birch_poochyena_1">Socorro! Alguém me ajude! Um %1$s selvagem está me perseguindo!</string>
+    <string name="birch_poochyena_2">Ufa, escapei… mas aquele %1$s ainda está por aí. Capture-o na sua Glyph Matrix antes que ele persiga mais alguém!</string>
     <string name="professor_rowan_hello">Hum… Então você é o Treinador de quem o Carvalho tanto fala. Sou Rowan, de Sandgem Town, em Sinnoh. Estudo a evolução dos Pokémon.</string>
     <string name="professor_juniper_hello">Olá! Sou a Professora Juniper, de Nuvema Town, em Unova. Pesquiso a origem dos Pokémon.</string>
     <string name="professor_pokedex_count">Você já registrou %1$d Pokémon. Impressionante!</string>

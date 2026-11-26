@@ -31,6 +31,8 @@
     <string name="oak_intro_8">Deine eigene Pokémon-Legende beginnt! Eine Welt voller Träume und Abenteuer mit Pokémon erwartet dich! Los geht’s!</string>
     <string name="professor_elm_hello">Hallo! Ich bin Professor Lind aus Neuborkia in Johto. Professor Eich hat mir viel von dir erzählt!</string>
     <string name="professor_birch_hello">Hey! Ich bin Professor Birk aus Wurzelheim in Hoenn. Ich bin viel lieber draußen unterwegs als im Labor!</string>
+    <string name="birch_poochyena_1">Hilfe! Kann mir jemand helfen? Ein wildes %1$s verfolgt mich!</string>
+    <string name="birch_poochyena_2">Puh, entkommen… aber das %1$s ist noch in der Nähe. Fang es auf deiner Glyph Matrix, bevor es noch jemanden verfolgt!</string>
     <string name="professor_rowan_hello">Hm… Du bist also der Trainer, von dem Eich ständig redet. Ich bin Eibe aus Sandgemme in Sinnoh. Ich erforsche die Entwicklung der Pokémon.</string>
     <string name="professor_juniper_hello">Hallo! Ich bin Professor Esche aus Avenitia in Einall. Ich erforsche den Ursprung der Pokémon.</string>
     <string name="professor_pokedex_count">Du hast schon %1$d Pokémon registriert. Beeindruckend!</string>

@@ -12,6 +12,9 @@ import dev.equalparts.glyph_catch.gameplay.spawner.models.increaseBy
 import dev.equalparts.glyph_catch.gameplay.spawner.models.percent
 import kotlin.time.Duration.Companion.minutes
 
+/** The pool of the Poochyena that chases Professor Birch. */
+const val BIRCH_POOL = "Birch"
+
 /**
  * This defines the spawn rules for the game using a custom DSL.
  */
@@ -246,6 +249,11 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
 
         // Fossils only come back to life at the lab (see Mining): this pool never spawns on its own;
         // revived fossils are added to the queue with it.
+
+        // Birch's Poochyena joins the queue with this pool when he calls with the Hoenn Pokédex
+        pool(BIRCH_POOL) {
+            Pokemon.POOCHYENA at 1.0f
+        }
 
         pool(Mining.FOSSIL_POOL) {
             FOSSILS.values.mapNotNull { Pokemon[it] }.forEach { it at 1.0f }

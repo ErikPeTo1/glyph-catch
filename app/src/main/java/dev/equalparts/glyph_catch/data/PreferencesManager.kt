@@ -133,6 +133,16 @@ class PreferencesManager(context: Context) {
         get() = SpawnPace.entries.getOrNull(prefs.getInt(KEY_SPAWN_PACE, 0)) ?: SpawnPace.FAST
         set(value) = prefs.edit { putInt(KEY_SPAWN_PACE, value.ordinal) }
 
+    /** Birch's Poochyena is waiting to join the Glyph Matrix queue. */
+    var birchPoochyenaPending: Boolean
+        get() = prefs.getBoolean(KEY_BIRCH_POOCHYENA, false)
+        set(value) = prefs.edit { putBoolean(KEY_BIRCH_POOCHYENA, value) }
+
+    /** The first legendary found with the compass already had its extra shiny chance. */
+    var compassBoostUsed: Boolean
+        get() = prefs.getBoolean(KEY_COMPASS_BOOST_USED, false)
+        set(value) = prefs.edit { putBoolean(KEY_COMPASS_BOOST_USED, value) }
+
     /** Oak has explained the legendary compass. */
     var compassTipSeen: Boolean
         get() = prefs.getBoolean(KEY_COMPASS_TIP_SEEN, false)
@@ -852,6 +862,8 @@ class PreferencesManager(context: Context) {
         private const val KEY_GLYPH_SPRITES = "glyph_sprites"
         private const val KEY_LEGENDARY_COMPASS = "legendary_compass"
         private const val KEY_COMPASS_TIP_SEEN = "compass_tip_seen"
+        private const val KEY_BIRCH_POOCHYENA = "birch_poochyena"
+        private const val KEY_COMPASS_BOOST_USED = "compass_boost_used"
         private const val KEY_CATCH_COUNTS = "catch_counts"
         private const val KEY_NPC_VARIANT_PREFIX = "npc_variant_female_"
         private const val KEY_HIDDEN_SETTINGS_UNLOCKED = "hidden_settings_unlocked"

@@ -31,6 +31,8 @@
     <string name="oak_intro_8">きみだけのポケモン伝説が、いま始まろうとしておる！夢と冒険とポケモンの世界へ、レッツゴー！</string>
     <string name="professor_elm_hello">やあ！ジョウト地方ワカバタウンのウツギです。オーキド博士からきみのことは聞いているよ！</string>
     <string name="professor_birch_hello">やあ！ホウエン地方ミシロタウンのオダマキだ。研究所にこもるより、外で調べるほうがずっと好きなんだ！</string>
+    <string name="birch_poochyena_1">た、助けてくれ！野生の%1$sに追いかけられているんだ！</string>
+    <string name="birch_poochyena_2">ふう、なんとか逃げられた…でも、あの%1$sはまだそのへんにいる。ほかの人を追いかける前に、Glyph Matrixで捕まえてくれ！</string>
     <string name="professor_rowan_hello">ふむ…オーキドがよく話しているトレーナーはきみか。わたしはシンオウ地方マサゴタウンのナナカマド。ポケモンの進化を研究している。</string>
     <string name="professor_juniper_hello">こんにちは！イッシュ地方カノコタウンのアララギよ。ポケモンの起源を研究しているの。</string>
     <string name="professor_pokedex_count">もう%1$d匹のポケモンを登録したんだね。すごい！</string>

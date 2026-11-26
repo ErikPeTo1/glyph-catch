@@ -31,6 +31,8 @@
     <string name="oak_intro_8">Ta propre légende Pokémon va commencer ! Un monde de rêves et d’aventures avec les Pokémon t’attend ! En route !</string>
     <string name="professor_elm_hello">Bonjour ! Je suis le Professeur Orme, de Bourg Geon, à Johto. Le Professeur Chen m’a beaucoup parlé de toi !</string>
     <string name="professor_birch_hello">Salut ! Je suis le Professeur Seko, de Bourg-en-Vol, à Hoenn. Je préfère mille fois le terrain au laboratoire !</string>
+    <string name="birch_poochyena_1">À l’aide ! Quelqu’un, aidez-moi ! Un %1$s sauvage me poursuit !</string>
+    <string name="birch_poochyena_2">Ouf, je m’en suis sorti… mais ce %1$s rôde encore. Attrape-le sur ta Glyph Matrix avant qu’il ne poursuive quelqu’un d’autre !</string>
     <string name="professor_rowan_hello">Hum… Alors c’est toi, le Dresseur dont Chen n’arrête pas de parler. Je suis Sorbier, de Littorella, à Sinnoh. J’étudie l’évolution des Pokémon.</string>
     <string name="professor_juniper_hello">Bonjour ! Je suis la Professeure Keteleeria, de Renouet, à Unys. J’étudie l’origine des Pokémon.</string>
     <string name="professor_pokedex_count">Tu as déjà enregistré %1$d Pokémon. Impressionnant !</string>

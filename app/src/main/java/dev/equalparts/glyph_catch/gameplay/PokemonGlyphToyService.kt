@@ -33,6 +33,7 @@ import dev.equalparts.glyph_catch.gameplay.animation.AnimationCoordinator
 import dev.equalparts.glyph_catch.gameplay.animation.GlyphMatrixHelper
 import dev.equalparts.glyph_catch.gameplay.animation.ProgressRing
 import dev.equalparts.glyph_catch.gameplay.animation.SmallClock
+import dev.equalparts.glyph_catch.gameplay.spawner.BIRCH_POOL
 import dev.equalparts.glyph_catch.gameplay.spawner.GameplayContext
 import dev.equalparts.glyph_catch.gameplay.spawner.SpawnCadenceController
 import dev.equalparts.glyph_catch.gameplay.spawner.SpawnContext
@@ -302,6 +303,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         coroutineScope?.launch { advanceEggs() }
         // A fossil revived at the lab joins the queue like a hatched egg
         coroutineScope?.launch { reviveFossil() }
+        coroutineScope?.launch { birchPoochyena() }
         if (!gameplayContext.phone.countsAsAway) spawnHistory.resetAfterScreenOn()
 
         if (gameplayContext.sleep.hasSleepBonus) {
@@ -484,6 +486,41 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         withContext(Dispatchers.Main) { updateGlyphMatrix() }
     }
 
+    private suspend fun birchPoochyena() {
+        if (!preferencesManager.birchPoochyenaPending) return
+        preferencesManager.birchPoochyenaPending = false
+        addToQueue(
+            SpawnResult(
+                pokemon = Pokemon.POOCHYENA,
+                pool = spawnEngine.rules.pools.first { it.name == BIRCH_POOL },
+                screenOffDurationMinutes = gameplayContext.phone.minutesOff,
+                spawnedAtMillis = System.currentTimeMillis(),
+                isShiny = Revival.rollShiny(db, preferencesManager, Pokemon.POOCHYENA.id)
+            )
+        )
+        withContext(Dispatchers.Main) { updateGlyphMatrix() }
+    }
+
+    /**
+     * The first legendary found with the compass gets a second shiny roll at four times the
+     * legendary odds (1 in 8). Not announced anywhere, like the first-shiny boost.
+     */
+    private fun compassBoost(spawn: SpawnResult): SpawnResult {
+        if (preferencesManager.compassBoostUsed || spawn.isShiny) return spawn
+        preferencesManager.compassBoostUsed = true
+        val odds = EventHelpers.wildShinyOdds(
+            EventHelpers.shinyMultiplier(spawn.pokemon.id, chain = 0, firstShiny = true)
+        )
+        if (kotlin.random.Random.nextInt(odds) != 0) return spawn
+        val shiny = spawn.copy(isShiny = true)
+        synchronized(spawnQueue) {
+            val index = spawnQueue.indexOf(spawn)
+            if (index >= 0) spawnQueue[index] = shiny
+        }
+        saveSpawnQueue()
+        return shiny
+    }
+
     /**
      * Adds a spawn to the queue, removing oldest non-special spawns if needed.
      */
@@ -591,6 +628,11 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
                 glyphMatrixManager?.setMatrixFrame(
                     brightnessFactor?.let { frameFactory.adjustBrightness(frame, it) } ?: frame
                 )
+                return
+            }
+            // Found it: the first one ever may turn out shiny (it then flashes in again as one)
+            if (compassBoost(currentSpawn) !== currentSpawn) {
+                updateGlyphMatrix()
                 return
             }
         } else {
