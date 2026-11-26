@@ -456,9 +456,16 @@
     <string name="settings_sprite_gray">Noir et blanc</string>
     <string name="settings_sprite_glyph">Glyph</string>
     <string name="settings_compass_title">Boussole des légendaires</string>
-    <string name="settings_compass_subtitle">Les légendaires se cachent autour de toi : une flèche sur la Glyph Matrix t’indique où. Téléphone à plat, tourne-le jusqu’à ce que son haut pointe vers eux, et ils apparaîtront pour que tu les attrapes.</string>
+    <string name="settings_compass_subtitle">Les légendaires se cachent autour de toi : une flèche sur la Glyph Matrix t’indique où. Téléphone à plat, tourne-le jusqu’à ce que la flèche pointe vers le haut, et ils apparaîtront pour que tu les attrapes.</string>
     <string name="settings_compass_try">Essayer sur la Glyph Matrix</string>
     <string name="settings_compass_no_toy">Choisis d’abord Glyph Catch comme Glyph Toy</string>
+    <string name="oak_compass_1">J’ai des nouvelles ! Les Pokémon légendaires n’apparaissent pas comme ça sur ta Glyph Matrix : ils se cachent quelque part autour de toi.</string>
+    <string name="oak_compass_2">Quand l’un d’eux apparaît, la Glyph Matrix affiche une flèche au lieu du Pokémon. Pose ton téléphone à plat, face contre une table.</string>
+    <string name="oak_compass_3">Tourne le téléphone sur la table jusqu’à ce que la flèche pointe vers le haut, vers le haut du téléphone. Le légendaire se montre alors, et tu peux l’attraper avec un appui long.</string>
+    <string name="oak_compass_4">On s’entraîne maintenant ? Pose le téléphone face contre la table et regarde le dos pendant 30 secondes.</string>
+    <string name="oak_compass_try">Essayons</string>
+    <string name="oak_compass_later">Plus tard</string>
+    <string name="oak_compass_5">Tu peux t’entraîner à nouveau quand tu veux dans Réglages → Glyph Toy. Bonne chance !</string>
     <string name="bag_pocket_evolution">Évolution</string>
     <string name="bag_pocket_encounters">Rencontres</string>
     <string name="bag_pocket_fossils">Fossiles</string>

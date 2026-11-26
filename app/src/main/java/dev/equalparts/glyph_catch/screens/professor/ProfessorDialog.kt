@@ -546,6 +546,21 @@ object ProfessorScripts {
                     DialoguePage(context.getString(R.string.oak_exp_share_3))
                 )
             }
+            ProfessorEvent.CompassTip -> listOf(
+                DialoguePage(context.getString(R.string.oak_compass_1)),
+                DialoguePage(context.getString(R.string.oak_compass_2)),
+                DialoguePage(context.getString(R.string.oak_compass_3)),
+                DialoguePage(
+                    context.getString(R.string.oak_compass_4),
+                    choices = listOf(
+                        DialogueChoice(context.getString(R.string.oak_compass_try)) {
+                            dev.equalparts.glyph_catch.gameplay.PokemonGlyphToyService.previewCompass()
+                        },
+                        DialogueChoice(context.getString(R.string.oak_compass_later)) {}
+                    )
+                ),
+                DialoguePage(context.getString(R.string.oak_compass_5))
+            )
             ProfessorEvent.TownMap -> listOf(
                 DialoguePage(context.getString(R.string.oak_map_1)),
                 DialoguePage(context.getString(R.string.oak_map_2), gift = Item.TOWN_MAP),

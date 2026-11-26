@@ -456,9 +456,16 @@
     <string name="settings_sprite_gray">Bianco e nero</string>
     <string name="settings_sprite_glyph">Glyph</string>
     <string name="settings_compass_title">Bussola dei leggendari</string>
-    <string name="settings_compass_subtitle">I leggendari si nascondono intorno a te: una freccia sulla Glyph Matrix ti indica dove. Con il telefono in piano, giralo finché la parte superiore punta verso di loro e appariranno per farsi catturare.</string>
+    <string name="settings_compass_subtitle">I leggendari si nascondono intorno a te: una freccia sulla Glyph Matrix ti indica dove. Con il telefono in piano, giralo finché la freccia non punta in alto e appariranno per farsi catturare.</string>
     <string name="settings_compass_try">Prova sulla Glyph Matrix</string>
     <string name="settings_compass_no_toy">Prima scegli Glyph Catch come Glyph Toy</string>
+    <string name="oak_compass_1">Ho delle novità! I Pokémon leggendari non appaiono semplicemente sulla tua Glyph Matrix: si nascondono da qualche parte intorno a te.</string>
+    <string name="oak_compass_2">Quando ne appare uno, la Glyph Matrix mostra una freccia invece del Pokémon. Lascia il telefono in piano, a faccia in giù su un tavolo.</string>
+    <string name="oak_compass_3">Gira il telefono sul tavolo finché la freccia non punta in alto, verso la parte superiore del telefono. Allora il leggendario si mostra e puoi catturarlo con una pressione prolungata.</string>
+    <string name="oak_compass_4">Ci esercitiamo adesso? Metti il telefono a faccia in giù e guarda il retro per 30 secondi.</string>
+    <string name="oak_compass_try">Proviamo</string>
+    <string name="oak_compass_later">Magari dopo</string>
+    <string name="oak_compass_5">Puoi esercitarti di nuovo quando vuoi in Impostazioni → Glyph Toy. Buona fortuna!</string>
     <string name="bag_pocket_evolution">Evoluzione</string>
     <string name="bag_pocket_encounters">Incontri</string>
     <string name="bag_pocket_fossils">Fossili</string>

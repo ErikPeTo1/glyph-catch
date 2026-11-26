@@ -456,9 +456,16 @@
     <string name="settings_sprite_gray">Schwarz-weiß</string>
     <string name="settings_sprite_glyph">Glyph</string>
     <string name="settings_compass_title">Legendären-Kompass</string>
-    <string name="settings_compass_subtitle">Legendäre Pokémon verstecken sich um dich herum: Ein Pfeil auf der Glyph Matrix zeigt dorthin. Halte das Handy flach und dreh es, bis seine Oberseite zu ihnen zeigt, dann erscheinen sie und du kannst sie fangen.</string>
+    <string name="settings_compass_subtitle">Legendäre Pokémon verstecken sich um dich herum: Ein Pfeil auf der Glyph Matrix zeigt dorthin. Halte das Handy flach und dreh es, bis der Pfeil nach oben zeigt, dann erscheinen sie und du kannst sie fangen.</string>
     <string name="settings_compass_try">Auf der Glyph Matrix ausprobieren</string>
     <string name="settings_compass_no_toy">Wähle zuerst Glyph Catch als dein Glyph Toy</string>
+    <string name="oak_compass_1">Ich habe Neuigkeiten! Legendäre Pokémon erscheinen nicht einfach auf deiner Glyph Matrix: Sie verstecken sich irgendwo um dich herum.</string>
+    <string name="oak_compass_2">Wenn eines erscheint, zeigt die Glyph Matrix statt des Pokémon einen Pfeil. Leg dein Handy flach und mit dem Display nach unten auf einen Tisch.</string>
+    <string name="oak_compass_3">Dreh das Handy auf dem Tisch, bis der Pfeil nach oben zeigt, zur Oberseite des Handys. Dann zeigt sich das legendäre Pokémon, und du kannst es mit langem Drücken fangen.</string>
+    <string name="oak_compass_4">Wollen wir gleich üben? Leg das Handy mit dem Display nach unten und schau 30 Sekunden lang auf die Rückseite.</string>
+    <string name="oak_compass_try">Probieren wir es</string>
+    <string name="oak_compass_later">Lieber später</string>
+    <string name="oak_compass_5">Du kannst jederzeit unter Einstellungen → Glyph Toy wieder üben. Viel Glück!</string>
     <string name="bag_pocket_evolution">Entwicklung</string>
     <string name="bag_pocket_encounters">Begegnungen</string>
     <string name="bag_pocket_fossils">Fossilien</string>

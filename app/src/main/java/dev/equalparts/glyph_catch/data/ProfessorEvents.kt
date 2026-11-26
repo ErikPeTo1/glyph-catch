@@ -12,6 +12,9 @@ sealed class ProfessorEvent(val professor: Professor, val gifts: List<Item>) {
 
     data class RegionPokedex(val region: Region) : ProfessorEvent(region.professor, listOfNotNull(region.pokedex))
 
+    /** Oak explains how to find a hiding legendary with the compass, once the first rumor is out. */
+    data object CompassTip : ProfessorEvent(Professor.OAK, emptyList())
+
     /** Oak asks which region the player wants to go to next; its professor calls afterwards. */
     data class ChooseRegion(val options: List<Region>) : ProfessorEvent(Professor.OAK, emptyList())
 
@@ -35,7 +38,8 @@ object ProfessorEvents {
         pokedexCount: Int,
         owned: Set<Item>,
         chosen: Region? = null,
-        openedAt: Map<Region, Int> = emptyMap()
+        openedAt: Map<Region, Int> = emptyMap(),
+        compassTip: Boolean = false
     ): List<ProfessorEvent> {
         val events = mutableListOf<ProfessorEvent>()
         val willOwn = owned.toMutableSet()
@@ -70,6 +74,10 @@ object ProfessorEvents {
             events += ProfessorEvent.TownMap
         }
 
+        // Legendaries start hiding with the first rumor, so that's when Oak explains the compass
+        if (compassTip && introSeen && pokedexCount >= Rumors.all.minOf { it.unlockAt }) {
+            events += ProfessorEvent.CompassTip
+        }
         if (Item.SHINY_CHARM !in willOwn && pokedexCount >= Pokemon.POKEDEX_SIZE) {
             events += ProfessorEvent.ShinyCharm
         }
@@ -111,5 +119,6 @@ object ProfessorEvents {
             }
         }
         if (event is ProfessorEvent.Intro) preferences.professorIntroSeen = true
+        if (event is ProfessorEvent.CompassTip) preferences.compassTipSeen = true
     }
 }

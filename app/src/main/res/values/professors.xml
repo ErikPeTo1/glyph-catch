@@ -503,9 +503,16 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     <string name="settings_sprite_gray">Black and white</string>
     <string name="settings_sprite_glyph">Glyph</string>
     <string name="settings_compass_title">Legendary compass</string>
-    <string name="settings_compass_subtitle">Legendaries hide around you: an arrow on the Glyph Matrix points to them. With the phone flat, turn it until its top faces them, and they\'ll show up so you can catch them.</string>
+    <string name="settings_compass_subtitle">Legendaries hide around you: an arrow on the Glyph Matrix points to them. With the phone flat, turn it until the arrow points up, and they\'ll show up so you can catch them.</string>
     <string name="settings_compass_try">Try it on the Glyph Matrix</string>
     <string name="settings_compass_no_toy">Pick Glyph Catch as your Glyph Toy first</string>
+    <string name="oak_compass_1">I have news! Legendary Pokémon don\'t just show up on your Glyph Matrix: they hide somewhere around you.</string>
+    <string name="oak_compass_2">When one appears, the Glyph Matrix shows an arrow instead of the Pokémon. Leave your phone lying flat, face-down on a table.</string>
+    <string name="oak_compass_3">Turn the phone on the table until the arrow points up, towards the top of the phone. Then the legendary shows itself, and you can catch it with a long press.</string>
+    <string name="oak_compass_4">Shall we practise now? Put the phone face-down and watch the back for 30 seconds.</string>
+    <string name="oak_compass_try">Let\'s try</string>
+    <string name="oak_compass_later">Maybe later</string>
+    <string name="oak_compass_5">You can practise again whenever you like in Settings → Glyph Toy. Good luck!</string>
     <string name="bag_pocket_evolution">Evolution</string>
     <string name="bag_pocket_encounters">Encounters</string>
     <string name="bag_pocket_fossils">Fossils</string>

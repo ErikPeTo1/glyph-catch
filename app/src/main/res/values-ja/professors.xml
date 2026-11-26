@@ -449,9 +449,16 @@
     <string name="settings_sprite_gray">白黒</string>
     <string name="settings_sprite_glyph">Glyph</string>
     <string name="settings_compass_title">伝説のコンパス</string>
-    <string name="settings_compass_subtitle">伝説のポケモンはあなたのまわりに隠れています。Glyph Matrixの矢印がその方向を示します。スマホを水平にして、上側がそちらを向くまで回すと、姿を現して捕まえられるようになります。</string>
+    <string name="settings_compass_subtitle">伝説のポケモンはあなたのまわりに隠れています。Glyph Matrixの矢印がその方向を示します。スマホを水平にして、矢印が上を向くまで回すと、姿を現して捕まえられるようになります。</string>
     <string name="settings_compass_try">Glyph Matrixで試す</string>
     <string name="settings_compass_no_toy">まずGlyph CatchをGlyph Toyに設定してください</string>
+    <string name="oak_compass_1">知らせがあるぞ！伝説のポケモンは、ただGlyph Matrixに現れるわけではない。きみのまわりのどこかに隠れておるんじゃ。</string>
+    <string name="oak_compass_2">伝説のポケモンが現れると、Glyph Matrixにはポケモンのかわりに矢印が表示される。スマホを水平にして、テーブルに伏せて置くんじゃ。</string>
+    <string name="oak_compass_3">矢印が上、つまりスマホの上側を向くまで、テーブルの上でスマホを回すんじゃ。すると伝説のポケモンが姿を現し、長押しで捕まえられる。</string>
+    <string name="oak_compass_4">今、練習してみるかね？スマホを伏せて、30秒間、裏側を見ていてくれ。</string>
+    <string name="oak_compass_try">やってみる</string>
+    <string name="oak_compass_later">あとで</string>
+    <string name="oak_compass_5">「設定 → Glyph Toy」でいつでも練習できるぞ。がんばるんじゃぞ！</string>
     <string name="bag_pocket_evolution">進化</string>
     <string name="bag_pocket_encounters">出会い</string>
     <string name="bag_pocket_fossils">カセキ</string>

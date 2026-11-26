@@ -456,9 +456,16 @@
     <string name="settings_sprite_gray">Preto e branco</string>
     <string name="settings_sprite_glyph">Glyph</string>
     <string name="settings_compass_title">Bússola de lendários</string>
-    <string name="settings_compass_subtitle">Os lendários se escondem ao seu redor: uma seta na Glyph Matrix mostra onde. Com o celular deitado, gire até a parte de cima apontar para eles, e eles vão aparecer para você capturar.</string>
+    <string name="settings_compass_subtitle">Os lendários se escondem ao seu redor: uma seta na Glyph Matrix mostra onde. Com o celular deitado, gire até a seta apontar para cima, e eles vão aparecer para você capturar.</string>
     <string name="settings_compass_try">Testar na Glyph Matrix</string>
     <string name="settings_compass_no_toy">Primeiro escolha o Glyph Catch como seu Glyph Toy</string>
+    <string name="oak_compass_1">Tenho novidades! Os Pokémon lendários não aparecem simplesmente na sua Glyph Matrix: eles se escondem em algum lugar ao seu redor.</string>
+    <string name="oak_compass_2">Quando um aparece, a Glyph Matrix mostra uma seta em vez do Pokémon. Deixe o celular deitado, com a tela para baixo sobre uma mesa.</string>
+    <string name="oak_compass_3">Gire o celular sobre a mesa até a seta apontar para cima, para a parte de cima do celular. Aí o lendário aparece, e você pode capturá-lo com um toque longo.</string>
+    <string name="oak_compass_4">Vamos praticar agora? Coloque o celular com a tela para baixo e olhe a parte de trás por 30 segundos.</string>
+    <string name="oak_compass_try">Vamos tentar</string>
+    <string name="oak_compass_later">Depois</string>
+    <string name="oak_compass_5">Você pode praticar de novo quando quiser em Configurações → Glyph Toy. Boa sorte!</string>
     <string name="bag_pocket_evolution">Evolução</string>
     <string name="bag_pocket_encounters">Encontros</string>
     <string name="bag_pocket_fossils">Fósseis</string>

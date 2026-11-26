@@ -133,6 +133,11 @@ class PreferencesManager(context: Context) {
         get() = SpawnPace.entries.getOrNull(prefs.getInt(KEY_SPAWN_PACE, 0)) ?: SpawnPace.FAST
         set(value) = prefs.edit { putInt(KEY_SPAWN_PACE, value.ordinal) }
 
+    /** Oak has explained the legendary compass. */
+    var compassTipSeen: Boolean
+        get() = prefs.getBoolean(KEY_COMPASS_TIP_SEEN, false)
+        set(value) = prefs.edit { putBoolean(KEY_COMPASS_TIP_SEEN, value) }
+
     /** Legendaries hide around you and an arrow on the Glyph Matrix points to them. */
     var legendaryCompass: Boolean
         get() = prefs.getBoolean(KEY_LEGENDARY_COMPASS, true)
@@ -846,6 +851,7 @@ class PreferencesManager(context: Context) {
         private const val KEY_JAPANESE_THANKED = "japanese_thanked"
         private const val KEY_GLYPH_SPRITES = "glyph_sprites"
         private const val KEY_LEGENDARY_COMPASS = "legendary_compass"
+        private const val KEY_COMPASS_TIP_SEEN = "compass_tip_seen"
         private const val KEY_CATCH_COUNTS = "catch_counts"
         private const val KEY_NPC_VARIANT_PREFIX = "npc_variant_female_"
         private const val KEY_HIDDEN_SETTINGS_UNLOCKED = "hidden_settings_unlocked"

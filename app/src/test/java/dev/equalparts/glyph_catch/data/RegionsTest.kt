@@ -165,4 +165,12 @@ class RegionsTest {
         assertTrue(NpcEvent.Honey !in NpcEvents.pending(0, 300, emptySet(), true))
         assertTrue(NpcEvent.Honey !in NpcEvents.pending(0, 300, bag + Item.HONEY, true))
     }
+
+    @Test
+    fun `Oak explains the compass once the first rumor is out, only when asked to`() {
+        val kanto = setOf(Item.POKEDEX_KANTO)
+        assertTrue(ProfessorEvent.CompassTip !in ProfessorEvents.pending(true, 19, kanto, compassTip = true))
+        assertTrue(ProfessorEvent.CompassTip in ProfessorEvents.pending(true, 20, kanto, compassTip = true))
+        assertTrue(ProfessorEvent.CompassTip !in ProfessorEvents.pending(true, 20, kanto, compassTip = false))
+    }
 }

@@ -75,7 +75,16 @@ fun rememberPendingCalls(db: PokemonDatabase, preferencesManager: PreferencesMan
         if (!introSeen) {
             emptyList()
         } else {
-            ProfessorEvents.pending(true, pokedexCount, owned, chosen, preferencesManager.regionOpenedAt)
+            ProfessorEvents.pending(
+                true,
+                pokedexCount,
+                owned,
+                chosen,
+                preferencesManager.regionOpenedAt,
+                compassTip = preferencesManager.legendaryCompass &&
+                    !preferencesManager.compassTipSeen &&
+                    !GlyphDevice.pokeBallMode(preferencesManager)
+            )
                 .filter { it != ProfessorEvent.Intro }
         }
     }
