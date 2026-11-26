@@ -451,6 +451,10 @@
     <string name="settings_matrix_progress_off">Non</string>
     <string name="settings_sturdy_wall_title">Paroi solide</string>
     <string name="settings_sturdy_wall_subtitle">La paroi de la mine supporte deux fois plus de fissures avant de s’effondrer</string>
+    <string name="settings_sprite_style_title">Sprites</string>
+    <string name="settings_sprite_style_subtitle">L’apparence des Pokémon dans l’appli. Glyph les montre comme sur la Glyph Matrix, qui reste toujours monochrome.</string>
+    <string name="settings_sprite_gray">Noir et blanc</string>
+    <string name="settings_sprite_glyph">Glyph</string>
     <string name="bag_pocket_evolution">Évolution</string>
     <string name="bag_pocket_encounters">Rencontres</string>
     <string name="bag_pocket_fossils">Fossiles</string>

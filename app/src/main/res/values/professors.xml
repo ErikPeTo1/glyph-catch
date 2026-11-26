@@ -498,6 +498,10 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     <string name="settings_matrix_progress_off">Off</string>
     <string name="settings_sturdy_wall_title">Sturdy wall</string>
     <string name="settings_sturdy_wall_subtitle">The mine wall takes twice as many cracks before it gives way</string>
+    <string name="settings_sprite_style_title">Sprites</string>
+    <string name="settings_sprite_style_subtitle">How Pokémon look in the app. Glyph shows them as on the Glyph Matrix, which always stays monochrome.</string>
+    <string name="settings_sprite_gray">Black and white</string>
+    <string name="settings_sprite_glyph">Glyph</string>
     <string name="bag_pocket_evolution">Evolution</string>
     <string name="bag_pocket_encounters">Encounters</string>
     <string name="bag_pocket_fossils">Fossils</string>

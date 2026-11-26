@@ -48,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.equalparts.glyph_catch.AppScaffoldWithTopBar
 import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.LocalColorSprites
+import dev.equalparts.glyph_catch.LocalGlyphSprites
 import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.data.Dig
 import dev.equalparts.glyph_catch.data.Item
@@ -225,10 +226,11 @@ private fun MineWall(dig: Dig, onHit: (Int, Int) -> Unit) {
         // Each item's own icon, drawn over its cells
         dig.items.forEach { buried ->
             val shape = MiningShapes.ROWS.getValue(buried.item)
-            val res = if (color) {
-                ItemSpriteUtils.getColorResourceId(context, buried.item)
-            } else {
+            val glyph = !color && LocalGlyphSprites.current
+            val res = if (glyph) {
                 ItemSpriteUtils.getMatrixResourceId(context, buried.item)
+            } else {
+                ItemSpriteUtils.getColorResourceId(context, buried.item)
             }
             if (res != 0) {
                 BoxWithCell(buried.x, buried.y, shape[0].length, shape.size) {
@@ -237,6 +239,7 @@ private fun MineWall(dig: Dig, onHit: (Int, Int) -> Unit) {
                         contentDescription = null,
                         contentScale = ContentScale.Fit,
                         filterQuality = FilterQuality.None,
+                        colorFilter = if (color || glyph) null else MonochromeFilter,
                         modifier = Modifier.fillMaxSize()
                     )
                 }

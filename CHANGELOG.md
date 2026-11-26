@@ -20,6 +20,7 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 ### Changed
 
 - Fossil Pokémon no longer appear in the wild: they only come from the mine.
+- Three sprite styles in Settings → Appearance: color, black and white (the sprite without color, sharper) and Glyph (the Glyph Matrix dots, what black and white was until now).
 - In black and white, the widgets show each Pokémon's sprite without color, like the rest of the app, instead of the Glyph Matrix dots.
 - The Pokémon Breeder now shows up with your second region, whichever it is, and Oak's Exp. Share comes once every region is open.
 - The Bag is split into pockets (Evolution, Encounters, Fossils, Passive, Key items) with a fixed order that's the same in every language. Arrows or a sideways swipe flip through them one at a time, or you can see everything at once, as a grid or a list.

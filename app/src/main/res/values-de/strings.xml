@@ -141,8 +141,6 @@
         <item quantity="other">%1$d Pokémon freilassen?</item>
     </plurals>
     <string name="pokemon_sort_label">Sortierung: %1$s</string>
-    <string name="settings_graphics_color_title">Farbige Sprites</string>
-    <string name="settings_graphics_color_subtitle">Zeigt Pokémon in der App in Farbe. Die Glyph-Matrix bleibt immer schwarz-weiß.</string>
     <string name="evolution_ready_title">Bereit zur Entwicklung!</string>
     <string name="evolution_choose_prompt">Wähle, wozu es sich entwickelt:</string>
     <string name="evolution_new">Neu!</string>

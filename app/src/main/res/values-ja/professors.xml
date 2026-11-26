@@ -444,6 +444,10 @@
     <string name="settings_matrix_progress_off">オフ</string>
     <string name="settings_sturdy_wall_title">頑丈な壁</string>
     <string name="settings_sturdy_wall_subtitle">鉱山の壁が崩れるまでに、2倍のひびに耐えられます</string>
+    <string name="settings_sprite_style_title">スプライト</string>
+    <string name="settings_sprite_style_subtitle">アプリ内でのポケモンの見た目。GlyphはGlyph Matrixと同じように表示します（Glyph Matrixはいつもモノクロです）。</string>
+    <string name="settings_sprite_gray">白黒</string>
+    <string name="settings_sprite_glyph">Glyph</string>
     <string name="bag_pocket_evolution">進化</string>
     <string name="bag_pocket_encounters">出会い</string>
     <string name="bag_pocket_fossils">カセキ</string>

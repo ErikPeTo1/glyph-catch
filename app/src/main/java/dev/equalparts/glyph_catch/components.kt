@@ -188,7 +188,8 @@ fun ItemGlyphCircle(
             ItemSpriteUtils.getColorResourceId(context, item)
         }
 
-        if (LocalColorSprites.current && colorResourceId != 0) {
+        val color = LocalColorSprites.current
+        if ((color || !LocalGlyphSprites.current) && colorResourceId != 0) {
             Image(
                 bitmap = ImageBitmap.imageResource(colorResourceId),
                 contentDescription = contentDescription,
@@ -196,7 +197,8 @@ fun ItemGlyphCircle(
                     .fillMaxSize()
                     .padding(AppSizes.spacingSmall),
                 contentScale = ContentScale.Fit,
-                filterQuality = FilterQuality.None
+                filterQuality = FilterQuality.None,
+                colorFilter = if (color) null else GrayFilter
             )
         } else if (resourceId != 0) {
             Image(
@@ -228,6 +230,11 @@ fun rememberFemaleSprite(pokemon: CaughtPokemon): Boolean {
  * Whether the app shows Pokémon in color instead of the Glyph Matrix style.
  */
 val LocalColorSprites = compositionLocalOf { false }
+
+/** Without color, whether sprites are the Glyph Matrix dots (true) or plain black and white. */
+val LocalGlyphSprites = compositionLocalOf { true }
+
+private val GrayFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
 
 @Composable
 fun PokemonSpriteCircle(
@@ -284,6 +291,7 @@ private fun PokemonSpriteCircleContent(
     ) {
         val context = LocalContext.current
         val colorSprites = LocalColorSprites.current
+        val glyphSprites = LocalGlyphSprites.current
         val colorResourceId = remember(pokemonId, shiny, form, female, context) {
             PokemonSpriteUtils.getColorResourceId(context, pokemonId, shiny, form, female)
         }
@@ -291,7 +299,7 @@ private fun PokemonSpriteCircleContent(
             PokemonSpriteUtils.getMatrixResourceId(context, pokemonId, form)
         }
 
-        if (showSprite && colorSprites && colorResourceId != 0) {
+        if (showSprite && (colorSprites || !glyphSprites) && colorResourceId != 0) {
             Image(
                 bitmap = ImageBitmap.imageResource(colorResourceId),
                 contentDescription = pokemonName,
@@ -300,7 +308,8 @@ private fun PokemonSpriteCircleContent(
                     .padding(contentPadding)
                     .padding(AppSizes.spacingSmall),
                 contentScale = ContentScale.Fit,
-                filterQuality = FilterQuality.None
+                filterQuality = FilterQuality.None,
+                colorFilter = if (colorSprites) null else GrayFilter
             )
         } else if (showSprite && resourceId != 0) {
             Image(

@@ -190,6 +190,19 @@ class PreferencesManager(context: Context) {
         currentValue = { colorSprites }
     )
 
+    /**
+     * Without color: the Glyph Matrix dots (true, what black and white always was) or the sprite
+     * itself without saturation, like in the Pokémon's details.
+     */
+    var glyphSprites: Boolean
+        get() = prefs.getBoolean(KEY_GLYPH_SPRITES, true)
+        set(value) = prefs.edit { putBoolean(KEY_GLYPH_SPRITES, value) }
+
+    fun watchGlyphSprites(): Flow<Boolean> = preferenceFlow(
+        shouldEmit = { key -> key == KEY_GLYPH_SPRITES },
+        currentValue = { glyphSprites }
+    )
+
     var releasedCount: Int
         get() = prefs.getInt(KEY_RELEASED_COUNT, 0)
         set(value) = prefs.edit { putInt(KEY_RELEASED_COUNT, value) }
@@ -826,6 +839,7 @@ class PreferencesManager(context: Context) {
         private const val KEY_REGION_OPENED_AT = "region_opened_at"
         private const val KEY_CHOSEN_REGION = "chosen_region"
         private const val KEY_JAPANESE_THANKED = "japanese_thanked"
+        private const val KEY_GLYPH_SPRITES = "glyph_sprites"
         private const val KEY_CATCH_COUNTS = "catch_counts"
         private const val KEY_NPC_VARIANT_PREFIX = "npc_variant_female_"
         private const val KEY_HIDDEN_SETTINGS_UNLOCKED = "hidden_settings_unlocked"

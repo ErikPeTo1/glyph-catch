@@ -451,6 +451,10 @@
     <string name="settings_matrix_progress_off">Não</string>
     <string name="settings_sturdy_wall_title">Parede resistente</string>
     <string name="settings_sturdy_wall_subtitle">A parede da mina aguenta o dobro de rachaduras antes de desabar</string>
+    <string name="settings_sprite_style_title">Sprites</string>
+    <string name="settings_sprite_style_subtitle">Como os Pokémon aparecem no app. Glyph mostra como na Glyph Matrix, que é sempre monocromática.</string>
+    <string name="settings_sprite_gray">Preto e branco</string>
+    <string name="settings_sprite_glyph">Glyph</string>
     <string name="bag_pocket_evolution">Evolução</string>
     <string name="bag_pocket_encounters">Encontros</string>
     <string name="bag_pocket_fossils">Fósseis</string>

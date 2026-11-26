@@ -148,8 +148,6 @@
         <item quantity="other">Release %1$d Pokémon?</item>
     </plurals>
     <string name="pokemon_sort_label">Sort: %1$s</string>
-    <string name="settings_graphics_color_title">Color sprites</string>
-    <string name="settings_graphics_color_subtitle">Show Pokémon in color in the app. The Glyph Matrix always stays monochrome.</string>
     <string name="evolution_ready_title">Ready to evolve!</string>
     <string name="evolution_choose_prompt">Choose what it evolves into:</string>
     <string name="evolution_new">New!</string>

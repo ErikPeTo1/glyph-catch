@@ -135,8 +135,6 @@ module.exports = {
     caught_screen_selected_count: { other: "%1$d匹選択中" },
     caught_screen_release_title: { other: "%1$d匹のポケモンを逃がしますか？" },
     pokemon_sort_label: "並び順：%1$s",
-    settings_graphics_color_title: "カラーのスプライト",
-    settings_graphics_color_subtitle: "アプリ内のポケモンをカラーで表示します。Glyph Matrixはいつもモノクロのままです。",
     evolution_ready_title: "進化できる！",
     evolution_new: "NEW！",
     evolution_choose_prompt: "進化先を選んでください：",

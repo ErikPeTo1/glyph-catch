@@ -141,8 +141,6 @@
         <item quantity="other">Relâcher %1$d Pokémon ?</item>
     </plurals>
     <string name="pokemon_sort_label">Tri : %1$s</string>
-    <string name="settings_graphics_color_title">Sprites en couleur</string>
-    <string name="settings_graphics_color_subtitle">Affiche les Pokémon en couleur dans l\'appli. La matrice Glyph reste toujours en noir et blanc.</string>
     <string name="evolution_ready_title">Prêt à évoluer !</string>
     <string name="evolution_choose_prompt">Choisis en quoi il évolue :</string>
     <string name="evolution_new">Nouveau !</string>

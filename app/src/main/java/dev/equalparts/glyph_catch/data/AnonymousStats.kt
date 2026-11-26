@@ -95,6 +95,7 @@ object AnonymousStats {
                 "pace" to preferences.spawnPace.name,
                 "maxWaiting" to preferences.maxWaiting,
                 "colorSprites" to preferences.colorSprites,
+                "glyphSprites" to preferences.glyphSprites,
                 "idleDisplay" to preferences.glyphIdleDisplay,
                 "lowerBrightness" to preferences.glyphToyLowerBrightness,
                 "widgets" to mapOf(

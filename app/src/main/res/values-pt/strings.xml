@@ -141,8 +141,6 @@
         <item quantity="other">Soltar %1$d Pokémon?</item>
     </plurals>
     <string name="pokemon_sort_label">Ordem: %1$s</string>
-    <string name="settings_graphics_color_title">Sprites coloridos</string>
-    <string name="settings_graphics_color_subtitle">Mostra os Pokémon coloridos no app. A matriz Glyph continua sempre em preto e branco.</string>
     <string name="evolution_ready_title">Pronto para evoluir!</string>
     <string name="evolution_choose_prompt">Escolha para o que ele evolui:</string>
     <string name="evolution_new">Novo!</string>

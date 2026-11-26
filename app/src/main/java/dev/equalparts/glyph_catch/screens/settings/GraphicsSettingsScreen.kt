@@ -152,12 +152,7 @@ fun AppearanceSettingsScreen(modifier: Modifier) {
         modifier = modifier.verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(AppSizes.spacingLarge)
     ) {
-        VisualToggleCard(
-            title = stringResource(R.string.settings_graphics_color_title),
-            subtitle = stringResource(R.string.settings_graphics_color_subtitle),
-            checked = colorSprites,
-            onCheckedChange = { enabled -> prefs.colorSprites = enabled }
-        )
+        SpriteStyleCard(prefs, colorSprites)
 
         WidgetBackgroundCard(prefs)
 
@@ -337,6 +332,50 @@ private fun MatrixProgressCard(prefs: PreferencesManager) {
                         label = { Text(stringResource(label)) }
                     )
                 }
+            }
+        }
+    }
+}
+
+/** Color, black and white (no saturation) or Glyph (the Glyph Matrix dots). */
+@Composable
+private fun SpriteStyleCard(prefs: PreferencesManager, colorSprites: Boolean) {
+    var glyph by remember { mutableStateOf(prefs.glyphSprites) }
+    val selected = when {
+        colorSprites -> 0
+        glyph -> 2
+        else -> 1
+    }
+    AppCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(AppSizes.spacingLarge)) {
+            Text(
+                text = stringResource(R.string.settings_sprite_style_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            Spacer(modifier = Modifier.height(AppSizes.spacingTiny))
+            Text(
+                text = stringResource(R.string.settings_sprite_style_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(AppSizes.spacingMedium))
+            Row(horizontalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)) {
+                listOf(R.string.color_choice_color, R.string.settings_sprite_gray, R.string.settings_sprite_glyph)
+                    .forEachIndexed { index, label ->
+                        FilterChip(
+                            selected = selected == index,
+                            onClick = {
+                                // Set before the color switch, which is what refreshes the widgets
+                                if (index > 0) {
+                                    prefs.glyphSprites = index == 2
+                                    glyph = index == 2
+                                }
+                                prefs.colorSprites = index == 0
+                            },
+                            label = { Text(stringResource(label)) }
+                        )
+                    }
             }
         }
     }

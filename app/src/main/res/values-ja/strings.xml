@@ -139,8 +139,6 @@
         <item quantity="other">%1$d匹のポケモンを逃がしますか？</item>
     </plurals>
     <string name="pokemon_sort_label">並び順：%1$s</string>
-    <string name="settings_graphics_color_title">カラーのスプライト</string>
-    <string name="settings_graphics_color_subtitle">アプリ内のポケモンをカラーで表示します。Glyph Matrixはいつもモノクロのままです。</string>
     <string name="evolution_ready_title">進化できる！</string>
     <string name="evolution_choose_prompt">進化先を選んでください：</string>
     <string name="evolution_new">NEW！</string>

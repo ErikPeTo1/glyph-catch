@@ -77,7 +77,12 @@ class MainActivity : ComponentActivity() {
                 val preferencesManager = remember { PreferencesManager(this) }
                 val colorSprites by preferencesManager.watchColorSprites()
                     .collectAsStateWithLifecycle(initialValue = preferencesManager.colorSprites)
-                CompositionLocalProvider(LocalColorSprites provides colorSprites) {
+                val glyphSprites by preferencesManager.watchGlyphSprites()
+                    .collectAsStateWithLifecycle(initialValue = preferencesManager.glyphSprites)
+                CompositionLocalProvider(
+                    LocalColorSprites provides colorSprites,
+                    LocalGlyphSprites provides glyphSprites
+                ) {
                     MainScreen(db)
                 }
             }

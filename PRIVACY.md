@@ -15,7 +15,7 @@ what to improve.
 - **Phone:** maker and model (like `Nothing A024`), system build, Android version, and whether it
   has a Glyph Matrix.
 - **Language** of the app.
-- **Settings:** spawn pace, how many Pokémon can wait, color sprites, what the Glyph Matrix shows
+- **Settings:** spawn pace, how many Pokémon can wait, sprite style (color, black and white or Glyph), what the Glyph Matrix shows
   while idle, lower brightness, and how many of each widget you've placed.
 - **Progress:** Pokédex entries, shinies registered, Pokémon caught and days since your first
   catch.

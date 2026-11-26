@@ -141,8 +141,6 @@ module.exports = {
     caught_screen_selected_count: { one: '%1$d selecionado', other: '%1$d selecionados' },
     caught_screen_release_title: { one: 'Soltar %1$d Pokémon?', other: 'Soltar %1$d Pokémon?' },
     pokemon_sort_label: 'Ordem: %1$s',
-    settings_graphics_color_title: 'Sprites coloridos',
-    settings_graphics_color_subtitle: 'Mostra os Pokémon coloridos no app. A matriz Glyph continua sempre em preto e branco.',
     evolution_ready_title: 'Pronto para evoluir!',
     evolution_new: "Novo!",
     evolution_choose_prompt: 'Escolha para o que ele evolui:',
