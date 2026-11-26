@@ -17,6 +17,7 @@ import dev.equalparts.glyph_catch.data.Forms
 import dev.equalparts.glyph_catch.data.FriendshipDaily
 import dev.equalparts.glyph_catch.data.FriendshipRules
 import dev.equalparts.glyph_catch.data.Item
+import dev.equalparts.glyph_catch.data.LEGENDARY_SPECIES
 import dev.equalparts.glyph_catch.data.Mining
 import dev.equalparts.glyph_catch.data.PokedexData
 import dev.equalparts.glyph_catch.data.Pokemon
@@ -115,6 +116,12 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
     private val spawnQueue = mutableListOf<SpawnResult>()
     private var displayedSpawn: SpawnResult? = null
 
+    /** Points to a hiding legendary; see [LegendaryCompass]. */
+    private val compass by lazy { LegendaryCompass(this) { _, _ -> updateGlyphMatrix() } }
+
+    /** Until when the compass is being tried out from Settings, with no Pokémon involved. */
+    private var compassPreviewUntil = 0L
+
     private lateinit var debugCapture: DebugCaptureManager
     private val coroutineExceptionHandler = CoroutineExceptionHandler { _, throwable ->
         handleCoroutineException(throwable)
@@ -208,6 +215,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         }
         localClockJob?.cancel()
         localClockJob = null
+        compass.stop()
         coroutineScope?.cancel()
         coroutineScope = null
         synchronized(animationWakeLockMutex) {
@@ -562,6 +570,32 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
 
         if (GlyphDevice.pokeBallMode(preferencesManager) && showPokeBall(brightnessFactor)) return
 
+        if (System.currentTimeMillis() < compassPreviewUntil) {
+            compass.start()
+            val frame = if (compass.aligned) {
+                frameFactory.renderPokeBallFrame(inverted = false)
+            } else {
+                CompassMath.arrowFrame(GLYPH_MATRIX_SIZE, compass.relative)
+            }
+            glyphMatrixManager?.setMatrixFrame(
+                brightnessFactor?.let { frameFactory.adjustBrightness(frame, it) } ?: frame
+            )
+            return
+        }
+        // Once the spawn flash is over, a legendary hides until the phone points at it
+        if (currentSpawn != null && displayedSpawn === currentSpawn && usesCompass(currentSpawn)) {
+            compass.start()
+            if (!compass.aligned) {
+                val frame = CompassMath.arrowFrame(GLYPH_MATRIX_SIZE, compass.relative)
+                glyphMatrixManager?.setMatrixFrame(
+                    brightnessFactor?.let { frameFactory.adjustBrightness(frame, it) } ?: frame
+                )
+                return
+            }
+        } else {
+            compass.stop()
+        }
+
         if (currentSpawn != null) {
             if (displayedSpawn !== currentSpawn) {
                 val scope = coroutineScope
@@ -571,7 +605,11 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
                         scope = scope,
                         spawn = currentSpawn,
                         brightnessFactor = brightnessFactor,
-                        onDisplayed = { displayedSpawn = it }
+                        onDisplayed = {
+                            displayedSpawn = it
+                            // Straight to the arrow, instead of waiting for the next minute
+                            if (usesCompass(it)) updateGlyphMatrix()
+                        }
                     )
                 } else {
                     showPokemon(currentSpawn, brightnessFactor)
@@ -756,7 +794,27 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
                 }
             }
             if (currentSpawn != null) {
+                if (usesCompass(currentSpawn) && !compass.aligned) return@launch
                 catchPokemon(currentSpawn)
+            }
+        }
+    }
+
+    /** Legendaries hide around you on phones that catch with the button, if the player wants. */
+    private fun usesCompass(spawn: SpawnResult): Boolean = preferencesManager.legendaryCompass &&
+        spawn.pokemon.id in LEGENDARY_SPECIES &&
+        !GlyphDevice.pokeBallMode(preferencesManager) &&
+        compass.isAvailable
+
+    private fun previewCompass() {
+        compassPreviewUntil = System.currentTimeMillis() + COMPASS_PREVIEW_MS
+        compass.stop()
+        updateGlyphMatrix()
+        coroutineScope?.launch {
+            delay(COMPASS_PREVIEW_MS)
+            withContext(Dispatchers.Main) {
+                compass.stop()
+                updateGlyphMatrix()
             }
         }
     }
@@ -1073,6 +1131,14 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
          * Redraws the Glyph Matrix after the companion or what to show without Pokémon changes,
          * instead of waiting for the next minute.
          */
+        /** Tries the legendary compass on the Glyph Matrix for a few seconds. False if the toy isn't running. */
+        fun previewCompass(): Boolean {
+            val service = instance ?: return false
+            service.coroutineScope?.launch { withContext(Dispatchers.Main) { service.previewCompass() } }
+                ?: return false
+            return true
+        }
+
         fun refreshIdleDisplay() {
             val service = instance ?: return
             service.coroutineScope?.launch {
@@ -1086,6 +1152,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         private val GLYPH_MATRIX_SIZE = GlyphDevice.matrixSize
         private val GLYPH_MATRIX_CENTER = GLYPH_MATRIX_SIZE / 2
         private const val LOWER_BRIGHTNESS_FACTOR = 0.6f
+        private const val COMPASS_PREVIEW_MS = 30_000L
         private const val COMPANION_BRIGHTNESS = 0.45f
         private const val DOT_BLINK_MS = 600L
         private const val WAKE_LOCK_TIMEOUT_MS = 6000L

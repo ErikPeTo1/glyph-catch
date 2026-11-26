@@ -1,6 +1,7 @@
 package dev.equalparts.glyph_catch.screens.settings
 
 import android.Manifest
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -25,6 +26,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -58,6 +60,7 @@ import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.SpawnPace
+import dev.equalparts.glyph_catch.gameplay.PokemonGlyphToyService
 import dev.equalparts.glyph_catch.gameplay.ReviveNotification
 import dev.equalparts.glyph_catch.gameplay.WaitingNotification
 import dev.equalparts.glyph_catch.util.GlyphDevice
@@ -115,6 +118,9 @@ fun GraphicsSettingsScreen(modifier: Modifier) {
         )
 
         MatrixProgressCard(prefs)
+
+        // The Phone (4a) Pro catches from the app, where pointing the phone makes no sense
+        if (!GlyphDevice.isPhone4aPro) CompassCard(prefs)
 
         var sturdyWall by remember { mutableStateOf(prefs.sturdyWall) }
         VisualToggleCard(
@@ -378,6 +384,36 @@ private fun SpriteStyleCard(prefs: PreferencesManager, colorSprites: Boolean) {
                     }
             }
         }
+    }
+}
+
+/** Legendaries hide around you: on, off, and a button to try the arrow on the Glyph Matrix. */
+@Composable
+private fun CompassCard(prefs: PreferencesManager) {
+    val context = LocalContext.current
+    var on by remember { mutableStateOf(prefs.legendaryCompass) }
+    VisualToggleCard(
+        title = stringResource(R.string.settings_compass_title),
+        subtitle = stringResource(R.string.settings_compass_subtitle),
+        checked = on,
+        onCheckedChange = {
+            prefs.legendaryCompass = it
+            on = it
+        }
+    )
+    if (on) {
+        OutlinedButton(
+            onClick = {
+                if (!PokemonGlyphToyService.previewCompass()) {
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.settings_compass_no_toy),
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) { Text(stringResource(R.string.settings_compass_try)) }
     }
 }
 

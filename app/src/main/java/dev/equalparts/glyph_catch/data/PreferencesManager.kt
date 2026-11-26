@@ -133,6 +133,11 @@ class PreferencesManager(context: Context) {
         get() = SpawnPace.entries.getOrNull(prefs.getInt(KEY_SPAWN_PACE, 0)) ?: SpawnPace.FAST
         set(value) = prefs.edit { putInt(KEY_SPAWN_PACE, value.ordinal) }
 
+    /** Legendaries hide around you and an arrow on the Glyph Matrix points to them. */
+    var legendaryCompass: Boolean
+        get() = prefs.getBoolean(KEY_LEGENDARY_COMPASS, true)
+        set(value) = prefs.edit { putBoolean(KEY_LEGENDARY_COMPASS, value) }
+
     /** Whether Erik has called the players who use the app in Japanese (see NpcEvent.JapaneseThanks). */
     var japaneseThanked: Boolean
         get() = prefs.getBoolean(KEY_JAPANESE_THANKED, false)
@@ -840,6 +845,7 @@ class PreferencesManager(context: Context) {
         private const val KEY_CHOSEN_REGION = "chosen_region"
         private const val KEY_JAPANESE_THANKED = "japanese_thanked"
         private const val KEY_GLYPH_SPRITES = "glyph_sprites"
+        private const val KEY_LEGENDARY_COMPASS = "legendary_compass"
         private const val KEY_CATCH_COUNTS = "catch_counts"
         private const val KEY_NPC_VARIANT_PREFIX = "npc_variant_female_"
         private const val KEY_HIDDEN_SETTINGS_UNLOCKED = "hidden_settings_unlocked"

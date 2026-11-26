@@ -11,6 +11,7 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 - The mine: after 25 catches, Roark calls and sends you rock fragments, one every 10 catches (you can keep up to three). Dig them out with the pick and the hammer before the wall gives way. Every blow is saved, so you can put the phone down whenever you like.
 - Fossils from Kanto, Hoenn, Sinnoh and Unova come out of the mine, from the regions you have active. Ada, a scientist, brings them back to life in about an hour, and then they show up on the Glyph Matrix to catch, shiny odds included.
 - Max Revive: a rare find in the mine that makes a fossil ready in two minutes.
+- Legendary compass (Phone (3)): legendaries hide around you, and an arrow on the Glyph Matrix points to them. Lay the phone flat and turn it until its top faces them to make them appear and catch them. It can be turned off and tried out in Settings → Glyph Toy. Idea by Fuzzy on the forum.
 - At most one fossil per rock fragment, however many regions you have active.
 - Sturdy wall (Settings): the mine wall takes twice as many cracks before it gives way.
 - Kyurem fusions: with the DNA Splicers, Kyurem can absorb a Reshiram (White Kyurem) or a Zekrom (Black Kyurem) from your PC. The absorbed one is kept exactly as it was and comes back when you split them, and a fused Kyurem is only shiny if both of them are.

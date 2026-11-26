@@ -455,6 +455,10 @@
     <string name="settings_sprite_style_subtitle">Come appaiono i Pokémon nell’app. Glyph li mostra come sulla Glyph Matrix, che resta sempre monocromatica.</string>
     <string name="settings_sprite_gray">Bianco e nero</string>
     <string name="settings_sprite_glyph">Glyph</string>
+    <string name="settings_compass_title">Bussola dei leggendari</string>
+    <string name="settings_compass_subtitle">I leggendari si nascondono intorno a te: una freccia sulla Glyph Matrix ti indica dove. Con il telefono in piano, giralo finché la parte superiore punta verso di loro e appariranno per farsi catturare.</string>
+    <string name="settings_compass_try">Prova sulla Glyph Matrix</string>
+    <string name="settings_compass_no_toy">Prima scegli Glyph Catch come Glyph Toy</string>
     <string name="bag_pocket_evolution">Evoluzione</string>
     <string name="bag_pocket_encounters">Incontri</string>
     <string name="bag_pocket_fossils">Fossili</string>

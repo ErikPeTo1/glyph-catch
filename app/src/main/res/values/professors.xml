@@ -502,6 +502,10 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     <string name="settings_sprite_style_subtitle">How Pokémon look in the app. Glyph shows them as on the Glyph Matrix, which always stays monochrome.</string>
     <string name="settings_sprite_gray">Black and white</string>
     <string name="settings_sprite_glyph">Glyph</string>
+    <string name="settings_compass_title">Legendary compass</string>
+    <string name="settings_compass_subtitle">Legendaries hide around you: an arrow on the Glyph Matrix points to them. With the phone flat, turn it until its top faces them, and they\'ll show up so you can catch them.</string>
+    <string name="settings_compass_try">Try it on the Glyph Matrix</string>
+    <string name="settings_compass_no_toy">Pick Glyph Catch as your Glyph Toy first</string>
     <string name="bag_pocket_evolution">Evolution</string>
     <string name="bag_pocket_encounters">Encounters</string>
     <string name="bag_pocket_fossils">Fossils</string>

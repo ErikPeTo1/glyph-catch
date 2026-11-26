@@ -448,6 +448,10 @@
     <string name="settings_sprite_style_subtitle">アプリ内でのポケモンの見た目。GlyphはGlyph Matrixと同じように表示します（Glyph Matrixはいつもモノクロです）。</string>
     <string name="settings_sprite_gray">白黒</string>
     <string name="settings_sprite_glyph">Glyph</string>
+    <string name="settings_compass_title">伝説のコンパス</string>
+    <string name="settings_compass_subtitle">伝説のポケモンはあなたのまわりに隠れています。Glyph Matrixの矢印がその方向を示します。スマホを水平にして、上側がそちらを向くまで回すと、姿を現して捕まえられるようになります。</string>
+    <string name="settings_compass_try">Glyph Matrixで試す</string>
+    <string name="settings_compass_no_toy">まずGlyph CatchをGlyph Toyに設定してください</string>
     <string name="bag_pocket_evolution">進化</string>
     <string name="bag_pocket_encounters">出会い</string>
     <string name="bag_pocket_fossils">カセキ</string>
