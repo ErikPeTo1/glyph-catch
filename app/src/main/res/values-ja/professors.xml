@@ -33,6 +33,9 @@
     <string name="professor_birch_hello">やあ！ホウエン地方ミシロタウンのオダマキだ。研究所にこもるより、外で調べるほうがずっと好きなんだ！</string>
     <string name="birch_poochyena_1">た、助けてくれ！野生の%1$sに追いかけられているんだ！</string>
     <string name="birch_poochyena_2">ふう、なんとか逃げられた…でも、あの%1$sはまだそのへんにいる。ほかの人を追いかける前に、Glyph Matrixで捕まえてくれ！</string>
+    <string name="birch_thanks_1">もしもし？オダマキだ！あの%1$sを捕まえたって聞いたよ。ありがとう、本当に助かった！</string>
+    <string name="birch_thanks_2">フィールドワークの最中に飛びかかってきてね。はは、ポケモンから逃げるより、研究するほうが得意なんだ！その%1$sを大事にしてやってくれ。なかなか元気なやつだからね。</string>
+    <string name="birch_thanks_3">きみの様子を見て、ホウエン図鑑を任せて正解だったと思ったよ。いつでも電話してくれ！</string>
     <string name="professor_rowan_hello">ふむ…オーキドがよく話しているトレーナーはきみか。わたしはシンオウ地方マサゴタウンのナナカマド。ポケモンの進化を研究している。</string>
     <string name="professor_juniper_hello">こんにちは！イッシュ地方カノコタウンのアララギよ。ポケモンの起源を研究しているの。</string>
     <string name="professor_pokedex_count">もう%1$d匹のポケモンを登録したんだね。すごい！</string>

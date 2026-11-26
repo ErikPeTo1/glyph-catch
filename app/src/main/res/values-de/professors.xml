@@ -33,6 +33,9 @@
     <string name="professor_birch_hello">Hey! Ich bin Professor Birk aus Wurzelheim in Hoenn. Ich bin viel lieber draußen unterwegs als im Labor!</string>
     <string name="birch_poochyena_1">Hilfe! Kann mir jemand helfen? Ein wildes %1$s verfolgt mich!</string>
     <string name="birch_poochyena_2">Puh, entkommen… aber das %1$s ist noch in der Nähe. Fang es auf deiner Glyph Matrix, bevor es noch jemanden verfolgt!</string>
+    <string name="birch_thanks_1">Hallo? Hier ist Birk! Ich habe gehört, du hast das %1$s gefangen. Danke, du hast mich wirklich gerettet!</string>
+    <string name="birch_thanks_2">Ich war gerade auf Feldforschung, als es mich angesprungen hat. Ha ha, im Erforschen von Pokémon bin ich besser als im Davonlaufen! Pass gut auf das %1$s auf, es hat viel Temperament.</string>
+    <string name="birch_thanks_3">Als ich dich mit ihm gesehen habe, wusste ich, dass der Hoenn-Pokédex in guten Händen ist. Ruf mich an, wann immer du willst!</string>
     <string name="professor_rowan_hello">Hm… Du bist also der Trainer, von dem Eich ständig redet. Ich bin Eibe aus Sandgemme in Sinnoh. Ich erforsche die Entwicklung der Pokémon.</string>
     <string name="professor_juniper_hello">Hallo! Ich bin Professor Esche aus Avenitia in Einall. Ich erforsche den Ursprung der Pokémon.</string>
     <string name="professor_pokedex_count">Du hast schon %1$d Pokémon registriert. Beeindruckend!</string>

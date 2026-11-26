@@ -33,6 +33,9 @@
     <string name="professor_birch_hello">Ehilà! Sono il Professor Birch, di Albanova, a Hoenn. Preferisco mille volte la ricerca sul campo al laboratorio!</string>
     <string name="birch_poochyena_1">Aiuto! Qualcuno mi aiuti! Un %1$s selvatico mi sta inseguendo!</string>
     <string name="birch_poochyena_2">Uff, l’ho scampata… ma quel %1$s è ancora in giro. Catturalo sulla tua Glyph Matrix prima che insegua qualcun altro!</string>
+    <string name="birch_thanks_1">Pronto? Sono Birch! Ho saputo che hai catturato quel %1$s. Grazie, mi hai proprio salvato!</string>
+    <string name="birch_thanks_2">Stavo facendo ricerca sul campo quando mi è saltato addosso. Ah ah, sono più bravo a studiare i Pokémon che a scappare da loro! Prenditi cura di quel %1$s, ha un bel caratterino.</string>
+    <string name="birch_thanks_3">Vedendoti all’opera, ho capito che il Pokédex di Hoenn era in buone mani. Chiamami quando vuoi!</string>
     <string name="professor_rowan_hello">Mmh… Dunque sei tu l’Allenatore di cui Oak parla sempre. Sono Rowan, di Sabbiafine, a Sinnoh. Studio l’evoluzione dei Pokémon.</string>
     <string name="professor_juniper_hello">Ciao! Sono la Professoressa Aralia, di Soffiolieve, a Unima. Studio l’origine dei Pokémon.</string>
     <string name="professor_pokedex_count">Hai già registrato %1$d Pokémon. Notevole!</string>

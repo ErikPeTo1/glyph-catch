@@ -83,7 +83,8 @@ fun rememberPendingCalls(db: PokemonDatabase, preferencesManager: PreferencesMan
                 preferencesManager.regionOpenedAt,
                 compassTip = preferencesManager.legendaryCompass &&
                     !preferencesManager.compassTipSeen &&
-                    !GlyphDevice.pokeBallMode(preferencesManager)
+                    !GlyphDevice.pokeBallMode(preferencesManager),
+                birchThanks = preferencesManager.birchThanksPending
             )
                 .filter { it != ProfessorEvent.Intro }
         }

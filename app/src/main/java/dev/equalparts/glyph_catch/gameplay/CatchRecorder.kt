@@ -16,6 +16,7 @@ import dev.equalparts.glyph_catch.data.PokemonDatabase
 import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.Stat
 import dev.equalparts.glyph_catch.data.legendaryLevels
+import dev.equalparts.glyph_catch.gameplay.spawner.BIRCH_POOL
 import dev.equalparts.glyph_catch.gameplay.spawner.GameplayContext
 import kotlin.math.floor
 import kotlin.random.Random
@@ -69,6 +70,8 @@ internal object CatchRecorder {
         db.pokemonDao().recordPokedexEntry(speciesId, spawn.isShiny, spawn.form)
         preferences.addCatch(speciesId)
         if (spawn.isShiny) preferences.resetShinyChain(speciesId)
+        // Catching the Poochyena that chased him: Birch calls back to say thanks
+        if (spawn.poolName == BIRCH_POOL) preferences.birchThanksPending = true
 
         awardItems(db, preferences, speciesId, alreadyDiscovered, canSpawn, onAward)
         with(preferences.dailyStats) {

@@ -173,4 +173,12 @@ class RegionsTest {
         assertTrue(ProfessorEvent.CompassTip in ProfessorEvents.pending(true, 20, kanto, compassTip = true))
         assertTrue(ProfessorEvent.CompassTip !in ProfessorEvents.pending(true, 20, kanto, compassTip = false))
     }
+
+    @Test
+    fun `Birch calls back once his Poochyena is caught`() {
+        val kanto = setOf(Item.POKEDEX_KANTO)
+        assertTrue(ProfessorEvent.BirchThanks in ProfessorEvents.pending(true, 10, kanto, birchThanks = true))
+        assertTrue(ProfessorEvent.BirchThanks !in ProfessorEvents.pending(true, 10, kanto))
+        assertEquals(Professor.BIRCH, ProfessorEvent.BirchThanks.professor)
+    }
 }

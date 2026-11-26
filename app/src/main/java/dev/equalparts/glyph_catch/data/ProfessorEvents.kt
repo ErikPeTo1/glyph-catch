@@ -12,6 +12,9 @@ sealed class ProfessorEvent(val professor: Professor, val gifts: List<Item>) {
 
     data class RegionPokedex(val region: Region) : ProfessorEvent(region.professor, listOfNotNull(region.pokedex))
 
+    /** Birch thanks you for catching the Poochyena that was chasing him. */
+    data object BirchThanks : ProfessorEvent(Professor.BIRCH, emptyList())
+
     /** Oak explains how to find a hiding legendary with the compass, once the first rumor is out. */
     data object CompassTip : ProfessorEvent(Professor.OAK, emptyList())
 
@@ -39,7 +42,8 @@ object ProfessorEvents {
         owned: Set<Item>,
         chosen: Region? = null,
         openedAt: Map<Region, Int> = emptyMap(),
-        compassTip: Boolean = false
+        compassTip: Boolean = false,
+        birchThanks: Boolean = false
     ): List<ProfessorEvent> {
         val events = mutableListOf<ProfessorEvent>()
         val willOwn = owned.toMutableSet()
@@ -74,6 +78,7 @@ object ProfessorEvents {
             events += ProfessorEvent.TownMap
         }
 
+        if (birchThanks) events += ProfessorEvent.BirchThanks
         // Legendaries start hiding with the first rumor, so that's when Oak explains the compass
         if (compassTip && introSeen && pokedexCount >= Rumors.all.minOf { it.unlockAt }) {
             events += ProfessorEvent.CompassTip
@@ -120,6 +125,7 @@ object ProfessorEvents {
         }
         if (event is ProfessorEvent.Intro) preferences.professorIntroSeen = true
         if (event is ProfessorEvent.CompassTip) preferences.compassTipSeen = true
+        if (event is ProfessorEvent.BirchThanks) preferences.birchThanksPending = false
         // Like in Ruby and Sapphire: the Poochyena chasing Birch turns up on the Glyph Matrix
         if (event is ProfessorEvent.RegionPokedex &&
             event.region == Region.HOENN

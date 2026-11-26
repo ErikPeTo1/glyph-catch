@@ -502,26 +502,6 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
     }
 
     /**
-     * The first legendary found with the compass gets a second shiny roll at four times the
-     * legendary odds (1 in 8). Not announced anywhere, like the first-shiny boost.
-     */
-    private fun compassBoost(spawn: SpawnResult): SpawnResult {
-        if (preferencesManager.compassBoostUsed || spawn.isShiny) return spawn
-        preferencesManager.compassBoostUsed = true
-        val odds = EventHelpers.wildShinyOdds(
-            EventHelpers.shinyMultiplier(spawn.pokemon.id, chain = 0, firstShiny = true)
-        )
-        if (kotlin.random.Random.nextInt(odds) != 0) return spawn
-        val shiny = spawn.copy(isShiny = true)
-        synchronized(spawnQueue) {
-            val index = spawnQueue.indexOf(spawn)
-            if (index >= 0) spawnQueue[index] = shiny
-        }
-        saveSpawnQueue()
-        return shiny
-    }
-
-    /**
      * Adds a spawn to the queue, removing oldest non-special spawns if needed.
      */
     private fun addToQueue(spawn: SpawnResult) {
@@ -628,11 +608,6 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
                 glyphMatrixManager?.setMatrixFrame(
                     brightnessFactor?.let { frameFactory.adjustBrightness(frame, it) } ?: frame
                 )
-                return
-            }
-            // Found it: the first one ever may turn out shiny (it then flashes in again as one)
-            if (compassBoost(currentSpawn) !== currentSpawn) {
-                updateGlyphMatrix()
                 return
             }
         } else {

@@ -138,10 +138,10 @@ class PreferencesManager(context: Context) {
         get() = prefs.getBoolean(KEY_BIRCH_POOCHYENA, false)
         set(value) = prefs.edit { putBoolean(KEY_BIRCH_POOCHYENA, value) }
 
-    /** The first legendary found with the compass already had its extra shiny chance. */
-    var compassBoostUsed: Boolean
-        get() = prefs.getBoolean(KEY_COMPASS_BOOST_USED, false)
-        set(value) = prefs.edit { putBoolean(KEY_COMPASS_BOOST_USED, value) }
+    /** Birch calls back to thank you once his Poochyena is caught. */
+    var birchThanksPending: Boolean
+        get() = prefs.getBoolean(KEY_BIRCH_THANKS, false)
+        set(value) = prefs.edit { putBoolean(KEY_BIRCH_THANKS, value) }
 
     /** Oak has explained the legendary compass. */
     var compassTipSeen: Boolean
@@ -863,7 +863,7 @@ class PreferencesManager(context: Context) {
         private const val KEY_LEGENDARY_COMPASS = "legendary_compass"
         private const val KEY_COMPASS_TIP_SEEN = "compass_tip_seen"
         private const val KEY_BIRCH_POOCHYENA = "birch_poochyena"
-        private const val KEY_COMPASS_BOOST_USED = "compass_boost_used"
+        private const val KEY_BIRCH_THANKS = "birch_thanks"
         private const val KEY_CATCH_COUNTS = "catch_counts"
         private const val KEY_NPC_VARIANT_PREFIX = "npc_variant_female_"
         private const val KEY_HIDDEN_SETTINGS_UNLOCKED = "hidden_settings_unlocked"

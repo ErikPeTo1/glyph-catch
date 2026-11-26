@@ -553,6 +553,14 @@ object ProfessorScripts {
                     DialoguePage(context.getString(R.string.oak_exp_share_3))
                 )
             }
+            ProfessorEvent.BirchThanks -> {
+                val poochyena = Pokemon.POOCHYENA.displayName
+                listOf(
+                    DialoguePage(context.getString(R.string.birch_thanks_1, poochyena)),
+                    DialoguePage(context.getString(R.string.birch_thanks_2, poochyena)),
+                    DialoguePage(context.getString(R.string.birch_thanks_3))
+                )
+            }
             ProfessorEvent.CompassTip -> listOf(
                 DialoguePage(context.getString(R.string.oak_compass_1)),
                 DialoguePage(context.getString(R.string.oak_compass_2)),

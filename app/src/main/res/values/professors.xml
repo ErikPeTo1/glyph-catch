@@ -39,6 +39,9 @@
     <string name="professor_birch_hello">Hey there! I\'m Professor Birch, from Littleroot Town in Hoenn. I\'d much rather be out in the field than stuck in a lab!</string>
     <string name="birch_poochyena_1">Help! Somebody help me! A wild %1$s is chasing me!</string>
     <string name="birch_poochyena_2">Phew, I got away… but that %1$s is still around. Catch it on your Glyph Matrix before it chases anyone else!</string>
+    <string name="birch_thanks_1">Hello? It\'s Birch! I heard you caught that %1$s. Thank you, you really saved me back there!</string>
+    <string name="birch_thanks_2">I was out doing fieldwork when it jumped at me. Ha ha, I\'m better at studying Pokémon than outrunning them! Look after that %1$s, it\'s got plenty of spirit.</string>
+    <string name="birch_thanks_3">Seeing you handle it, I knew the Hoenn Pokédex was in good hands. Call me whenever you like!</string>
     <string name="professor_rowan_hello">Hmm… So you\'re the trainer Oak keeps talking about. I am Rowan, from Sandgem Town in Sinnoh. I study how Pokémon evolve.</string>
     <string name="professor_juniper_hello">Hello! I\'m Professor Juniper, from Nuvema Town in Unova. I research the origins of Pokémon.</string>
     <string name="professor_pokedex_count">You\'ve already registered %1$d Pokémon. Impressive!</string>
