@@ -106,6 +106,7 @@
     <string name="collector_intro_2">If things start piling up in your Bag, come and see me. I\'m sure we\'ll work something out… maybe even an Egg!</string>
     <string name="collector_hello">Ah, it\'s you! Brought me something for my collection?</string>
     <string name="collector_full">You\'re already carrying three Eggs! Come back once one of them hatches.</string>
+    <string name="collector_no_babies">Hmm, with the regions you have switched on in your Town Map, no baby Pokémon can hatch. Switch on Johto, Hoenn or Sinnoh and come back!</string>
     <string name="collector_not_enough">Hmm, you don\'t have enough for a trade yet. Come back when stones, cords and the like pile up in your Bag!</string>
     <string name="collector_ask">So, shall we trade?</string>
     <string name="collector_trade">Trade</string>

@@ -94,6 +94,7 @@
     <string name="collector_intro_2">バッグにものがたまってきたら、わたしのところにおいで。きっといい話になるよ…タマゴだってあるかも！</string>
     <string name="collector_hello">やあ、きみか！わたしのコレクションに何か持ってきてくれた？</string>
     <string name="collector_full">もうタマゴを3つ持っているね！どれかが生まれたら、またおいで。</string>
+    <string name="collector_no_babies">うーん、タウンマップでオンにしている地方では、赤ちゃんポケモンは生まれないね。ジョウト、ホウエン、シンオウのどれかをオンにして、またおいで！</string>
     <string name="collector_not_enough">うーん、交換するにはまだ足りないね。石やヒモなんかがバッグにたまったら、またおいで！</string>
     <string name="collector_ask">それで、交換する？</string>
     <string name="collector_trade">交換する</string>

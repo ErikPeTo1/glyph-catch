@@ -94,6 +94,9 @@ fun CollectorCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
                     add(DialoguePage(context.getString(R.string.collector_hello)))
                     when {
                         eggCount >= Eggs.MAX_EGGS -> add(DialoguePage(context.getString(R.string.collector_full)))
+                        // Unova has no babies: with only it on in the Town Map, no Egg can come out
+                        Collector.babies(Collector.Offer.RANDOM, allowed).isEmpty() ->
+                            add(DialoguePage(context.getString(R.string.collector_no_babies)))
                         accepted < Collector.Offer.RANDOM.price ->
                             add(DialoguePage(context.getString(R.string.collector_not_enough)))
                         else -> add(

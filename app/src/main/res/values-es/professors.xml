@@ -94,6 +94,7 @@
     <string name="collector_intro_2">Si se te empiezan a acumular cosas en la Mochila, ven a verme. Seguro que llegamos a un trato… ¡quizá hasta por un Huevo!</string>
     <string name="collector_hello">¡Ah, eres tú! ¿Me traes algo para mi colección?</string>
     <string name="collector_full">¡Ya llevas tres Huevos! Vuelve cuando eclosione alguno.</string>
+    <string name="collector_no_babies">Hmm, con las regiones que tienes activadas en tu Mapa no puede nacer ningún Pokémon bebé. ¡Activa Johto, Hoenn o Sinnoh y vuelve!</string>
     <string name="collector_not_enough">¡Mmm, todavía no tienes suficiente para un trato! Vuelve cuando se te acumulen piedras, cordones y cosas así en la Mochila.</string>
     <string name="collector_ask">¿Qué, hacemos un trato?</string>
     <string name="collector_trade">Cambiar</string>

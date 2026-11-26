@@ -94,6 +94,7 @@
     <string name="collector_intro_2">Si des choses s’entassent dans ton Sac, viens me voir. On trouvera sûrement un arrangement… peut-être même contre un Œuf !</string>
     <string name="collector_hello">Ah, c’est toi ! Tu m’apportes quelque chose pour ma collection ?</string>
     <string name="collector_full">Tu portes déjà trois Œufs ! Reviens quand l’un d’eux aura éclos.</string>
+    <string name="collector_no_babies">Hmm, avec les régions activées sur ta Carte, aucun bébé Pokémon ne peut éclore. Active Johto, Hoenn ou Sinnoh et reviens !</string>
     <string name="collector_not_enough">Hmm, tu n’as pas encore assez pour un échange. Reviens quand des pierres, des câbles et ce genre de choses se seront entassés dans ton Sac !</string>
     <string name="collector_ask">Alors, on fait affaire ?</string>
     <string name="collector_trade">Échanger</string>

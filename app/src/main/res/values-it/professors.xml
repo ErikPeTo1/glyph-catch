@@ -94,6 +94,7 @@
     <string name="collector_intro_2">Se nella Borsa ti si accumulano delle cose, vieni da me. Di sicuro troveremo un accordo… magari anche per un Uovo!</string>
     <string name="collector_hello">Ah, sei tu! Mi hai portato qualcosa per la mia collezione?</string>
     <string name="collector_full">Hai già tre Uova con te! Torna quando una si sarà schiusa.</string>
+    <string name="collector_no_babies">Mmm, con le regioni che hai attivato sulla tua Mappa non può nascere nessun Pokémon baby. Attiva Johto, Hoenn o Sinnoh e torna!</string>
     <string name="collector_not_enough">Mmm, non hai ancora abbastanza per uno scambio. Torna quando nella Borsa ti si saranno accumulati pietre, cavi e cose del genere!</string>
     <string name="collector_ask">Allora, facciamo uno scambio?</string>
     <string name="collector_trade">Scambia</string>

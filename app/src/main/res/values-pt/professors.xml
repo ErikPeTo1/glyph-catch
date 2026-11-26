@@ -94,6 +94,7 @@
     <string name="collector_intro_2">Se as coisas começarem a se acumular na sua Mochila, venha me ver. Com certeza a gente chega a um acordo… quem sabe até por um Ovo!</string>
     <string name="collector_hello">Ah, é você! Trouxe algo para a minha coleção?</string>
     <string name="collector_full">Você já está carregando três Ovos! Volte quando um deles chocar.</string>
+    <string name="collector_no_babies">Hmm, com as regiões que você ativou no seu Mapa, nenhum Pokémon bebê pode nascer. Ative Johto, Hoenn ou Sinnoh e volte!</string>
     <string name="collector_not_enough">Hmm, você ainda não tem o suficiente para uma troca. Volte quando pedras, cabos e coisas assim se acumularem na sua Mochila!</string>
     <string name="collector_ask">E aí, vamos trocar?</string>
     <string name="collector_trade">Trocar</string>

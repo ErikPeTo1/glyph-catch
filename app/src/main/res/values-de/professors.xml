@@ -94,6 +94,7 @@
     <string name="collector_intro_2">Wenn sich in deinem Beutel Dinge ansammeln, komm zu mir. Wir werden uns sicher einig … vielleicht sogar für ein Ei!</string>
     <string name="collector_hello">Ah, du bist es! Hast du etwas für meine Sammlung?</string>
     <string name="collector_full">Du trägst schon drei Eier! Komm wieder, wenn eines geschlüpft ist.</string>
+    <string name="collector_no_babies">Hm, mit den Regionen, die du auf deiner Karte eingeschaltet hast, kann kein Baby-Pokémon schlüpfen. Schalte Johto, Hoenn oder Sinnoh ein und komm wieder!</string>
     <string name="collector_not_enough">Hm, für einen Tausch hast du noch nicht genug. Komm wieder, wenn sich Steine, Kabel und so etwas in deinem Beutel angesammelt haben!</string>
     <string name="collector_ask">Na, wollen wir tauschen?</string>
     <string name="collector_trade">Tauschen</string>
