@@ -63,6 +63,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.equalparts.glyph_catch.AppEmptyState
 import dev.equalparts.glyph_catch.AppScreenHeader
 import dev.equalparts.glyph_catch.AppSizes
+import dev.equalparts.glyph_catch.HeldItemBadge
 import dev.equalparts.glyph_catch.PokemonExpChip
 import dev.equalparts.glyph_catch.PokemonLevelChip
 import dev.equalparts.glyph_catch.PokemonSpriteCircle
@@ -74,6 +75,7 @@ import dev.equalparts.glyph_catch.components.PokemonSort
 import dev.equalparts.glyph_catch.components.applyFilters
 import dev.equalparts.glyph_catch.components.copyKey
 import dev.equalparts.glyph_catch.data.CaughtPokemon
+import dev.equalparts.glyph_catch.data.HeldItems
 import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.PokemonDatabase
 import dev.equalparts.glyph_catch.data.PreferencesManager
@@ -101,6 +103,8 @@ private data class CaughtActions(
     val onToggleShiny: () -> Unit,
     val onToggleDuplicates: () -> Unit,
     val onToggleTeam: () -> Unit,
+    val onToggleLegendary: () -> Unit,
+    val onToggleEvent: () -> Unit,
     val onSortChange: (PokemonSort) -> Unit,
     val onToggleFavorite: (CaughtPokemon) -> Unit,
     val onPokemonClick: (CaughtPokemon) -> Unit,
@@ -142,10 +146,12 @@ fun CaughtScreen(db: PokemonDatabase, initialSearchQuery: String = "", onPokemon
     val scope = rememberCoroutineScope()
 
     var searchQuery by rememberSaveable(initialSearchQuery) { mutableStateOf(initialSearchQuery) }
-    var showFavoritesOnly by remember { mutableStateOf(false) }
-    var showShinyOnly by remember { mutableStateOf(false) }
-    var showDuplicatesOnly by remember { mutableStateOf(false) }
-    var showTeamOnly by remember { mutableStateOf(false) }
+    var showFavoritesOnly by rememberSaveable { mutableStateOf(false) }
+    var showShinyOnly by rememberSaveable { mutableStateOf(false) }
+    var showDuplicatesOnly by rememberSaveable { mutableStateOf(false) }
+    var showTeamOnly by rememberSaveable { mutableStateOf(false) }
+    var showLegendaryOnly by rememberSaveable { mutableStateOf(false) }
+    var showEventOnly by rememberSaveable { mutableStateOf(false) }
     var sort by rememberSaveable { mutableStateOf(PokemonSort.RECENT) }
     var selectedIds by remember { mutableStateOf(emptySet<String>()) }
     var showReleaseConfirmation by remember { mutableStateOf(false) }
@@ -160,6 +166,8 @@ fun CaughtScreen(db: PokemonDatabase, initialSearchQuery: String = "", onPokemon
         showShinyOnly = showShinyOnly,
         showDuplicatesOnly = showDuplicatesOnly,
         showTeamOnly = showTeamOnly,
+        showLegendaryOnly = showLegendaryOnly,
+        showEventOnly = showEventOnly,
         team = if (showTeamOnly) preferencesManager.team.toSet() else emptySet(),
         sort = sort
     )
@@ -190,6 +198,8 @@ fun CaughtScreen(db: PokemonDatabase, initialSearchQuery: String = "", onPokemon
         onToggleShiny = { showShinyOnly = !showShinyOnly },
         onToggleDuplicates = { showDuplicatesOnly = !showDuplicatesOnly },
         onToggleTeam = { showTeamOnly = !showTeamOnly },
+        onToggleLegendary = { showLegendaryOnly = !showLegendaryOnly },
+        onToggleEvent = { showEventOnly = !showEventOnly },
         onSortChange = { sort = it },
         onToggleFavorite = toggleFavorite,
         onPokemonClick = { pokemon ->
@@ -285,6 +295,8 @@ private fun CaughtScreenContent(state: CaughtUiState, actions: CaughtActions) {
             onSortChange = actions.onSortChange,
             onToggleDuplicates = actions.onToggleDuplicates,
             onToggleTeam = actions.onToggleTeam,
+            onToggleLegendary = actions.onToggleLegendary,
+            onToggleEvent = actions.onToggleEvent,
             trailing = {
                 IconButton(onClick = {
                     gridView = !gridView
@@ -456,6 +468,7 @@ private fun CaughtPokemonGridCell(
                     form = pokemon.form,
                     female = rememberFemaleSprite(pokemon)
                 )
+                HeldItems.of(pokemon)?.let { HeldItemBadge(it, Modifier.align(Alignment.TopStart)) }
                 if (pokemon.isFavorite) {
                     Icon(
                         imageVector = Icons.Filled.Favorite,

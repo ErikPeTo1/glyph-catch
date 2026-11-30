@@ -36,7 +36,10 @@ object Collector {
 
     /** The babies an offer can bring, among those [allowed] (open regions). */
     fun babies(offer: Offer, allowed: (Int) -> Boolean): List<Int> = Eggs.hatchHours
-        .filter { (speciesId, hours) -> allowed(speciesId) && (offer == Offer.RANDOM || hours >= RARE_HOURS) }
+        .filter { (speciesId, hours) ->
+            Eggs.canHatch(speciesId, allowed) &&
+                (offer != Offer.RARE || hours >= RARE_HOURS)
+        }
         .keys
         .toList()
 

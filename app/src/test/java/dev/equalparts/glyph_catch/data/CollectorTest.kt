@@ -25,7 +25,15 @@ class CollectorTest {
         assertTrue(rare.all { Eggs.hatchHours.getValue(it) >= Collector.RARE_HOURS })
         assertEquals(Eggs.hatchHours.keys.toList(), Collector.babies(Collector.Offer.RANDOM) { true })
         val johto = Collector.babies(Collector.Offer.CHOICE) { Region.of(it) == Region.JOHTO }
-        assertTrue(johto.isNotEmpty() && johto.all { Region.of(it) == Region.JOHTO })
+        // Every Johto baby, plus the ones whose line only comes from Eggs and ends in Johto (Azurill → Marill...)
+        assertEquals(listOf(172, 173, 174, 175, 236, 238, 239, 240, 298, 360, 438, 458), johto.sorted())
+        assertEquals(
+            listOf(175, 236, 238, 239, 240, 458),
+            Collector.babies(Collector.Offer.RARE) {
+                Region.of(it) ==
+                    Region.JOHTO
+            }.sorted()
+        )
     }
 
     @Test

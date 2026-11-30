@@ -17,11 +17,18 @@ import dev.equalparts.glyph_catch.data.Region
 import dev.equalparts.glyph_catch.data.RegionPath
 import dev.equalparts.glyph_catch.data.canSpawnSpecies
 import dev.equalparts.glyph_catch.util.EventHelpers
+import java.time.Duration
 import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.util.Calendar
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.runBlocking
+
+/** How many of the [minutesOff] minutes face down up to [now] fall between [from] and [to]. */
+internal fun minutesFaceDownWithin(now: ZonedDateTime, minutesOff: Int, from: ZonedDateTime, to: ZonedDateTime): Int {
+    val offSince = now.minusMinutes(minutesOff.toLong())
+    return Duration.between(maxOf(offSince, from), minOf(now, to)).toMinutes().toInt().coerceAtLeast(0)
+}
 
 /**
  * Provides external data for the spawn rules, such as current time and weather.
@@ -170,14 +177,11 @@ data class GameplayContext(
          */
         fun refresh() {
             val batteryManager = applicationContext.getSystemService(BATTERY_SERVICE) as? BatteryManager
-            val powerManager = applicationContext.getSystemService(POWER_SERVICE) as PowerManager
 
             battery = batteryManager?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: 100
             isCharging = batteryManager?.isCharging ?: false
 
-            val keyguardManager = applicationContext.getSystemService(KEYGUARD_SERVICE) as? KeyguardManager
-            val unlockedNow = powerManager.isInteractive && keyguardManager?.isKeyguardLocked == false
-            val interactive = unlockedNow || unlockedSinceLastTick
+            val interactive = isUnlockedNow() || unlockedSinceLastTick
             unlockedSinceLastTick = false
             isInteractive = interactive
             countsAsAway = !interactive || preferences.playWhileInUse
@@ -190,6 +194,24 @@ data class GameplayContext(
 
             val now = ZonedDateTime.now()
             sleep.refresh(now, interactive, minutesOff)
+        }
+
+        /**
+         * The system can switch the toy off for hours (a bedtime schedule, for one). If the phone
+         * is still locked when it's back, the count goes on from [minutesBefore] as if it had
+         * stayed face down for [minutesAway] more. Returns whether it did.
+         */
+        fun resumeAfterSwitchedOff(minutesBefore: Int, minutesAway: Int): Boolean {
+            if (isUnlockedNow() && !preferences.playWhileInUse) return false
+            minutesOff = minutesBefore + minutesAway
+            sleep.resume(ZonedDateTime.now(), minutesOff)
+            return true
+        }
+
+        private fun isUnlockedNow(): Boolean {
+            val powerManager = applicationContext.getSystemService(POWER_SERVICE) as PowerManager
+            val keyguardManager = applicationContext.getSystemService(KEYGUARD_SERVICE) as? KeyguardManager
+            return powerManager.isInteractive && keyguardManager?.isKeyguardLocked == false
         }
     }
 
@@ -266,6 +288,28 @@ data class GameplayContext(
             wasBedtime = isInBedtime
         }
 
+        /**
+         * Works out the sleep missed while the toy was switched off, with the phone face down
+         * for the last [minutesOff] minutes, as [refresh] would have tracked it minute by minute.
+         */
+        fun resume(now: ZonedDateTime, minutesOff: Int) {
+            cachedBedtimeMinutes = prefs.bedtimeMinutes
+            val start = computeLatestBedtimeStart(now, cachedBedtimeMinutes)
+            val end = start.plusMinutes(sleepDurationMinutes.toLong())
+            val inBedtime = isInBedtime(now, start)
+            val slept = minutesFaceDownWithin(now, minutesOff, start, end)
+
+            previousBedtimeStart = start
+            minutesOffAtSleepStart = minutesOff - slept
+            sleepGoalMetThisBedtime = slept >= sleepGoalMinutes
+            if (!inBedtime && sleepGoalMetThisBedtime) hasSleepBonus = true
+            // Face-down minutes since waking up, as refresh counts them
+            minutesOffOutsideBedtime = if (inBedtime) 0 else minutesFaceDownWithin(now, minutesOff, end, now)
+            baselineMinutesOff = minutesOff - minutesOffOutsideBedtime
+            isBedtime = inBedtime
+            wasBedtime = inBedtime
+        }
+
         private fun computeLatestBedtimeStart(now: ZonedDateTime, bedtimeMinutes: Int): ZonedDateTime {
             val bedtimeClock = LocalTime.of(bedtimeMinutes / 60, bedtimeMinutes % 60)
             val candidate = now
@@ -315,6 +359,10 @@ data class GameplayContext(
 
         /** Whether a shiny is in the Pokédex yet; until then they're likelier. */
         var hasShiny: Boolean = true
+
+        /** Species in the Pokédex and in the PC, for the repels to check during the draw. */
+        var registeredIds: Set<Int> = emptySet()
+        var ownedIds: Set<Int> = emptySet()
 
         /**
          * Yields `true` if the given Pokémon species is not in the current spawn queue
@@ -416,6 +464,8 @@ data class GameplayContext(
                 ownedItems = database.inventoryDao().getAllItems()
                     .filter { it.quantity > 0 }
                     .mapNotNull { Item.entries.getOrNull(it.itemId) }
+                    // A region reward switched off in the Bag works as if it weren't there
+                    .filter { preferences.isItemOn(it) }
                     .toSet()
                 activeRegions = Region.active(ownedItems, preferences.disabledRegions)
                 regionPath = preferences.regionPath(ownedItems)
@@ -424,6 +474,8 @@ data class GameplayContext(
                     preferences.seedCatchCounts(dao.countOwnedBySpecies().associate { it.speciesId to it.count })
                 }
                 catchCounts = preferences.shinyChainCounts
+                registeredIds = dao.getPokedexSpeciesIds().toSet()
+                ownedIds = dao.countOwnedBySpecies().mapTo(HashSet()) { it.speciesId }
                 hasShiny = dao.getShinyPokedexSpeciesIds().isNotEmpty()
 
                 val activePartner = dao.getActiveTrainingPartner()

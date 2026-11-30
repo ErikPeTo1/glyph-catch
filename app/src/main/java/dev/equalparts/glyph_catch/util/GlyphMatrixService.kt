@@ -71,8 +71,10 @@ abstract class GlyphMatrixService(private val tag: String) : Service() {
             Log.d(TAG, "$tag: onServiceDisconnected")
             performOnServiceDisconnected(applicationContext)
         }
-        glyphMatrixManager?.turnOff()
-        glyphMatrixManager?.unInit()
+        // The SDK's manager is shared: if its connection is already gone, unInit throws and
+        // used to crash the whole app as the system switched the toy off
+        runCatching { glyphMatrixManager?.turnOff() }.onFailure { Log.w(TAG, "$tag: turnOff failed", it) }
+        runCatching { glyphMatrixManager?.unInit() }.onFailure { Log.w(TAG, "$tag: unInit failed", it) }
         glyphMatrixManager = null
         return false
     }

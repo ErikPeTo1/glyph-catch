@@ -3,6 +3,7 @@ package dev.equalparts.glyph_catch.data
 import android.content.Context
 import androidx.core.content.edit
 import androidx.room.withTransaction
+import dev.equalparts.glyph_catch.gameplay.PokemonGlyphToyService
 import dev.equalparts.glyph_catch.widget.WidgetUpdater
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -113,6 +114,8 @@ object SaveBackup {
             db.activeItemDao().insertAll(save.activeItems.filter { it.itemId in validItems })
         }
         importPreferences(context, save.preferences)
+        // Pokémon waiting from the old game would otherwise be caught again in this one
+        PokemonGlyphToyService.clearQueue(context)
         // The widgets show the imported team and backgrounds right away
         WidgetUpdater.refresh(context)
     }

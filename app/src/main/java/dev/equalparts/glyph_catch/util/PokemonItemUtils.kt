@@ -11,6 +11,7 @@ import dev.equalparts.glyph_catch.data.PokemonSpecies
 import dev.equalparts.glyph_catch.data.canEvolveInto
 import dev.equalparts.glyph_catch.data.gender
 import dev.equalparts.glyph_catch.data.genderAs
+import dev.equalparts.glyph_catch.data.isHoldable
 
 const val MAX_POKEMON_LEVEL = 100
 
@@ -70,7 +71,7 @@ fun canUseItemOn(item: Item, pokemon: CaughtPokemon): Boolean = when (item) {
     Item.DUSK_STONE,
     Item.DAWN_STONE,
     Item.ICE_STONE -> findStoneEvolutionTarget(pokemon, item) != null
-    else -> false
+    else -> item.isHoldable && pokemon.heldItem != item.ordinal
 }
 
 /**

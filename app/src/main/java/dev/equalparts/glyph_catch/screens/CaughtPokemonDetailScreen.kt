@@ -1,9 +1,11 @@
 package dev.equalparts.glyph_catch.screens
 
 import android.text.format.DateFormat
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,6 +36,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.equalparts.glyph_catch.AppBadge
@@ -41,10 +44,12 @@ import dev.equalparts.glyph_catch.AppCard
 import dev.equalparts.glyph_catch.AppEmptyState
 import dev.equalparts.glyph_catch.AppScaffoldWithTopBar
 import dev.equalparts.glyph_catch.AppSizes
+import dev.equalparts.glyph_catch.ItemGlyphCircle
 import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.components.formLabel
 import dev.equalparts.glyph_catch.data.CaughtPokemon
 import dev.equalparts.glyph_catch.data.Forms
+import dev.equalparts.glyph_catch.data.HeldItems
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.KyuremFusion
 import dev.equalparts.glyph_catch.data.LEGENDARY_SPECIES
@@ -59,9 +64,11 @@ import dev.equalparts.glyph_catch.data.Stat
 import dev.equalparts.glyph_catch.data.displayName
 import dev.equalparts.glyph_catch.data.nameRes
 import dev.equalparts.glyph_catch.data.releasePokemon
+import dev.equalparts.glyph_catch.screens.inventory.UseItemDialog
 import dev.equalparts.glyph_catch.util.EventHelpers
 import dev.equalparts.glyph_catch.util.GlyphDevice
 import dev.equalparts.glyph_catch.util.canHoldEverstone
+import dev.equalparts.glyph_catch.util.canUseItemOn
 import dev.equalparts.glyph_catch.util.levelChoiceTargets
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -77,7 +84,9 @@ private data class CaughtPokemonDetailInfo(
     val screenOffLabel: String,
     val spawnPoolName: String?,
     val isSpecialSpawn: Boolean,
-    val isConditionalSpawn: Boolean
+    val isConditionalSpawn: Boolean,
+    /** Delibird and Stantler only come at Christmas: the year they came, to show in the summary. */
+    val christmasYear: Int? = null
 )
 
 @Composable
@@ -177,7 +186,8 @@ private fun CaughtPokemonDetailContent(
             PokemonHero(
                 pokemon = pokemon,
                 onToggleFavorite = { scope.launch { pokemonDao.updateFavorite(pokemon.id, !pokemon.isFavorite) } },
-                onRename = { nickname -> scope.launch { pokemonDao.updateNickname(pokemon.id, nickname) } }
+                onRename = { nickname -> scope.launch { pokemonDao.updateNickname(pokemon.id, nickname) } },
+                onTakeHeldItem = { scope.launch { HeldItems.take(db, pokemon.id) } }
             )
 
             // Training, team and the Glyph Matrix: filled when it's on
@@ -287,6 +297,8 @@ private fun CaughtPokemonDetailContent(
                 }
             }
 
+            ItemsSection(db = db, preferences = preferencesManager, pokemon = pokemon)
+
             DetailSection(title = stringResource(R.string.detail_section_capture)) {
                 CaptureDetails(pokemon = pokemon, pokemonDao = pokemonDao)
             }
@@ -299,6 +311,62 @@ private fun CaughtPokemonDetailContent(
         }
     }
 }
+
+/**
+ * Rare Candies, stones and the like from the Bag, one button each, when they'd do something to this
+ * Pokémon. Uses the same dialog as the Bag, so it asks the same things.
+ */
+@Composable
+private fun ItemsSection(db: PokemonDatabase, preferences: PreferencesManager, pokemon: CaughtPokemon) {
+    val inventory by remember(db) { db.inventoryDao().watchAllItems() }.collectAsStateWithLifecycle(emptyList())
+    val usable = inventory.mapNotNull { entry ->
+        val item = Item.entries.getOrNull(entry.itemId) ?: return@mapNotNull null
+        if (entry.quantity > 0 && canUseItemOn(item, pokemon)) item to entry.quantity else null
+    }
+    var using by remember { mutableStateOf<Item?>(null) }
+    if (usable.isEmpty()) return
+
+    DetailSection(title = stringResource(R.string.detail_section_items)) {
+        // A plain grid: the details already scroll, so a lazy one can't go inside
+        usable.chunked(ITEM_COLUMNS).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)) {
+                row.forEach { (item, _) ->
+                    val name = stringResource(item.nameRes())
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable { using = item }
+                            .padding(AppSizes.spacingExtraSmall),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(AppSizes.spacingExtraSmall)
+                    ) {
+                        ItemGlyphCircle(item = item, contentDescription = name, size = 56.dp)
+                        Text(
+                            text = name,
+                            style = MaterialTheme.typography.labelMedium,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2
+                        )
+                    }
+                }
+                repeat(ITEM_COLUMNS - row.size) { Spacer(modifier = Modifier.weight(1f)) }
+            }
+        }
+    }
+    using?.let { item ->
+        UseItemDialog(
+            db = db,
+            preferencesManager = preferences,
+            item = item,
+            selectedPokemon = pokemon,
+            quantity = usable.firstOrNull { it.first == item }?.second ?: 0,
+            onUsed = {},
+            onClose = { using = null }
+        )
+    }
+}
+
+private const val ITEM_COLUMNS = 3
 
 /**
  * Letting it go from its details, asked twice since it can't be undone. Favorites and the
@@ -526,7 +594,15 @@ private fun CaptureDetails(pokemon: CaughtPokemon, pokemonDao: PokemonDao) {
             screenOffLabel = screenOffText,
             spawnPoolName = pokemon.spawnPoolName,
             isSpecialSpawn = pokemon.isSpecialSpawn,
-            isConditionalSpawn = pokemon.isConditionalSpawn
+            isConditionalSpawn = pokemon.isConditionalSpawn,
+            christmasYear = if (pokemon.isSpecialSpawn && pokemon.speciesId in CHRISTMAS_SPECIES) {
+                // When it appeared, not when it was caught: one from the 26th caught in January is still that Christmas
+                java.util.Calendar.getInstance().apply {
+                    timeInMillis = pokemon.spawnedAt.takeIf { it > 0L } ?: pokemon.caughtAt
+                }.get(java.util.Calendar.YEAR)
+            } else {
+                null
+            }
         )
     )
     if (Forms.hasForms(pokemon.speciesId)) {
@@ -560,6 +636,11 @@ private fun CaughtPokemonInfoList(info: CaughtPokemonDetailInfo) {
         )
 
         when {
+            info.christmasYear != null -> InfoRow(
+                label = stringResource(R.string.caught_detail_info_spawn_pool),
+                value = stringResource(R.string.caught_detail_encounter_christmas, info.christmasYear)
+            )
+
             info.isSpecialSpawn -> InfoRow(
                 label = stringResource(R.string.caught_detail_info_spawn_pool),
                 value = stringResource(R.string.caught_detail_encounter_special)
@@ -579,6 +660,8 @@ private fun CaughtPokemonInfoList(info: CaughtPokemonDetailInfo) {
         }
     }
 }
+
+private val CHRISTMAS_SPECIES = setOf(Pokemon.DELIBIRD.id, Pokemon.STANTLER.id)
 
 @Composable
 private fun poolLabel(pool: String): String = when (pool) {

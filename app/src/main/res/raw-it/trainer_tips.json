@@ -12,7 +12,7 @@
     "Tyrogue e Clamperl ti lasciano scegliere in cosa evolversi. Wurmple e Burmy decidono da soli.",
     "Castform cambia con il meteo e Deerling con la stagione. Acchiappali tutti!",
     "Ci sono 28 Unown da trovare: ogni lettera, più ! e ?",
-    "Guarda la pagina Voci nel Pokédex. Nuove voci sui Pokémon leggendari si sbloccano man mano che il Pokédex cresce, se hai il Pokédex della loro regione.",
+    "I Pokémon con un “?” nel Pokédex hanno una voce: toccali per sentirla. Nuove voci sui Pokémon leggendari si sbloccano man mano che il Pokédex cresce, se hai il Pokédex della loro regione.",
     "Completa le missioni per ottenere strumenti e un bonus che attira Pokémon più rari per un po'.",
     "Esporta i tuoi progressi dalle Impostazioni per avere un backup o trasferirli su un altro telefono.",
     "Ad Halloween appaiono Pokémon di tipo Spettro tutto il giorno. Le loro evoluzioni possono comparire dopo il tramonto…",
@@ -36,12 +36,21 @@
     "Tieni premuta la schermata Home per aggiungere i widget di Glyph Catch: la tua squadra o i Pokémon in attesa sulla tua Glyph Matrix. Scegli i loro sfondi in Impostazioni → Aspetto.",
     "Aggiungi fino a sei preferiti alla tua squadra dai dettagli di ogni Pokémon. Con il Condividi Esp., il regalo di Professor Oak quando tutte le regioni sono aperte, tutta la squadra ottiene esperienza.",
     "Alcuni sfondi dei box del PC sono bloccati: ognuno è un obiettivo, come catturare un Pikachu o far schiudere 10 Uova. Li trovi in Impostazioni → Aspetto.",
-    "Senza Pokémon selvatici in giro, la tua Glyph Matrix può mostrare un compagno al posto dell’orologio. Sceglilo con «Mostra sulla Glyph Matrix» nella sua scheda.",
-    "Ogni cattura di una specie conta per la sua catena cromatica: a 10, 25 e 50 catture il suo cromatico diventa più probabile. La scheda di ogni Pokémon mostra a che punto sei.",
+    "Senza Pokémon selvatici in giro, la tua Glyph Matrix può mostrare un compagno al posto dell’orologio. Sceglilo con il pulsante Glyph nella sua scheda.",
+    "Ogni cattura di una specie conta per la sua catena cromatica: a 10, 25, 50, 100 e 250 catture il suo cromatico diventa più probabile, fino a 16 volte. La scheda di ogni Pokémon mostra a che punto sei.",
     "Troppi Pidgey? Nel PC, il filtro Doppioni mostra solo le specie che hai più di una volta, e «Tutti tranne uno» le seleziona da liberare tenendone uno per specie.",
     "Poco dopo il Pokédex di Sinnoh, un Pigliamosche ti regala il Miele. Spalmalo dallo Zaino e per un’ora arriveranno Pokémon golosi come Combee o Heracross.",
     "Accendi un Incenso e i Pokémon appariranno due volte più in fretta per un’ora. Si vince con le missioni o a volte catturando un Pokémon.",
     "A 150 specie, il commesso ti porta il Superrepellente: si avvicinano solo i Pokémon che non hai nel PC. I leggendari non si spaventano mai con un repellente.",
-    "Tieni i tuoi preferiti in squadra e allenali. Con molta amicizia si allenano di più, e alcune specie si evolvono solo grazie a essa."
+    "Tieni i tuoi preferiti in squadra e allenali. Con molta amicizia si allenano di più, e alcune specie si evolvono solo grazie a essa.",
+    "Sul Phone (3) i leggendari si nascondono intorno a te: appoggia il telefono in piano e giralo finché la freccia punta in alto per farli apparire. Provala, o scegli freccia o chevron, in Impostazioni → Gioco → Bussola dei leggendari.",
+    "Nella miniera trovi Revitalizzanti e, più di rado, Revitalizzanti Max: il primo toglie mezz’ora al fossile che Ada sta riportando in vita, il Max lo rende pronto in due minuti.",
+    "Attiva Pokémon selvatico nella Home in Impostazioni → Aspetto e avvisi, e il prossimo Pokémon in attesa compare nella Home con una Poké Ball da lanciare.",
+    "Cerchi i numeri che ti mancano? Il filtro Non scoperti del Pokédex mostra solo quelli.",
+    "Caramelle Rare, pietre e il Filo dell’unione si possono usare direttamente dalla scheda di un Pokémon, in Strumenti.",
+    "Nel PC, il pulsante Filtri raccoglie Preferiti, ✨, Evento, Leggendari, Squadra e Doppioni, e restano attivi mentre ti guardi intorno.",
+    "I Pokémon possono tenere uno strumento: daglielo dalla Borsa o dalla loro scheda, e toccalo nella scheda per riprenderlo. Con gli Avanzi, il Pokémon che li tiene si affeziona a te ogni giorno un po’ di più.",
+    "Completa il Pokédex di una regione e il suo professore ti chiamerà con una ricompensa: Ricerca Strumenti, Scheda Radio, Bici Corsa, Poké Radar o Ovamuleto.",
+    "Se non appaiono Pokémon, controlla Impostazioni → Glyph Interface: lo spegnimento automatico di Glyph spegne anche Glyph Catch."
   ]
 }

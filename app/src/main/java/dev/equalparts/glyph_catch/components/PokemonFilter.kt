@@ -3,20 +3,22 @@ package dev.equalparts.glyph_catch.components
 import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -32,15 +34,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.data.CaughtPokemon
+import dev.equalparts.glyph_catch.data.LEGENDARY_SPECIES
 import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.displayName
 
@@ -65,12 +65,20 @@ data class PokemonFilterState(
     val showShinyOnly: Boolean = false,
     val showDuplicatesOnly: Boolean = false,
     val showTeamOnly: Boolean = false,
+    val showLegendaryOnly: Boolean = false,
+    val showEventOnly: Boolean = false,
     /** The team's ids, for [showTeamOnly]. */
     val team: Set<String> = emptySet(),
     val sort: PokemonSort = PokemonSort.RECENT
 ) {
     val hasActiveFilters: Boolean
-        get() = searchQuery.isNotBlank() || showFavoritesOnly || showShinyOnly || showDuplicatesOnly || showTeamOnly
+        get() = searchQuery.isNotBlank() ||
+            showFavoritesOnly ||
+            showShinyOnly ||
+            showDuplicatesOnly ||
+            showTeamOnly ||
+            showLegendaryOnly ||
+            showEventOnly
 }
 
 private fun CaughtPokemon.sortName(): String = nickname ?: Pokemon[speciesId]?.displayName.orEmpty()
@@ -110,7 +118,15 @@ fun List<CaughtPokemon>.applyFilters(state: PokemonFilterState): List<CaughtPoke
         val matchesShiny = !state.showShinyOnly || pokemon.isShiny
         val matchesDuplicates = !state.showDuplicatesOnly || (copies[pokemon.copyKey] ?: 0) > 1
         val matchesTeam = !state.showTeamOnly || pokemon.id in state.team
-        matchesSearch && matchesFavorite && matchesShiny && matchesDuplicates && matchesTeam
+        val matchesLegendary = !state.showLegendaryOnly || pokemon.speciesId in LEGENDARY_SPECIES
+        val matchesEvent = !state.showEventOnly || pokemon.isSpecialSpawn || pokemon.isConditionalSpawn
+        matchesSearch &&
+            matchesFavorite &&
+            matchesShiny &&
+            matchesDuplicates &&
+            matchesTeam &&
+            matchesLegendary &&
+            matchesEvent
     }.sortedWith(state.sort.comparator(copies))
 }
 
@@ -125,6 +141,8 @@ fun PokemonFilterControls(
     modifier: Modifier = Modifier,
     onToggleDuplicates: (() -> Unit)? = null,
     onToggleTeam: (() -> Unit)? = null,
+    onToggleLegendary: (() -> Unit)? = null,
+    onToggleEvent: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
     Column(modifier = modifier) {
@@ -148,6 +166,10 @@ fun PokemonFilterControls(
                 onToggleDuplicates = onToggleDuplicates,
                 showTeamOnly = state.showTeamOnly,
                 onToggleTeam = onToggleTeam,
+                showLegendaryOnly = state.showLegendaryOnly,
+                onToggleLegendary = onToggleLegendary,
+                showEventOnly = state.showEventOnly,
+                onToggleEvent = onToggleEvent,
                 sort = state.sort,
                 onSortChange = onSortChange,
                 modifier = Modifier.weight(1f)
@@ -247,6 +269,10 @@ private fun PokemonFilterChips(
     onToggleDuplicates: (() -> Unit)?,
     showTeamOnly: Boolean,
     onToggleTeam: (() -> Unit)?,
+    showLegendaryOnly: Boolean,
+    onToggleLegendary: (() -> Unit)?,
+    showEventOnly: Boolean,
+    onToggleEvent: (() -> Unit)?,
     sort: PokemonSort,
     onSortChange: (PokemonSort) -> Unit,
     modifier: Modifier = Modifier
@@ -269,56 +295,46 @@ private fun PokemonFilterChips(
             onSelect = onSortChange
         )
 
-        if (onToggleTeam != null) {
-            FilterChip(
-                selected = showTeamOnly,
-                onClick = onToggleTeam,
-                label = { Text(stringResource(R.string.caught_screen_filter_team)) },
-                colors = chipColors
-            )
-        }
-
-        // The heart and the sparkles say it all, like on each Pokémon: gray when off, lit when on
-        LightChip(selected = showFavoritesOnly, onClick = onToggleFavorites) {
-            Icon(
-                imageVector = Icons.Default.Favorite,
-                contentDescription = stringResource(R.string.caught_screen_filter_favorites),
-                tint = if (showFavoritesOnly) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                modifier = Modifier.size(AppSizes.iconSizeSmall)
-            )
-        }
-
-        LightChip(selected = showShinyOnly, onClick = onToggleShiny) {
-            Text(text = "✨", modifier = Modifier.alpha(if (showShinyOnly) 1f else 0.35f))
-        }
-
-        // Only where it makes sense: the PC
-        if (onToggleDuplicates != null) {
-            FilterChip(
-                selected = showDuplicatesOnly,
-                onClick = onToggleDuplicates,
-                label = { Text(stringResource(R.string.caught_screen_filter_duplicates_short)) },
-                colors = chipColors
-            )
+        // Every filter behind one button, so the row stays short; some only where they make sense (the PC)
+        val more = listOfNotNull(
+            Triple(R.string.caught_screen_filter_favorites, showFavoritesOnly, onToggleFavorites),
+            Triple(R.string.caught_screen_filter_shiny, showShinyOnly, onToggleShiny),
+            onToggleEvent?.let { Triple(R.string.caught_screen_filter_event, showEventOnly, it) },
+            onToggleLegendary?.let { Triple(R.string.caught_screen_filter_legendary, showLegendaryOnly, it) },
+            onToggleTeam?.let { Triple(R.string.caught_screen_filter_team, showTeamOnly, it) },
+            onToggleDuplicates?.let { Triple(R.string.caught_screen_filter_duplicates, showDuplicatesOnly, it) }
+        )
+        run {
+            var open by remember { mutableStateOf(false) }
+            val active = more.count { it.second }
+            Box {
+                FilterChip(
+                    selected = active > 0,
+                    onClick = { open = true },
+                    label = {
+                        Text(
+                            stringResource(R.string.caught_screen_filter_more) + if (active > 0) " · $active" else ""
+                        )
+                    },
+                    trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null) },
+                    colors = chipColors
+                )
+                DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = AppSizes.spacingMedium),
+                        verticalArrangement = Arrangement.spacedBy(AppSizes.spacingTiny)
+                    ) {
+                        more.forEach { (label, selected, onToggle) ->
+                            FilterChip(
+                                selected = selected,
+                                onClick = onToggle,
+                                label = { Text(stringResource(label)) },
+                                colors = chipColors
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
-}
-
-/** A chip whose icon lights up when it's on, instead of the whole chip filling in. */
-@Composable
-private fun LightChip(selected: Boolean, onClick: () -> Unit, icon: @Composable () -> Unit) {
-    val border = MaterialTheme.colorScheme.outlineVariant
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = icon,
-        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color.Transparent),
-        border = FilterChipDefaults.filterChipBorder(
-            enabled = true,
-            selected = selected,
-            borderColor = border,
-            selectedBorderColor = border,
-            selectedBorderWidth = 1.dp
-        )
-    )
 }

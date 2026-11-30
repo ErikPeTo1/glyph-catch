@@ -20,15 +20,15 @@ class BagOrderTest {
     }
 
     @Test
-    fun `fossils have their own pocket and key items come last`() {
+    fun `fossils have their own pocket and passive items come last`() {
         assertTrue(Item.entries.filter { it.isFossil }.all { it.pocket == BagPocket.FOSSILS })
-        assertEquals(BagPocket.KEY_ITEMS, BAG_ORDER.last().first)
+        assertEquals(BagPocket.PASSIVE, BAG_ORDER.last().first)
     }
 
     @Test
-    fun `passive items are kept apart from key items`() {
-        assertEquals(BagPocket.PASSIVE, Item.SHINY_CHARM.pocket)
-        assertEquals(BagPocket.PASSIVE, Item.EXP_SHARE.pocket)
-        assertEquals(BagPocket.KEY_ITEMS, Item.POKEDEX_KANTO.pocket)
+    fun `what can be switched off is kept apart from what can't`() {
+        assertEquals(BagPocket.ACTIVE, Item.SHINY_CHARM.pocket)
+        assertEquals(BagPocket.ACTIVE, Item.EXP_SHARE.pocket)
+        assertEquals(BagPocket.PASSIVE, Item.POKEDEX_KANTO.pocket)
     }
 }

@@ -10,6 +10,7 @@ suspend fun releasePokemon(db: PokemonDatabase, preferences: PreferencesManager,
     ids.forEach { id ->
         db.pokemonDao().getCaughtPokemon(id)?.takeIf { it.fusedWith != null }?.let { KyuremFusion.split(db, it) }
     }
+    HeldItems.returnToBag(db, db.pokemonDao().getHeldItems(ids))
     db.pokemonDao().deleteCaught(ids)
     preferences.forgetMissingPokemon(db)
     preferences.releasedCount += ids.size

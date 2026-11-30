@@ -2,10 +2,13 @@ package dev.equalparts.glyph_catch.screens.professor
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,6 +17,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
@@ -44,12 +49,15 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.equalparts.glyph_catch.AppScaffoldWithTopBar
 import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.LocalColorSprites
 import dev.equalparts.glyph_catch.LocalGlyphSprites
 import dev.equalparts.glyph_catch.R
+import dev.equalparts.glyph_catch.data.CaughtPokemon
 import dev.equalparts.glyph_catch.data.Dig
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.Mining
@@ -57,18 +65,24 @@ import dev.equalparts.glyph_catch.data.MiningConfig
 import dev.equalparts.glyph_catch.data.MiningShapes
 import dev.equalparts.glyph_catch.data.MiningTool
 import dev.equalparts.glyph_catch.data.Npc
+import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.PokemonDatabase
 import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.Region
 import dev.equalparts.glyph_catch.data.Revival
+import dev.equalparts.glyph_catch.data.displayName
 import dev.equalparts.glyph_catch.data.isFossil
 import dev.equalparts.glyph_catch.data.nameRes
+import dev.equalparts.glyph_catch.data.spawnFilter
 import dev.equalparts.glyph_catch.gameplay.CatchRecorder
 import dev.equalparts.glyph_catch.gameplay.PersistentSpawn
 import dev.equalparts.glyph_catch.gameplay.ReviveNotification
+import dev.equalparts.glyph_catch.rememberFemaleSprite
+import dev.equalparts.glyph_catch.screens.AnimatedPokemonSprite
 import dev.equalparts.glyph_catch.util.ItemSpriteUtils
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -316,6 +330,7 @@ fun ScientistCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
     val context = LocalContext.current
     val inventory by db.inventoryDao().watchAllItems().collectAsStateWithLifecycle(emptyList())
     val scope = rememberCoroutineScope()
+    var revived by remember { mutableStateOf<CaughtPokemon?>(null) }
     val now = System.currentTimeMillis()
     val pages = remember(inventory) {
         val owned = inventory.filter { it.quantity > 0 }.mapNotNull { Item.entries.getOrNull(it.itemId) }.toSet()
@@ -328,23 +343,23 @@ fun ScientistCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
                         DialogueChoice(context.getString(R.string.scientist_take_here)) {
                             val species = Revival.take(preferencesManager) ?: return@DialogueChoice
                             ReviveNotification.update(context)
-                            scope.launch {
-                                withContext(Dispatchers.IO) {
-                                    CatchRecorder.record(
-                                        db,
-                                        preferencesManager,
-                                        PersistentSpawn(
-                                            pokemonId = species,
-                                            poolName = Mining.FOSSIL_POOL,
-                                            isSpecial = false,
-                                            isConditional = false,
-                                            screenOffDurationMinutes = 0,
-                                            isShiny = Revival.rollShiny(db, preferencesManager, species)
-                                        ),
-                                        canSpawn = { true }
-                                    )
-                                }
+                            // Recorded outside the call, so closing it right away can't lose the fossil
+                            val recording = CatchRecorder.scope.async {
+                                CatchRecorder.record(
+                                    db,
+                                    preferencesManager,
+                                    PersistentSpawn(
+                                        pokemonId = species,
+                                        poolName = Mining.FOSSIL_POOL,
+                                        isSpecial = false,
+                                        isConditional = false,
+                                        screenOffDurationMinutes = 0,
+                                        isShiny = Revival.rollShiny(db, preferencesManager, species)
+                                    ),
+                                    canSpawn = spawnFilter(db, preferencesManager)
+                                )
                             }
+                            scope.launch { revived = recording.await() }
                         },
                         DialogueChoice(context.getString(R.string.scientist_wait_matrix)) {}
                     )
@@ -353,20 +368,32 @@ fun ScientistCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
             )
             Revival.isReviving(preferencesManager) -> {
                 val minutes = ((preferencesManager.reviveReadyAt - now) / 60_000L).coerceAtLeast(1).toInt()
-                val hurry = if (Item.MAX_REVIVE in owned) {
-                    listOf(
+                fun use(item: Item, readyAt: (Long, Long) -> Long) {
+                    preferencesManager.reviveReadyAt =
+                        readyAt(preferencesManager.reviveReadyAt, System.currentTimeMillis())
+                    ReviveNotification.update(context)
+                    scope.launch { withContext(Dispatchers.IO) { db.inventoryDao().useItems(item.ordinal, 1) } }
+                }
+                val items = listOfNotNull(
+                    if (Item.MAX_REVIVE in owned) {
                         DialogueChoice(context.getString(R.string.scientist_use_max_revive)) {
-                            preferencesManager.reviveReadyAt =
-                                Revival.hurriedReadyAt(preferencesManager.reviveReadyAt, System.currentTimeMillis())
-                            ReviveNotification.update(context)
-                            scope.launch {
-                                withContext(Dispatchers.IO) { db.inventoryDao().useItems(Item.MAX_REVIVE.ordinal, 1) }
-                            }
-                        },
-                        DialogueChoice(context.getString(R.string.scientist_keep_waiting)) {}
-                    )
-                } else {
+                            use(Item.MAX_REVIVE, Revival::hurriedReadyAt)
+                        }
+                    } else {
+                        null
+                    },
+                    if (Item.REVIVE in owned) {
+                        DialogueChoice(context.getString(R.string.scientist_use_revive)) {
+                            use(Item.REVIVE, Revival::revivedReadyAt)
+                        }
+                    } else {
+                        null
+                    }
+                )
+                val hurry = if (items.isEmpty()) {
                     emptyList()
+                } else {
+                    items + DialogueChoice(context.getString(R.string.scientist_keep_waiting)) {}
                 }
                 listOf(
                     DialoguePage(
@@ -402,4 +429,39 @@ fun ScientistCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
         onFinish = onClose,
         onDismiss = onClose
     )
+    revived?.let { pokemon ->
+        val name = Pokemon[pokemon.speciesId]?.displayName.orEmpty()
+        // Same black box with a white outline as the call's own boxes
+        Dialog(onDismissRequest = { revived = null }) {
+            Column(
+                modifier = Modifier
+                    .background(Color.Black, RoundedCornerShape(12.dp))
+                    .border(2.dp, Color.White, RoundedCornerShape(12.dp))
+                    .padding(24.dp)
+                    .width(IntrinsicSize.Max),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(24.dp)
+            ) {
+                Box(modifier = Modifier.size(140.dp)) {
+                    AnimatedPokemonSprite(
+                        speciesId = pokemon.speciesId,
+                        shiny = pokemon.isShiny,
+                        form = pokemon.form,
+                        female = rememberFemaleSprite(pokemon),
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    if (pokemon.isShiny) {
+                        Text(
+                            "✨",
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.align(Alignment.TopEnd)
+                        )
+                    }
+                }
+                Button(onClick = { revived = null }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.scientist_accept, name))
+                }
+            }
+        }
+    }
 }

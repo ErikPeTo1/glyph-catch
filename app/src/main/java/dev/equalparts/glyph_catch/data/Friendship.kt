@@ -20,6 +20,7 @@ object FriendshipRules {
     const val EVOLVES_AT = 220
 
     const val TEAM_PER_DAY = 2
+    const val LEFTOVERS_PER_DAY = 2
     const val TRAINING_MINUTES_PER_POINT = 60
     const val TRAINING_POINTS_PER_DAY = 6
 
@@ -53,15 +54,45 @@ object FriendshipRules {
     }
 }
 
-/** Day or night, for evolutions like Espeon and Umbreon. */
+/**
+ * Day or night, for evolutions like Espeon and Umbreon: between sunrise and sunset where the
+ * player is when live weather knows them ([SunTimes]), from 6:00 to 19:59 otherwise.
+ */
 enum class DayTime {
     DAY,
     NIGHT;
 
     companion object {
-        fun at(time: LocalTime): DayTime = if (time.hour in 6..19) DAY else NIGHT
+        fun at(time: LocalTime, sun: Pair<Int, Int>? = SunTimes.current): DayTime {
+            val minutes = time.hour * 60 + time.minute
+            val day = if (sun != null) minutes >= sun.first && minutes < sun.second else time.hour in 6..19
+            return if (day) DAY else NIGHT
+        }
 
         fun now(): DayTime = at(LocalTime.now())
+    }
+}
+
+/** Today's sunrise and sunset (minutes of the day) where the player is, from live weather. */
+object SunTimes {
+    @Volatile
+    var current: Pair<Int, Int>? = null
+        private set
+
+    fun load(prefs: PreferencesManager) {
+        val sunrise = prefs.sunriseMinutes
+        val sunset = prefs.sunsetMinutes
+        current = if (sunrise >= 0 && sunset > sunrise) sunrise to sunset else null
+    }
+
+    fun save(prefs: PreferencesManager, sunrise: Int, sunset: Int) {
+        prefs.sunriseMinutes = sunrise
+        prefs.sunsetMinutes = sunset
+        load(prefs)
+    }
+
+    fun forget(prefs: PreferencesManager) {
+        if (prefs.sunriseMinutes >= 0) save(prefs, -1, -1) else current = null
     }
 }
 
@@ -76,6 +107,7 @@ class FriendshipDaily(context: Context) {
     private data class Day(
         val date: String,
         val team: Set<String> = emptySet(),
+        val held: Set<String> = emptySet(),
         val trainingMinutes: Map<String, Int> = emptyMap()
     )
 
@@ -97,14 +129,28 @@ class FriendshipDaily(context: Context) {
         return due
     }
 
+    /** Pokémon holding Leftovers that haven't had today's bonus yet, marked as done. */
+    @Synchronized
+    fun takeHeldBonus(holders: List<String>): List<String> {
+        val day = today()
+        val due = holders.filter { it !in day.held }
+        if (due.isNotEmpty()) save(day.copy(held = day.held + due))
+        return due
+    }
+
     /** Counts a minute of training; returns `true` when it completes a point under today's limit. */
     @Synchronized
-    fun trainMinute(pokemonId: String): Boolean {
+    fun trainMinute(pokemonId: String): Boolean = trainMinutes(pokemonId, 1) > 0
+
+    /** [count] minutes of training at once; returns the friendship points they earn. */
+    fun trainMinutes(pokemonId: String, count: Int): Int {
         val day = today()
-        val minutes = (day.trainingMinutes[pokemonId] ?: 0) + 1
-        save(day.copy(trainingMinutes = day.trainingMinutes + (pokemonId to minutes)))
+        val before = day.trainingMinutes[pokemonId] ?: 0
+        val after = before + count
+        save(day.copy(trainingMinutes = day.trainingMinutes + (pokemonId to after)))
         val maxMinutes = FriendshipRules.TRAINING_MINUTES_PER_POINT * FriendshipRules.TRAINING_POINTS_PER_DAY
-        return minutes <= maxMinutes && minutes % FriendshipRules.TRAINING_MINUTES_PER_POINT == 0
+        return minOf(after, maxMinutes) / FriendshipRules.TRAINING_MINUTES_PER_POINT -
+            minOf(before, maxMinutes) / FriendshipRules.TRAINING_MINUTES_PER_POINT
     }
 
     private companion object {
@@ -114,10 +160,14 @@ class FriendshipDaily(context: Context) {
     }
 }
 
-/** Gives the team its daily bonus for being together. */
+/** Gives the team its daily bonus for being together, and Leftovers theirs. */
 suspend fun creditTeamFriendship(context: Context, db: PokemonDatabase) {
     val preferences = PreferencesManager(context)
     val dao = db.pokemonDao()
     val team = preferences.team.filter { dao.getCaughtPokemon(it) != null }
-    FriendshipDaily(context).takeTeamBonus(team).forEach { dao.addFriendship(it, FriendshipRules.TEAM_PER_DAY) }
+    val daily = FriendshipDaily(context)
+    daily.takeTeamBonus(team).forEach { dao.addFriendship(it, FriendshipRules.TEAM_PER_DAY) }
+    // Leftovers work wherever the Pokémon is, team or not
+    daily.takeHeldBonus(dao.getHolderIds(Item.LEFTOVERS.ordinal))
+        .forEach { dao.addFriendship(it, FriendshipRules.LEFTOVERS_PER_DAY) }
 }

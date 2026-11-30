@@ -156,6 +156,7 @@ val Item.isKeyItem: Boolean get() = this == Item.POKEDEX_KANTO ||
     this == Item.TOWN_MAP ||
     this == Item.SHINY_CHARM ||
     this == Item.EXP_SHARE ||
+    this in REGION_REWARDS.values ||
     this in LegendaryItems.species
 
 /**
@@ -166,4 +167,14 @@ fun canSpawnSpecies(speciesId: Int, owned: Set<Item>, activeRegions: Set<Region>
     if (Region.of(speciesId) !in activeRegions) return false
     val item = LegendaryItems.requiredItem(speciesId) ?: return true
     return item in owned
+}
+
+/** [canSpawnSpecies] with what the Bag holds and the regions switched on right now. */
+suspend fun spawnFilter(db: PokemonDatabase, preferences: PreferencesManager): (Int) -> Boolean {
+    val owned = db.inventoryDao().getAllItems()
+        .filter { it.quantity > 0 }
+        .mapNotNull { Item.entries.getOrNull(it.itemId) }
+        .toSet()
+    val regions = Region.active(owned, preferences.disabledRegions)
+    return { canSpawnSpecies(it, owned, regions) }
 }

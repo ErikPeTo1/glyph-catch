@@ -155,12 +155,7 @@ object NpcEvents {
             NpcEvent.Breeder -> {
                 preferences.breederMet = true
                 if (db.eggDao().countEggs() < Eggs.MAX_EGGS) {
-                    val owned = db.inventoryDao().getAllItems()
-                        .filter { it.quantity > 0 }
-                        .mapNotNull { Item.entries.getOrNull(it.itemId) }
-                        .toSet()
-                    val regions = Region.active(owned, preferences.disabledRegions)
-                    Eggs.newEgg { canSpawnSpecies(it, owned, regions) }?.let { db.eggDao().insertEgg(it) }
+                    Eggs.newEgg(allowed = spawnFilter(db, preferences))?.let { db.eggDao().insertEgg(it) }
                 }
             }
         }
@@ -170,11 +165,6 @@ object NpcEvents {
     private suspend fun giveEevee(db: PokemonDatabase, preferences: PreferencesManager) {
         if (preferences.eeveeGiftReceived) return
         preferences.eeveeGiftReceived = true
-        val owned = db.inventoryDao().getAllItems()
-            .filter { it.quantity > 0 }
-            .mapNotNull { Item.entries.getOrNull(it.itemId) }
-            .toSet()
-        val regions = Region.active(owned, preferences.disabledRegions)
         CatchRecorder.record(
             db,
             preferences,
@@ -186,7 +176,7 @@ object NpcEvents {
                 screenOffDurationMinutes = 0,
                 isShiny = Revival.rollShiny(db, preferences, EEVEE)
             ),
-            canSpawn = { canSpawnSpecies(it, owned, regions) }
+            canSpawn = spawnFilter(db, preferences)
         )
     }
 

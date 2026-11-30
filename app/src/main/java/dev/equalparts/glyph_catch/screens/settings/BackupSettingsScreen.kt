@@ -41,7 +41,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun BackupSettingsScreen(modifier: Modifier) {
+fun BackupSettingsScreen(modifier: Modifier, onReportProblem: () -> Unit) {
     val context = LocalContext.current
     val db = remember { PokemonDatabase.getInstance(context) }
     val scope = rememberCoroutineScope()
@@ -92,7 +92,7 @@ fun BackupSettingsScreen(modifier: Modifier) {
     }
 
     Column(
-        modifier = modifier.verticalScroll(rememberScrollState()),
+        modifier = modifier.verticalScroll(rememberScrollState()).padding(vertical = AppSizes.spacingLarge),
         verticalArrangement = Arrangement.spacedBy(AppSizes.spacingLarge)
     ) {
         BackupCard(
@@ -127,6 +127,13 @@ fun BackupSettingsScreen(modifier: Modifier) {
         }
 
         AnonymousStatsCard()
+
+        SettingsSectionCard(
+            icon = R.drawable.ic_settings_bug_report,
+            title = stringResource(R.string.settings_debug_export_title),
+            description = stringResource(R.string.settings_section_report_description),
+            onClick = onReportProblem
+        )
     }
 
     pendingImport?.let { save ->

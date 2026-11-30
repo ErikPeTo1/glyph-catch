@@ -1,9 +1,11 @@
 package dev.equalparts.glyph_catch.screens
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,12 +17,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.AssistChip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +33,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -37,6 +44,7 @@ import dev.equalparts.glyph_catch.AppCard
 import dev.equalparts.glyph_catch.AppEmptyState
 import dev.equalparts.glyph_catch.AppScreenHeader
 import dev.equalparts.glyph_catch.AppSizes
+import dev.equalparts.glyph_catch.CatchColors
 import dev.equalparts.glyph_catch.PokedexSpriteCircle
 import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.components.PokemonFilterSearchField
@@ -44,8 +52,13 @@ import dev.equalparts.glyph_catch.components.PokemonSearch
 import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.PokemonDatabase
 import dev.equalparts.glyph_catch.data.PokemonSpecies
+import dev.equalparts.glyph_catch.data.PreferencesManager
+import dev.equalparts.glyph_catch.data.Region
+import dev.equalparts.glyph_catch.data.Rumor
+import dev.equalparts.glyph_catch.data.Rumors
 import dev.equalparts.glyph_catch.data.displayName
 import dev.equalparts.glyph_catch.ndotFontFamily
+import dev.equalparts.glyph_catch.screens.professor.ownedItems
 
 private data class PokedexScreenState(
     val region: PokedexRegion,
@@ -66,9 +79,10 @@ private enum class PokedexRegion(@StringRes val labelRes: Int, val range: IntRan
 }
 
 @Composable
-fun PokedexScreen(db: PokemonDatabase, onPokemonClick: (Int) -> Unit = {}, onRumorsClick: () -> Unit = {}) {
+fun PokedexScreen(db: PokemonDatabase, onPokemonClick: (Int) -> Unit = {}) {
     var region by rememberSaveable { mutableStateOf(PokedexRegion.ALL) }
     var query by rememberSaveable { mutableStateOf("") }
+    var undiscovered by rememberSaveable { mutableStateOf(false) }
     val caughtSpeciesIds by db.pokemonDao().watchCaughtSpeciesIds().collectAsStateWithLifecycle(emptyList())
     val caughtSpeciesSet = remember(caughtSpeciesIds) {
         caughtSpeciesIds.toSet()
@@ -76,6 +90,15 @@ fun PokedexScreen(db: PokemonDatabase, onPokemonClick: (Int) -> Unit = {}, onRum
 
     val shinySpeciesIds by db.pokemonDao().watchShinySpeciesIds().collectAsStateWithLifecycle(emptyList())
     val shinySpeciesSet = remember(shinySpeciesIds) { shinySpeciesIds.toSet() }
+    // Rumors already heard, by species: each counts from when its region opened
+    val inventory by db.inventoryDao().watchAllItems().collectAsStateWithLifecycle(emptyList())
+    val context = LocalContext.current
+    val rumors = remember(inventory, caughtSpeciesIds) {
+        val path = PreferencesManager(context).regionPath(inventory.ownedItems())
+        Rumors.all.filter { path.progress(Region.of(it.speciesId), caughtSpeciesIds.size) >= it.unlockAt }
+            .associateBy { it.speciesId }
+    }
+    var openRumor by remember { mutableStateOf<Rumor?>(null) }
     val state =
         PokedexScreenState(region = region, caughtSpeciesIds = caughtSpeciesSet, shinySpeciesIds = shinySpeciesSet)
 
@@ -96,7 +119,11 @@ fun PokedexScreen(db: PokemonDatabase, onPokemonClick: (Int) -> Unit = {}, onRum
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)
         ) {
-            AssistChip(onClick = onRumorsClick, label = { Text(stringResource(R.string.rumors_button)) })
+            FilterChip(
+                selected = undiscovered,
+                onClick = { undiscovered = !undiscovered },
+                label = { Text(stringResource(R.string.pokedex_filter_undiscovered)) }
+            )
             PokedexRegion.entries.forEach { option ->
                 FilterChip(
                     selected = option == region,
@@ -121,14 +148,16 @@ fun PokedexScreen(db: PokemonDatabase, onPokemonClick: (Int) -> Unit = {}, onRum
         )
 
         // Nothing about unseen species gives them away: only a number search shows them, as "???"
-        val shown = remember(region, query, caughtSpeciesSet, shinySpeciesSet) {
-            if (query.isBlank()) {
+        val shown = remember(region, query, undiscovered, caughtSpeciesSet, shinySpeciesSet) {
+            val all = if (query.isBlank()) {
                 region.range.toList()
             } else {
                 val matches = PokemonSearch.speciesMatcher(query, shinySpeciesSet, known = { it in caughtSpeciesSet })
                 val byNumber = PokemonSearch.isNumberQuery(query)
                 region.range.filter { id -> if (id in caughtSpeciesSet) matches(id) else byNumber && matches(id) }
             }
+            // Only the numbers still to find, to look them up on your own
+            if (undiscovered) all.filterNot { it in caughtSpeciesSet } else all
         }
 
         Spacer(modifier = Modifier.height(AppSizes.spacingLarge))
@@ -139,14 +168,34 @@ fun PokedexScreen(db: PokemonDatabase, onPokemonClick: (Int) -> Unit = {}, onRum
                 state = state,
                 ids = shown,
                 showShiny = PokemonSearch.asksForShiny(query),
-                onPokemonClick = onPokemonClick
+                rumors = rumors,
+                onPokemonClick = onPokemonClick,
+                onRumorClick = { openRumor = it }
             )
         }
+    }
+
+    openRumor?.let { rumor ->
+        AlertDialog(
+            onDismissRequest = { openRumor = null },
+            confirmButton = {
+                TextButton(onClick = { openRumor = null }) { Text(stringResource(android.R.string.ok)) }
+            },
+            title = { Text(stringResource(R.string.rumors_title)) },
+            text = { Text(stringResource(rumor.textRes)) }
+        )
     }
 }
 
 @Composable
-private fun PokedexGrid(state: PokedexScreenState, ids: List<Int>, showShiny: Boolean, onPokemonClick: (Int) -> Unit) {
+private fun PokedexGrid(
+    state: PokedexScreenState,
+    ids: List<Int>,
+    showShiny: Boolean,
+    rumors: Map<Int, Rumor>,
+    onPokemonClick: (Int) -> Unit,
+    onRumorClick: (Rumor) -> Unit
+) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(3),
         modifier = Modifier.fillMaxSize(),
@@ -157,6 +206,8 @@ private fun PokedexGrid(state: PokedexScreenState, ids: List<Int>, showShiny: Bo
             val pokemonId = ids[index]
             val caught = pokemonId in state.caughtSpeciesIds
             val species = Pokemon.all[pokemonId] ?: return@items
+            // Not caught yet but already rumored: a "¿?" that tells the rumor
+            val rumor = if (caught) null else rumors[pokemonId]
 
             PokedexEntryCard(
                 pokemonId = pokemonId,
@@ -164,10 +215,15 @@ private fun PokedexGrid(state: PokedexScreenState, ids: List<Int>, showShiny: Bo
                 caught = caught,
                 shinyCaught = pokemonId in state.shinySpeciesIds,
                 showShiny = showShiny,
-                onClick = if (caught) {
-                    { onPokemonClick(pokemonId) }
-                } else {
-                    null
+                rumored = rumor != null,
+                onClick = when {
+                    caught -> {
+                        { onPokemonClick(pokemonId) }
+                    }
+                    rumor != null -> {
+                        { onRumorClick(rumor) }
+                    }
+                    else -> null
                 }
             )
         }
@@ -181,9 +237,10 @@ private fun PokedexEntryCard(
     caught: Boolean,
     shinyCaught: Boolean,
     showShiny: Boolean,
+    rumored: Boolean,
     onClick: (() -> Unit)?
 ) {
-    val clickModifier = if (caught && onClick != null) {
+    val clickModifier = if (onClick != null) {
         Modifier.clickable { onClick() }
     } else {
         Modifier
@@ -204,17 +261,33 @@ private fun PokedexEntryCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            PokedexSpriteCircle(
-                modifier = Modifier
-                    .fillMaxWidth(0.65f)
-                    .aspectRatio(1f),
-                pokemonId = pokemonId,
-                pokemonName = species.displayName,
-                caught = caught,
-                shinyCaught = shinyCaught,
-                showShiny = showShiny,
-                size = null
-            )
+            val circle = Modifier
+                .fillMaxWidth(0.65f)
+                .aspectRatio(1f)
+            if (rumored) {
+                Box(
+                    modifier = circle.clip(CircleShape).background(CatchColors.MediumGray),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        // Ndot has no "¿", so a plain "?" like the "???" name
+                        text = "?",
+                        fontFamily = ndotFontFamily,
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = Color.White
+                    )
+                }
+            } else {
+                PokedexSpriteCircle(
+                    modifier = circle,
+                    pokemonId = pokemonId,
+                    pokemonName = species.displayName,
+                    caught = caught,
+                    shinyCaught = shinyCaught,
+                    showShiny = showShiny,
+                    size = null
+                )
+            }
 
             Spacer(modifier = Modifier.height(AppSizes.spacingMicro))
 

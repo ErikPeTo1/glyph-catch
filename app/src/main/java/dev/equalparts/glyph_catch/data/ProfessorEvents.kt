@@ -18,6 +18,13 @@ sealed class ProfessorEvent(val professor: Professor, val gifts: List<Item>) {
     /** Oak explains how to find a hiding legendary with the compass, once the first rumor is out. */
     data object CompassTip : ProfessorEvent(Professor.OAK, emptyList())
 
+    /** A few catches after the Eevee, Oak explains friendship and gives Leftovers to start with. */
+    data object FriendshipTip : ProfessorEvent(Professor.OAK, listOf(Item.LEFTOVERS))
+
+    /** Each professor's reward for completing their regional Pokédex (see [REGION_REWARDS]). */
+    data class RegionComplete(val region: Region) :
+        ProfessorEvent(region.professor, listOfNotNull(REGION_REWARDS[region]))
+
     /** Oak asks which region the player wants to go to next; its professor calls afterwards. */
     data class ChooseRegion(val options: List<Region>) : ProfessorEvent(Professor.OAK, emptyList())
 
@@ -43,7 +50,9 @@ object ProfessorEvents {
         chosen: Region? = null,
         openedAt: Map<Region, Int> = emptyMap(),
         compassTip: Boolean = false,
-        birchThanks: Boolean = false
+        birchThanks: Boolean = false,
+        friendshipTip: Boolean = false,
+        completed: Set<Region> = emptySet()
     ): List<ProfessorEvent> {
         val events = mutableListOf<ProfessorEvent>()
         val willOwn = owned.toMutableSet()
@@ -82,6 +91,11 @@ object ProfessorEvents {
         // Legendaries start hiding with the first rumor, so that's when Oak explains the compass
         if (compassTip && introSeen && pokedexCount >= Rumors.all.minOf { it.unlockAt }) {
             events += ProfessorEvent.CompassTip
+        }
+        if (friendshipTip && introSeen) events += ProfessorEvent.FriendshipTip
+        REGION_REWARDS.forEach { (region, reward) ->
+            val open = region.pokedex == null || region.pokedex in willOwn
+            if (reward !in willOwn && open && region in completed) events += ProfessorEvent.RegionComplete(region)
         }
         if (Item.SHINY_CHARM !in willOwn && pokedexCount >= Pokemon.POKEDEX_SIZE) {
             events += ProfessorEvent.ShinyCharm
@@ -125,6 +139,7 @@ object ProfessorEvents {
         }
         if (event is ProfessorEvent.Intro) preferences.professorIntroSeen = true
         if (event is ProfessorEvent.CompassTip) preferences.compassTipSeen = true
+        if (event is ProfessorEvent.FriendshipTip) preferences.friendshipTipSeen = true
         if (event is ProfessorEvent.BirchThanks) preferences.birchThanksPending = false
         // Like in Ruby and Sapphire: the Poochyena chasing Birch turns up on the Glyph Matrix
         if (event is ProfessorEvent.RegionPokedex &&

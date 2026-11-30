@@ -12,7 +12,7 @@
     "Tyrogue e Clamperl deixam você escolher para o que evoluem. Wurmple e Burmy decidem sozinhos.",
     "Castform muda com o clima e Deerling com a estação. Pegue todos!",
     "Há 28 Unown para encontrar: todas as letras, além de ! e ?",
-    "Veja a página de Rumores na Pokédex. Novos rumores sobre Pokémon lendários são desbloqueados conforme sua Pokédex cresce, desde que você tenha a Pokédex daquela região.",
+    "Pokémon com “?” na Pokédex têm um rumor: toque neles para ouvi-lo. Novos rumores sobre Pokémon lendários são desbloqueados conforme sua Pokédex cresce, desde que você tenha a Pokédex daquela região.",
     "Complete missões para ganhar itens e um bônus que atrai Pokémon mais raros por um tempo.",
     "Exporte seu progresso nas Configurações para ter um backup ou passá-lo para outro celular.",
     "No Halloween aparecem Pokémon do tipo Fantasma o dia todo. Suas evoluções podem surgir depois que escurece…",
@@ -36,12 +36,21 @@
     "Toque e segure a tela inicial para adicionar os widgets do Glyph Catch: sua equipe ou os Pokémon esperando na sua Glyph Matrix. Escolha os fundos em Ajustes → Aparência.",
     "Adicione até seis favoritos à sua equipe pelos detalhes de cada Pokémon. Com o Exp. Share, o presente do Professor Carvalho quando todas as regiões estão abertas, toda a equipe ganha experiência.",
     "Alguns fundos das caixas do PC estão bloqueados: cada um é uma conquista, como capturar um Pikachu ou chocar 10 Ovos. Eles ficam em Ajustes → Aparência.",
-    "Sem Pokémon selvagens por perto, sua Glyph Matrix pode mostrar um companheiro no lugar do relógio. Escolha-o com \"Mostrar na Glyph Matrix\" na ficha dele.",
-    "Cada captura de uma espécie conta para a corrente brilhante dela: com 10, 25 e 50 capturas o brilhante fica mais provável. A ficha de cada Pokémon mostra quanto falta.",
+    "Sem Pokémon selvagens por perto, sua Glyph Matrix pode mostrar um companheiro no lugar do relógio. Escolha-o com o botão Glyph na ficha dele.",
+    "Cada captura de uma espécie conta para a corrente brilhante dela: com 10, 25, 50, 100 e 250 capturas o brilhante fica mais provável, até 16 vezes. A ficha de cada Pokémon mostra quanto falta.",
     "Pidgey demais? No PC, o filtro Repetidos mostra só as espécies que você tem mais de uma vez, e \"Todos menos um\" as seleciona para soltar deixando uma de cada.",
     "Pouco depois da Pokédex de Sinnoh, um Caçador de Insetos te dá Honey. Espalhe pela Mochila e, durante uma hora, virão Pokémon gulosos como Combee ou Heracross.",
     "Acenda um Incense e os Pokémon aparecem duas vezes mais rápido durante uma hora. Dá para ganhar em missões ou às vezes ao capturar um Pokémon.",
     "Com 150 espécies, o vendedor te traz o Super Repel: só se aproximam os Pokémon que você não tem no PC. Lendários nunca se assustam com repelentes.",
-    "Leve seus favoritos na equipe e treine eles. Com muita amizade eles treinam com mais vontade, e algumas espécies só evoluem graças a ela."
+    "Leve seus favoritos na equipe e treine eles. Com muita amizade eles treinam com mais vontade, e algumas espécies só evoluem graças a ela.",
+    "No Phone (3), os lendários se escondem ao seu redor: deixe o celular deitado e gire até a seta apontar para cima para eles aparecerem. Experimente, ou escolha seta ou chevrons, em Configurações → Jogo → Bússola de lendários.",
+    "Na mina aparecem Revivers e, mais raramente, Revivers Máximos: o Reviver tira meia hora do fóssil que a Ada está revivendo, e o Máximo o deixa pronto em dois minutos.",
+    "Ative Pokémon selvagem no Início em Configurações → Aparência e avisos, e o próximo Pokémon na espera aparece no Início com uma Poké Bola para lançar.",
+    "Procurando os números que faltam? O filtro Não descobertos da Pokédex mostra só esses.",
+    "Doces Raros, pedras e o Cordão de Ligação podem ser usados direto da ficha de um Pokémon, em Itens.",
+    "No PC, o botão Filtros reúne Favoritos, ✨, Evento, Lendários, Equipe e Repetidos, e eles continuam ativos enquanto você navega.",
+    "Os Pokémon podem segurar um item: dê pela Mochila ou pela ficha deles, e toque nele na ficha para pegar de volta. Com Sobras, o Pokémon que as segura gosta um pouco mais de você a cada dia.",
+    "Complete a Pokédex de uma região e o professor dela vai te ligar com uma recompensa: o Detector de Itens, o Cartão de Rádio, a Bicicleta Rápida, o Poké Radar ou o Amuleto Oval.",
+    "Se nenhum Pokémon aparecer, confira Configurações → Glyph Interface: o desligamento automático do Glyph também desliga o Glyph Catch."
   ]
 }

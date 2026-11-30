@@ -12,7 +12,7 @@
     "Bei Rabauz und Perlu darfst du wählen, wozu sie sich entwickeln. Waumpel und Burmy entscheiden selbst.",
     "Formeo ändert sich mit dem Wetter und Sesokitz mit der Jahreszeit. Sammle sie alle!",
     "Es gibt 28 Icognito zu finden: jeden Buchstaben, dazu ! und ?",
-    "Schau dir die Gerüchte-Seite im Pokédex an. Neue Gerüchte über legendäre Pokémon werden freigeschaltet, während dein Pokédex wächst, sofern du den Pokédex der Region hast.",
+    "Pokémon mit einem „?“ im Pokédex haben ein Gerücht: Tippe sie an, um es zu hören. Neue Gerüchte über legendäre Pokémon werden freigeschaltet, während dein Pokédex wächst, sofern du den Pokédex der Region hast.",
     "Schließe Missionen ab, um Items und einen Boost zu bekommen, der eine Weile seltenere Pokémon anlockt.",
     "Exportiere deinen Fortschritt in den Einstellungen, um eine Sicherung zu haben oder ihn auf ein anderes Handy zu übertragen.",
     "An Halloween erscheinen den ganzen Tag Geist-Pokémon. Ihre Entwicklungen tauchen vielleicht nach Einbruch der Dunkelheit auf…",
@@ -36,12 +36,21 @@
     "Halte den Startbildschirm gedrückt, um die Glyph-Catch-Widgets hinzuzufügen: dein Team oder die Pokémon, die auf deiner Glyph Matrix warten. Ihre Hintergründe wählst du unter Einstellungen → Darstellung.",
     "Füge deinem Team aus den Details jedes Pokémon bis zu sechs Favoriten hinzu. Mit dem EP-Teiler, dem Geschenk von Professor Eich, sobald alle Regionen offen sind, erhält das ganze Team Erfahrung.",
     "Manche PC-Box-Hintergründe sind gesperrt: Jeder ist ein Erfolg, etwa ein Pikachu fangen oder 10 Eier ausbrüten. Du findest sie unter Einstellungen → Darstellung.",
-    "Wenn keine wilden Pokémon da sind, kann deine Glyph Matrix statt der Uhr einen Begleiter zeigen. Wähle ihn mit „Auf der Glyph Matrix zeigen“ in seinen Details.",
-    "Jeder Fang einer Art zählt zu ihrer Schillernd-Kette: Ab 10, 25 und 50 Fängen wird ihr Schillernd wahrscheinlicher. Die Details jedes Pokémon zeigen, wie weit du bist.",
+    "Wenn keine wilden Pokémon da sind, kann deine Glyph Matrix statt der Uhr einen Begleiter zeigen. Wähle ihn mit dem Glyph-Button in seinen Details.",
+    "Jeder Fang einer Art zählt zu ihrer Schillernd-Kette: Ab 10, 25, 50, 100 und 250 Fängen wird ihr Schillernd wahrscheinlicher, bis zu 16-mal. Die Details jedes Pokémon zeigen, wie weit du bist.",
     "Zu viele Taubsi? Im PC zeigt der Filter Doppelte nur Arten, die du mehrfach hast, und „Alle außer einem“ wählt sie zum Freilassen aus, wobei je eines bleibt.",
     "Kurz nach dem Sinnoh-Pokédex schenkt dir ein Käfersammler Honig. Streiche ihn über den Beutel auf, und eine Stunde lang kommen naschhafte Pokémon wie Wadribie oder Skaraborn.",
     "Zünde einen Rauch an, und eine Stunde lang erscheinen Pokémon doppelt so schnell. Du bekommst ihn bei Missionen oder ab und zu beim Fangen.",
     "Bei 150 Arten bringt dir der Verkäufer den Superschutz: Nur Pokémon, die nicht in deinem PC sind, kommen näher. Legendäre lassen sich nie verscheuchen.",
-    "Nimm deine Lieblinge ins Team und trainiere sie. Mit viel Freundschaft trainieren sie fleißiger, und manche Arten entwickeln sich nur dadurch."
+    "Nimm deine Lieblinge ins Team und trainiere sie. Mit viel Freundschaft trainieren sie fleißiger, und manche Arten entwickeln sich nur dadurch.",
+    "Auf dem Phone (3) verstecken sich Legendäre um dich herum: Leg das Handy flach hin und dreh es, bis der Pfeil nach oben zeigt, damit sie erscheinen. Probier es aus oder wähle Pfeil oder Chevrons unter Einstellungen → Spiel → Legendären-Kompass.",
+    "In der Mine findest du Beleber und, seltener, Top-Beleber: Ein Beleber verkürzt die Wartezeit für das Fossil, das Ada gerade belebt, um eine halbe Stunde, ein Top-Beleber macht es in zwei Minuten fertig.",
+    "Schalte Wildes Pokémon auf der Startseite unter Einstellungen → Darstellung und Hinweise ein, dann erscheint das nächste wartende Pokémon auf der Startseite mit einem Pokéball zum Werfen.",
+    "Suchst du die Nummern, die dir fehlen? Der Filter Unentdeckt im Pokédex zeigt nur diese.",
+    "Sonderbonbons, Steine und die Verbindungsschnur kannst du direkt in den Details eines Pokémon unter Items benutzen.",
+    "Im PC findest du unter Filter Favoriten, ✨, Event, Legendäre, Team und Doppelte, und sie bleiben an, während du dich umsiehst.",
+    "Pokémon können ein Item tragen: Gib es im Beutel oder in ihren Details und tippe es in ihren Details an, um es zurückzunehmen. Mit Überresten mag dich das Pokémon, das sie trägt, jeden Tag ein bisschen mehr.",
+    "Vervollständige den Pokédex einer Region, und ihr Professor ruft mit einer Belohnung an: Detektor, Radiokarte, Eilrad, Pokéradar oder Ovalpin.",
+    "Wenn keine Pokémon erscheinen, sieh unter Einstellungen → Glyph Interface nach: Die automatische Abschaltung von Glyph schaltet auch Glyph Catch aus."
   ]
 }

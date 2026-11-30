@@ -53,11 +53,8 @@ class PreferencesManager(context: Context) {
         }
     }
 
-    var openWeatherMapApiKey: String?
-        get() = prefs.getString(KEY_OPENWEATHER_API, null)
-        set(value) = prefs.edit { putString(KEY_OPENWEATHER_API, value) }
-
-    var useOpenWeatherMap: Boolean
+    /** Live weather from Open-Meteo at the chosen place; random weather when off. */
+    var useLiveWeather: Boolean
         get() = prefs.getBoolean(KEY_USE_OPENWEATHER, false)
         set(value) = prefs.edit { putBoolean(KEY_USE_OPENWEATHER, value) }
 
@@ -80,6 +77,20 @@ class PreferencesManager(context: Context) {
     var weatherLastUpdateEpochMillis: Long
         get() = prefs.getLong(KEY_WEATHER_LAST_UPDATE_EPOCH, 0L)
         set(value) = prefs.edit { putLong(KEY_WEATHER_LAST_UPDATE_EPOCH, value) }
+
+    /** Sunrise and sunset at the weather location, in minutes of the day; -1 when unknown. */
+    var sunriseMinutes: Int
+        get() = prefs.getInt(KEY_SUNRISE_MINUTES, -1)
+        set(value) = prefs.edit { putInt(KEY_SUNRISE_MINUTES, value) }
+
+    var sunsetMinutes: Int
+        get() = prefs.getInt(KEY_SUNSET_MINUTES, -1)
+        set(value) = prefs.edit { putInt(KEY_SUNSET_MINUTES, value) }
+
+    /** The OpenWeatherMap key typed in before Open-Meteo: not needed anymore, so not kept. */
+    fun forgetOpenWeatherMapKey() {
+        if (prefs.contains(KEY_OPENWEATHER_API)) prefs.edit { remove(KEY_OPENWEATHER_API) }
+    }
 
     var bedtimeMinutes: Int
         get() = prefs.getInt(KEY_BEDTIME_MINUTES, DEFAULT_BEDTIME_MINUTES)
@@ -152,6 +163,11 @@ class PreferencesManager(context: Context) {
     var legendaryCompass: Boolean
         get() = prefs.getBoolean(KEY_LEGENDARY_COMPASS, true)
         set(value) = prefs.edit { putBoolean(KEY_LEGENDARY_COMPASS, value) }
+
+    /** How the compass looks on the Glyph Matrix: [COMPASS_ARROW] or [COMPASS_CHEVRONS]. */
+    var compassStyle: String
+        get() = prefs.getString(KEY_COMPASS_STYLE, COMPASS_ARROW) ?: COMPASS_ARROW
+        set(value) = prefs.edit { putString(KEY_COMPASS_STYLE, value) }
 
     /** Whether Erik has called the players who use the app in Japanese (see NpcEvent.JapaneseThanks). */
     var japaneseThanked: Boolean
@@ -290,6 +306,12 @@ class PreferencesManager(context: Context) {
         prefs.edit { putString(KEY_SHINY_CHAIN_STARTS, json.encodeToString(starts)) }
     }
 
+    /** One extra step on this species' shiny chain without counting a catch (the Poké Radar). */
+    fun extendShinyChain(speciesId: Int) {
+        val starts = shinyChainStarts + (speciesId to (shinyChainStarts[speciesId] ?: 0) - 1)
+        prefs.edit { putString(KEY_SHINY_CHAIN_STARTS, json.encodeToString(starts)) }
+    }
+
     /** Saves made before catches were counted start from the Pokémon they still own. */
     fun seedCatchCounts(counts: Map<Int, Int>) {
         if (prefs.contains(KEY_CATCH_COUNTS)) return
@@ -312,6 +334,21 @@ class PreferencesManager(context: Context) {
     var sturdyWall: Boolean
         get() = prefs.getBoolean(KEY_STURDY_WALL, false)
         set(value) = prefs.edit { putBoolean(KEY_STURDY_WALL, value) }
+
+    /** The player asked not to be told again when the Glyph Toy seems to be off. */
+    var toyOffHintDismissed: Boolean
+        get() = prefs.getBoolean(KEY_TOY_OFF_HINT_DISMISSED, false)
+        set(value) = prefs.edit { putBoolean(KEY_TOY_OFF_HINT_DISMISSED, value) }
+
+    /** The Glyph Toy last stopped with the screen off: switched off, not just the phone being used. */
+    var toyStoppedScreenOff: Boolean
+        get() = prefs.getBoolean(KEY_TOY_STOPPED_SCREEN_OFF, false)
+        set(value) = prefs.edit { putBoolean(KEY_TOY_STOPPED_SCREEN_OFF, value) }
+
+    /** Tapping a Pokémon's sprite plays its cry. */
+    var tapCry: Boolean
+        get() = prefs.getBoolean(KEY_TAP_CRY, true)
+        set(value) = prefs.edit { putBoolean(KEY_TAP_CRY, value) }
 
     /** The Pokémon Breeder has explained how Eggs work. */
     var breederMet: Boolean
@@ -407,6 +444,11 @@ class PreferencesManager(context: Context) {
         get() = prefs.getLong(KEY_LAST_TOY_TICK_AT, 0L)
         set(value) = prefs.edit { putLong(KEY_LAST_TOY_TICK_AT, value) }
 
+    /** The face-down minutes at the last tick, for the count to go on after a switch-off. */
+    var lastToyMinutesOff: Int
+        get() = prefs.getInt(KEY_LAST_TOY_MINUTES_OFF, 0)
+        set(value) = prefs.edit { putInt(KEY_LAST_TOY_MINUTES_OFF, value) }
+
     /** The waiting Pokémon widget shows its catch-all button (with [playWhileInUse] on). */
     /** A notification to throw a Poké Ball from the lock screen; on by default on the Phone (4a) Pro. */
     var waitingNotification: Boolean
@@ -488,6 +530,19 @@ class PreferencesManager(context: Context) {
     var pokeBallTipSeen: Boolean
         get() = prefs.getBoolean(KEY_POKE_BALL_TIP_SEEN, false)
         set(value) = prefs.edit { putBoolean(KEY_POKE_BALL_TIP_SEEN, value) }
+
+    /** Items switched off in the Bag (by name): the region rewards, which start on. */
+    fun isItemOn(item: Item): Boolean = item.name !in prefs.getStringSet(KEY_ITEMS_OFF, emptySet()).orEmpty()
+
+    fun setItemOn(item: Item, on: Boolean) {
+        val off = prefs.getStringSet(KEY_ITEMS_OFF, emptySet()).orEmpty()
+        prefs.edit { putStringSet(KEY_ITEMS_OFF, if (on) off - item.name else off + item.name) }
+    }
+
+    /** Professor Oak has explained friendship and given the Leftovers. */
+    var friendshipTipSeen: Boolean
+        get() = prefs.getBoolean(KEY_FRIENDSHIP_TIP_SEEN, false)
+        set(value) = prefs.edit { putBoolean(KEY_FRIENDSHIP_TIP_SEEN, value) }
 
     /** Professor Oak has given the early Eevee. */
     var eeveeGiftReceived: Boolean
@@ -654,6 +709,17 @@ class PreferencesManager(context: Context) {
         currentValue = { shouldShowSuperRodIndicator() }
     )
 
+    /** Set by the toy: the active repel scares off everything that could appear right now. */
+    var repelLeavesNothing: Boolean
+        get() = prefs.getBoolean(KEY_REPEL_LEAVES_NOTHING, false)
+        set(value) = prefs.edit { putBoolean(KEY_REPEL_LEAVES_NOTHING, value) }
+
+    fun watchRepelLeavesNothing(): Flow<Boolean> = preferenceFlow(
+        shouldEmit = { key -> key == null || key == KEY_REPEL_LEAVES_NOTHING || key in REPEL_TOGGLE_KEYS },
+        // Switching the repel off hides it at once, without waiting for the toy's next minute
+        currentValue = { repelLeavesNothing && (isRepelActive || isSuperRepelActive) }
+    )
+
     fun watchRepelActive(): Flow<Boolean> = preferenceFlow(
         shouldEmit = { key -> key == null || key == KEY_REPEL_ACTIVE },
         currentValue = { isRepelActive }
@@ -728,13 +794,10 @@ class PreferencesManager(context: Context) {
         }
     }.distinctUntilChanged()
 
-    fun hasValidWeatherConfig(): Boolean = !openWeatherMapApiKey.isNullOrBlank() &&
-        weatherLatitude != 0f &&
-        weatherLongitude != 0f
+    fun hasValidWeatherConfig(): Boolean = weatherLatitude != 0f && weatherLongitude != 0f
 
     fun getWeatherConfig(): WeatherConfig = WeatherConfig(
-        useOpenWeather = useOpenWeatherMap,
-        apiKey = openWeatherMapApiKey,
+        useLiveWeather = useLiveWeather,
         latitude = weatherLatitude,
         longitude = weatherLongitude
     )
@@ -792,6 +855,8 @@ class PreferencesManager(context: Context) {
         const val IDLE_COMPANION = "companion"
         const val IDLE_NONE = "none"
         const val PROGRESS_RING = "ring"
+        const val COMPASS_ARROW = "arrow"
+        const val COMPASS_CHEVRONS = "chevrons"
         const val PROGRESS_NOTHING = "nothing"
         const val PROGRESS_OFF = "off"
         private const val KEY_GLYPH_IDLE_DISPLAY = "glyph_idle_display"
@@ -807,6 +872,9 @@ class PreferencesManager(context: Context) {
         private const val PREFS_NAME = "glyph_catch_prefs"
         private const val KEY_TEAM = "team"
         private const val KEY_LAST_TOY_TICK_AT = "last_toy_tick_at"
+        private const val KEY_LAST_TOY_MINUTES_OFF = "last_toy_minutes_off"
+        private const val KEY_REPEL_LEAVES_NOTHING = "repel_leaves_nothing"
+        private val REPEL_TOGGLE_KEYS = setOf(KEY_REPEL_ACTIVE, KEY_SUPER_REPEL_ACTIVE)
         private const val KEY_SIMULATE_4A_PRO = "simulate_4a_pro"
         private const val KEY_CATCH_ALL_BUTTON = "catch_all_button"
         private const val KEY_ENCOUNTER_CARD = "encounter_card"
@@ -815,6 +883,8 @@ class PreferencesManager(context: Context) {
         private const val KEY_POKE_BALL_TIP_SEEN = "poke_ball_tip_seen"
         private const val KEY_WIDGET_HINT_DISMISSED = "widget_hint_dismissed"
         private const val KEY_EEVEE_GIFT = "eevee_gift_received"
+        private const val KEY_FRIENDSHIP_TIP_SEEN = "friendship_tip_seen"
+        private const val KEY_ITEMS_OFF = "items_off"
         private const val KEY_WIDGET_BACKGROUND = "widget_background"
         private const val KEY_QUEUE_WIDGET_BACKGROUND = "queue_widget_background"
         private const val KEY_UNLOCKED_WALLPAPERS = "unlocked_wallpapers"
@@ -825,6 +895,9 @@ class PreferencesManager(context: Context) {
         private const val KEY_CLAIMED_MISSIONS = "claimed_missions"
         private const val KEY_OPENWEATHER_API = "openweather_api_key"
         private const val KEY_USE_OPENWEATHER = "use_openweather"
+        private const val KEY_SUNRISE_MINUTES = "weather_sunrise_minutes"
+        private const val KEY_COMPASS_STYLE = "compass_style"
+        private const val KEY_SUNSET_MINUTES = "weather_sunset_minutes"
         private const val KEY_WEATHER_LAT = "weather_latitude"
         private const val KEY_WEATHER_LON = "weather_longitude"
         private const val KEY_WEATHER_LOCATION_NAME = "weather_location_name"
@@ -856,6 +929,9 @@ class PreferencesManager(context: Context) {
         private const val KEY_CAUGHT_GRID_VIEW = "caught_grid_view"
         private const val KEY_BAG_GRID_VIEW = "bag_grid_view"
         private const val KEY_STURDY_WALL = "sturdy_wall"
+        private const val KEY_TAP_CRY = "tap_cry"
+        private const val KEY_TOY_OFF_HINT_DISMISSED = "toy_off_hint_dismissed"
+        private const val KEY_TOY_STOPPED_SCREEN_OFF = "toy_stopped_screen_off"
         private const val KEY_REGION_OPENED_AT = "region_opened_at"
         private const val KEY_CHOSEN_REGION = "chosen_region"
         private const val KEY_JAPANESE_THANKED = "japanese_thanked"
@@ -887,7 +963,6 @@ class PreferencesManager(context: Context) {
 
         private val WEATHER_CONFIG_KEYS = setOf(
             KEY_USE_OPENWEATHER,
-            KEY_OPENWEATHER_API,
             KEY_WEATHER_LAT,
             KEY_WEATHER_LON
         )

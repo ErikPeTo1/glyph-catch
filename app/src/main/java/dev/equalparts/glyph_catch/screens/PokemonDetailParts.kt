@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.equalparts.glyph_catch.AppCard
 import dev.equalparts.glyph_catch.AppSizes
+import dev.equalparts.glyph_catch.HeldItemBadge
 import dev.equalparts.glyph_catch.PokemonExpChip
 import dev.equalparts.glyph_catch.PokemonLevelChip
 import dev.equalparts.glyph_catch.PokemonTypeChips
@@ -53,6 +54,7 @@ import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.components.GenderSymbol
 import dev.equalparts.glyph_catch.data.CaughtPokemon
 import dev.equalparts.glyph_catch.data.FriendshipRules
+import dev.equalparts.glyph_catch.data.HeldItems
 import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.Type
 import dev.equalparts.glyph_catch.data.displayName
@@ -86,7 +88,12 @@ internal fun Type.color(): Color = when (this) {
  * give it a nickname), number, types, level and how fond of you it is.
  */
 @Composable
-fun PokemonHero(pokemon: CaughtPokemon, onToggleFavorite: () -> Unit, onRename: (String?) -> Unit) {
+fun PokemonHero(
+    pokemon: CaughtPokemon,
+    onToggleFavorite: () -> Unit,
+    onRename: (String?) -> Unit,
+    onTakeHeldItem: () -> Unit = {}
+) {
     val species = Pokemon[pokemon.speciesId]
     val speciesName = species?.displayName ?: stringResource(R.string.common_unknown)
     val colors = listOfNotNull(species?.type1?.color(), species?.type2?.color() ?: species?.type1?.color())
@@ -112,7 +119,42 @@ fun PokemonHero(pokemon: CaughtPokemon, onToggleFavorite: () -> Unit, onRename: 
                     modifier = Modifier
                         .align(Alignment.Center)
                         .size(180.dp)
+                        .hopAndCry(pokemon.speciesId)
                 )
+                // What it holds, top left like in the PC; tapping it asks before taking it back
+                HeldItems.of(pokemon)?.let { held ->
+                    var asking by remember { mutableStateOf(false) }
+                    IconButton(onClick = { asking = true }, modifier = Modifier.align(Alignment.TopStart)) {
+                        HeldItemBadge(held, Modifier.size(28.dp))
+                    }
+                    if (asking) {
+                        val heldName = stringResource(held.nameRes())
+                        AlertDialog(
+                            onDismissRequest = { asking = false },
+                            title = { Text(stringResource(R.string.held_take_title, heldName)) },
+                            text = {
+                                Text(
+                                    stringResource(
+                                        R.string.held_take_message,
+                                        pokemon.nickname ?: speciesName,
+                                        heldName
+                                    )
+                                )
+                            },
+                            confirmButton = {
+                                TextButton(onClick = {
+                                    asking = false
+                                    onTakeHeldItem()
+                                }) { Text(stringResource(R.string.held_take_button)) }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { asking = false }) {
+                                    Text(stringResource(R.string.item_usage_cancel_button))
+                                }
+                            }
+                        )
+                    }
+                }
                 IconButton(onClick = onToggleFavorite, modifier = Modifier.align(Alignment.TopEnd)) {
                     Icon(
                         imageVector = if (pokemon.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,

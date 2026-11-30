@@ -61,6 +61,7 @@ import dev.equalparts.glyph_catch.data.isKeyItem
 import dev.equalparts.glyph_catch.data.nameRes
 import dev.equalparts.glyph_catch.data.pocket
 import dev.equalparts.glyph_catch.ndotFontFamily
+import dev.equalparts.glyph_catch.screens.inventory.ItemBrowse
 import dev.equalparts.glyph_catch.screens.inventory.itemDescription
 import kotlin.math.abs
 
@@ -192,11 +193,15 @@ fun InventoryScreen(db: PokemonDatabase, onItemClick: (Item) -> Unit = {}, onScr
                     ) { _, amount -> dragged += amount }
                 }
             ) {
+                val pocketItems = shown?.let { p -> ownedItems.filter { it.item.pocket == p } } ?: ownedItems
                 InventoryGrid(
-                    items = shown?.let { p -> ownedItems.filter { it.item.pocket == p } } ?: ownedItems,
+                    items = pocketItems,
                     pockets = shown == null && sort == ItemSort.TYPE,
                     gridView = gridView,
-                    onItemClick = onItemClick
+                    onItemClick = { item ->
+                        ItemBrowse.ids = pocketItems.map { it.item.ordinal }
+                        onItemClick(item)
+                    }
                 )
             }
         }

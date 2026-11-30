@@ -22,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
@@ -33,14 +34,17 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
@@ -145,6 +149,8 @@ fun HomeScreen(
         Item.INCENSE to incenseStatus
     ).filter { it.second.isActive }
     val isSleepBonusActive by rememberSleepBonusStatus(preferencesManager)
+    val repelLeavesNothingFlow = remember(preferencesManager) { preferencesManager.watchRepelLeavesNothing() }
+    val repelLeavesNothing by repelLeavesNothingFlow.collectAsStateWithLifecycle(false)
 
     val evolutionNotificationsFlow =
         remember(preferencesManager) { preferencesManager.watchPendingEvolutionNotifications() }
@@ -168,6 +174,7 @@ fun HomeScreen(
     val scrollState = rememberScrollState()
 
     ProfessorEventHost(db = db, preferencesManager = preferencesManager)
+    ToyOffHint(preferencesManager)
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -192,6 +199,7 @@ fun HomeScreen(
                 StatusBanners(
                     showSuperRodIndicator = showSuperRodIndicator,
                     showRepelIndicator = showRepelIndicator,
+                    repelLeavesNothing = repelLeavesNothing,
                     activeItems = activeItems,
                     isSleepBonusActive = isSleepBonusActive,
                     isHalloween = EventHelpers.isHalloween(),
@@ -204,7 +212,8 @@ fun HomeScreen(
                     onRepelIndicatorClick = {
                         preferencesManager.markRepelIndicatorSeen()
                         onBagClick()
-                    }
+                    },
+                    onRepelLeavesNothingClick = onBagClick
                 )
                 Tiles(
                     progressPercentage = progressPercentage,
@@ -787,13 +796,15 @@ private fun EvolutionNotificationOverlay(notification: EvolutionNotification, on
 private fun StatusBanners(
     showSuperRodIndicator: Boolean,
     showRepelIndicator: Boolean,
+    repelLeavesNothing: Boolean,
     activeItems: List<Pair<Item, ActiveItemStatus>>,
     isSleepBonusActive: Boolean,
     isHalloween: Boolean,
     isChristmas: Boolean,
     isFullMoon: Boolean,
     onSuperRodIndicatorClick: () -> Unit,
-    onRepelIndicatorClick: () -> Unit
+    onRepelIndicatorClick: () -> Unit,
+    onRepelLeavesNothingClick: () -> Unit
 ) {
     val activeEvents = buildList {
         if (isHalloween) add(stringResource(R.string.home_event_halloween))
@@ -811,6 +822,7 @@ private fun StatusBanners(
     if (
         showSuperRodIndicator ||
         showRepelIndicator ||
+        repelLeavesNothing ||
         activeItems.isNotEmpty() ||
         isSleepBonusActive ||
         hasActiveEvent
@@ -835,6 +847,14 @@ private fun StatusBanners(
                     onClick = onRepelIndicatorClick,
                     highlight = true,
                     badge = stringResource(R.string.home_repel_new_badge)
+                )
+            }
+            if (repelLeavesNothing) {
+                HomeStatusBanner(
+                    text = stringResource(R.string.home_repel_leaves_nothing),
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onRepelLeavesNothingClick,
+                    highlight = true
                 )
             }
             activeItems.forEach { (item, status) ->
@@ -1125,3 +1145,44 @@ private fun WaitingPokemonCard() {
     }
     Spacer(modifier = Modifier.height(AppSizes.spacingMedium))
 }
+
+/** Shown at most once per app run. */
+private var toyOffHintShown = false
+
+/**
+ * The Glyph Toy ticks every minute while it's on, so a last tick hours ago means it's off (normal gaps reach about an hour).
+ * Glyph's automatic switch-off does that without telling anyone (Sero, on the forum), so say so.
+ */
+@Composable
+private fun ToyOffHint(preferences: PreferencesManager) {
+    var show by remember {
+        val last = preferences.lastToyTickAt
+        mutableStateOf(
+            !toyOffHintShown &&
+                !preferences.toyOffHintDismissed &&
+                // The Phone (3) also stops it while the phone is in use; only a stop with the screen off means switched off
+                preferences.toyStoppedScreenOff &&
+                // The (4a) Pro catches from the app, and the hidden setting moves the last tick from the app
+                !GlyphDevice.pokeBallMode(preferences) &&
+                !preferences.playWhileInUse &&
+                last != 0L &&
+                System.currentTimeMillis() - last > TOY_OFF_HINT_MILLIS
+        )
+    }
+    if (!show) return
+    toyOffHintShown = true
+    AlertDialog(
+        onDismissRequest = { show = false },
+        title = { Text(stringResource(R.string.home_toy_off_title)) },
+        text = { Text(stringResource(R.string.home_toy_off_body)) },
+        confirmButton = { TextButton(onClick = { show = false }) { Text(stringResource(R.string.home_toy_off_ok)) } },
+        dismissButton = {
+            TextButton(onClick = {
+                preferences.toyOffHintDismissed = true
+                show = false
+            }) { Text(stringResource(R.string.home_toy_off_never)) }
+        }
+    )
+}
+
+private const val TOY_OFF_HINT_MILLIS = 3 * 60 * 60 * 1000L

@@ -30,13 +30,14 @@ object MiningConfig {
 
     const val REVIVE_MILLIS = 60 * 60 * 1000L
 
-    // Beta test: a Max Revive cuts the wait to two minutes. Set MAX_REVIVE_CHANCE to 0 and remove it
-    // from the scientist's call to drop it.
+    /** A Max Revive leaves two minutes of the wait; a Revive takes half an hour off. */
     const val MAX_REVIVE_MILLIS = 2 * 60 * 1000L
+    const val REVIVE_CUT_MILLIS = 30 * 60 * 1000L
 
     /** Chance for each item on the wall; everything else is an evolution stone. At most one fossil per wall. */
     const val FOSSIL_CHANCE = 0.25
-    const val MAX_REVIVE_CHANCE = 0.03
+    const val MAX_REVIVE_CHANCE = 0.01
+    const val REVIVE_CHANCE = 0.08
 }
 
 enum class MiningTool { PICK, HAMMER }
@@ -127,7 +128,10 @@ object Mining {
         val roll = random.nextDouble()
         return when {
             roll < MiningConfig.MAX_REVIVE_CHANCE -> Item.MAX_REVIVE
-            roll < MiningConfig.MAX_REVIVE_CHANCE + MiningConfig.FOSSIL_CHANCE && !hasFossil && fossils.isNotEmpty() ->
+            roll < MiningConfig.MAX_REVIVE_CHANCE + MiningConfig.REVIVE_CHANCE -> Item.REVIVE
+            roll < MiningConfig.MAX_REVIVE_CHANCE + MiningConfig.REVIVE_CHANCE + MiningConfig.FOSSIL_CHANCE &&
+                !hasFossil &&
+                fossils.isNotEmpty() ->
                 fossils.random(random)
             else -> EVOLUTION_STONES.random(random)
         }
@@ -144,6 +148,9 @@ object Revival {
 
     /** A Max Revive cuts what's left of the wait (never makes it longer). */
     fun hurriedReadyAt(readyAt: Long, now: Long): Long = minOf(readyAt, now + MiningConfig.MAX_REVIVE_MILLIS)
+
+    /** A Revive takes half an hour off what's left, down to ready right now. */
+    fun revivedReadyAt(readyAt: Long, now: Long): Long = maxOf(now, readyAt - MiningConfig.REVIVE_CUT_MILLIS)
 
     /** How far along the revival is, from 0 to 1. */
     fun progress(startedAt: Long, readyAt: Long, now: Long): Float =
@@ -162,6 +169,8 @@ object Revival {
         isReviving(preferences) && now >= preferences.reviveReadyAt
 
     /** Hands over the revived Pokémon once and clears the lab, or returns `null` if it isn't ready. */
+    // The minute tick and the ring's own timer can both try at the same moment: only one gets the fossil
+    @Synchronized
     fun take(preferences: PreferencesManager, now: Long = System.currentTimeMillis()): Int? {
         if (!isReady(preferences, now)) return null
         val species = preferences.reviveSpecies

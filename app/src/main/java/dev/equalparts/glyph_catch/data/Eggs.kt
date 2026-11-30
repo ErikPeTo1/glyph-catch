@@ -15,7 +15,7 @@ object Eggs {
     const val POOL_NAME = "Egg"
 
     /**
-     * Hours with the phone locked that each baby needs to hatch.
+     * Hours of real time, phone in use or not, that each baby needs to hatch.
      */
     val hatchHours: Map<Int, Int> = mapOf(
         172 to 2, // Pichu
@@ -41,11 +41,29 @@ object Eggs {
     val species: List<PokemonSpecies> get() = hatchHours.keys.mapNotNull { Pokemon[it] }
 
     /**
+     * Babies from a later region whose whole line only comes from Eggs, by the Pokémon they
+     * evolve into: they also hatch when that one's region is open, or Marill's line would be
+     * impossible with Johto on and Hoenn off.
+     */
+    private val eggOnlyLines: Map<Int, Int> = mapOf(
+        298 to 183, // Azurill → Marill
+        360 to 202, // Wynaut → Wobbuffet
+        438 to 185, // Bonsly → Sudowoodo
+        458 to 226, // Mantyke → Mantine
+        406 to 315, // Budew → Roselia
+        433 to 358 // Chingling → Chimecho
+    )
+
+    /** Whether this baby can hatch, with [allowed] telling which Pokémon can appear (open regions). */
+    fun canHatch(speciesId: Int, allowed: (Int) -> Boolean): Boolean =
+        allowed(speciesId) || eggOnlyLines[speciesId]?.let(allowed) == true
+
+    /**
      * A random egg among the babies that [allowed] accepts (those from open regions), or
      * `null` if there are none.
      */
     fun newEgg(random: Random = Random.Default, allowed: (Int) -> Boolean = { true }): Egg? {
-        val speciesId = hatchHours.keys.filter(allowed).randomOrNull(random) ?: return null
+        val speciesId = hatchHours.keys.filter { canHatch(it, allowed) }.randomOrNull(random) ?: return null
         return Egg(
             speciesId = speciesId,
             minutesNeeded = hatchHours.getValue(speciesId) * 60,
@@ -80,7 +98,10 @@ object Eggs {
         // The seconds left over count towards the next minute
         preferences.lastEggTickAt = last + minutes * MINUTE_MILLIS
         val dao = db.eggDao()
-        dao.advanceEggs(minutes)
+        // The Mach Bike: Eggs hatch twice as fast
+        val bike = (db.inventoryDao().getItem(Item.MACH_BIKE.ordinal)?.quantity ?: 0) > 0 &&
+            preferences.isItemOn(Item.MACH_BIKE)
+        dao.advanceEggs(if (bike) minutes * 2 else minutes)
         dao.getHatched().onEach { dao.deleteEgg(it.id) }
     }
 

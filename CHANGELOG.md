@@ -6,18 +6,35 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 
 ### New
 
-- Japanese (first version: corrections welcome): the whole app, with the official Japanese names and Pokédex entries. You can also pick Glyph Catch's language on its own in Android's app settings.
-- When Professor Birch calls with the Hoenn Pokédex, he's running from a wild Poochyena, just like when you first meet him. Catch it on your Glyph Matrix, and he'll call back to thank you.
 - Choose your own path: after Kanto, each time a new region is due (at 50, 120, 200 and 300 species) Professor Oak asks which one you'd like to explore next, and its professor calls with the Pokédex. Legendaries and rumors count from when their region opened, so they keep their pace whatever order you pick, and never come sooner than they used to. Saves already under way keep the regions they have and choose the rest.
 - The mine: after 25 catches, Roark calls and sends you rock fragments, one every 10 catches (you can keep up to three). Dig them out with the pick and the hammer before the wall gives way. Every blow is saved, so you can put the phone down whenever you like.
 - Fossils from Kanto, Hoenn, Sinnoh and Unova come out of the mine, from the regions you have active. Ada, a scientist, brings them back to life in about an hour, and then they show up on the Glyph Matrix to catch, shiny odds included.
-- Max Revive: a rare find in the mine that makes a fossil ready in two minutes.
-- Legendary compass (Phone (3)): legendaries hide around you, and an arrow on the Glyph Matrix points to them. Lay the phone flat and turn it until its top faces them to make them appear and catch them. It can be turned off and tried out in Settings → Glyph Toy. Professor Oak explains it with a call, and you can practise right away. Adapted from an idea by Fuzzy on the forum.
-- At most one fossil per rock fragment, however many regions you have active.
-- Sturdy wall (Settings): the mine wall takes twice as many cracks before it gives way.
+- Legendary compass (Phone (3)): legendaries hide around you, and an arrow on the Glyph Matrix points to them. Lay the phone flat and turn it until its top faces them to make them appear and catch them. It can be turned off and tried out in Settings → Game, where you can also pick how it looks: an arrow, or chevrons that light up as you turn towards it. Professor Oak explains it with a call, and you can practise right away. Adapted from an idea by Fuzzy on the forum.
+- Held items: Pokémon can now hold an item, shown in the top-left corner in the PC and in their details. Give it from the Bag or from their details, and tap it in their details to take it back. Held items have their own pocket in the Bag.
+- Professor Oak calls a few catches after your Eevee to explain friendship, and gives you Leftovers: the Pokémon holding them grows fonder of you every day.
+- Every professor now rewards you for completing their regional Pokédex: the Itemfinder (Oak, more items when catching), the Radio Card (Elm, rare Pokémon come sooner), the Mach Bike (Birch, Eggs hatch twice as fast), the Poké Radar (Rowan, each catch counts twice for the shiny chain) and the Oval Charm (Juniper, more Eggs). Each one can be switched off in the Bag.
+- Japanese (first version: corrections welcome): the whole app, with the official Japanese names and Pokédex entries. You can also pick Glyph Catch's language on its own in Android's app settings.
+- Live weather no longer needs an account or an API key: it now comes from [Open-Meteo](https://open-meteo.com/). Just choose your place in Settings → Weather. Only rough coordinates are sent (about 11 km). Thanks to Timotej979 for the pull request.
+- With live weather on, day and night follow the real sunrise and sunset where you are (for Espeon and Umbreon, among others), so night comes earlier in winter. Without it, night is still from 8 PM to 6 AM.
 - Kyurem fusions: with the DNA Splicers, Kyurem can absorb a Reshiram (White Kyurem) or a Zekrom (Black Kyurem) from your PC. The absorbed one is kept exactly as it was and comes back when you split them, and a fused Kyurem is only shiny if both of them are.
+- When Professor Birch calls with the Hoenn Pokédex, he's running from a wild Poochyena, just like when you first meet him. Catch it on your Glyph Matrix, and he'll call back to thank you.
+- Revive and Max Revive, found in the mine: a Revive takes half an hour off a fossil, and the rarer Max Revive makes it ready in two minutes.
+- Tap a Pokémon in the Pokédex or its summary and it hops and cries, like in the games (the cry can be turned off in Settings).
+- Delibird and Stantler caught at Christmas say which one in their summary, like "Christmas 2026".
+- With the Glyph Matrix queue full, a hatched Egg, a revived fossil or Birch's Poochyena could be lost; they now always join.
+- Marill, Wobbuffet, Sudowoodo, Mantine, Roselia and Chimecho only come from Eggs, so their babies now also hatch when the evolved one's region is on: no more holes in the Pokédex with Hoenn or Sinnoh switched off. The Collector's 30-item Egg lets you pick any baby, not only the slow ones.
+- If the Glyph Toy has been off for hours (Glyph's automatic switch-off does that), the app tells you how to fix it when you open it. Thanks to Sero for finding it.
+- Sturdy wall (Settings): the mine wall takes twice as many cracks before it gives way.
+- At most one fossil per rock fragment, however many regions you have active.
 - While a fossil is being revived, a ring fills up around the clock on the Glyph Matrix (never over a wild Pokémon). In Settings you can swap it for Nothing's own progress bar, or turn it off.
 - A notification follows the revival like a delivery tracker, with a progress bar and a countdown.
+- Wild Pokémon on Home (Settings → Appearance and alerts): the next Pokémon waiting shows up on Home with a Poké Ball to throw, as on the Phone (4a) Pro.
+- Pokédex: an Undiscovered filter shows only the numbers you're still missing, and it keeps its place when you jump from an entry to the PC and come back. Rumors now live in the Pokédex itself: a Pokémon you haven't caught yet shows a "?" once you've heard its rumor, and tapping it tells you again.
+- PC: all the filters (Favorites, Shiny, Event, Team, Repeated and a new Legendaries one) sit together under one Filters button, and filters stay on when you open a Pokémon or switch tabs. Thanks to Merrygo for these ideas.
+- Use Rare Candies, stones and the Linking Cord straight from a Pokémon's details, under Items.
+- In the Bag, swipe sideways on an item to go to the next or previous one.
+- Professors no longer tell rumors about Pokémon you already have in your PC.
+- With a Repel on, Home tells you when there’s nothing new left around to appear, so you know why nothing shows up.
 
 ### Changed
 
@@ -25,10 +42,22 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 - Three sprite styles in Settings → Appearance: color, black and white (the sprite without color, sharper) and Glyph (the Glyph Matrix dots, what black and white was until now).
 - In black and white, the widgets show each Pokémon's sprite without color, like the rest of the app, instead of the Glyph Matrix dots.
 - The Pokémon Breeder now shows up with your second region, whichever it is, and Oak's Exp. Share comes once every region is open.
-- The Bag is split into pockets (Evolution, Encounters, Fossils, Passive, Key items) with a fixed order that's the same in every language. Arrows or a sideways swipe flip through them one at a time, or you can see everything at once, as a grid or a list.
+- Settings are regrouped into Game (spawn pace, compass, the mine, sleep and weather), Glyph Matrix, Appearance and alerts, Data & privacy (now with reporting a problem) and Community (the forum, and thanks to everyone who helped).
+- The Bag is split into pockets (Consumables, Toggles, Fossils, Held items, Passive) with a fixed order that's the same in every language. Arrows or a sideways swipe flip through them one at a time, or you can see everything at once, as a grid or a list.
+- Reporting a problem now has a button to export the logs and start them over.
 
 ### Fixed
 
+- When the system switched the Glyph Toy off for a while (a bedtime schedule at night, for example), that time didn’t count. Now, if the phone stayed locked, it counts when the toy is back: sleep and the well-rested bonus, training, and the Pokémon that would have appeared (up to 12 hours).
+- Pokémon that evolve by day or by night now go by when they actually trained, not by when the toy came back.
+- A legendary that hides with the compass could stay on the matrix after it appeared, with no arrow, and the button did nothing until the next minute. Now the arrow shows right away, and if the legendary is on screen, the button catches it.
+- A level 100 Pokémon could never evolve by friendship (like Eevee into Umbreon), since there were no level ups left. Now it evolves as soon as it meets the conditions while in your team or training. Thanks to Mahoraga for spotting it.
+- The Espeon/Umbreon hint and the Rare Candy preview now change on their own when day turns into night.
+- With a Repel or Super Repel on and most species registered, almost nothing appeared: Pokémon were picked first and scared off afterwards. Now the repel only lets through the ones it doesn’t scare off, and rare Pokémon stay just as rare.
+- The app could close by itself when the system switched the Glyph Toy off.
+- Importing a save kept the Pokémon waiting on the Glyph Matrix from the old game, so they could be caught again. Now the queue starts empty.
+- A shiny Arceus or sunny Castform looked like a regular one in its summary and the Pokédex: their animated sprites had no shiny colors. Now they come with the app, shiny and animated.
+- A legendary that appeared during your bedtime could get stuck: no compass arrow, and it couldn’t be caught.
 - Evolving into a species you hadn't registered now counts for the "register new species" missions, and those missions no longer show up once your Pokédex is complete.
 
 ## 3.9.5

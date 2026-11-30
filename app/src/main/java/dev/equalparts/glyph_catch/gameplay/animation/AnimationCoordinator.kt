@@ -80,6 +80,8 @@ internal class AnimationCoordinator(
                 }
 
                 coroutineContext.ensureActive()
+                // No longer animating, so whatever onDisplayed redraws (a legendary's arrow) isn't skipped
+                clearActiveJob(coroutineContext[Job])
                 onDisplayed(spawn)
             } finally {
                 onAnimationEnd()

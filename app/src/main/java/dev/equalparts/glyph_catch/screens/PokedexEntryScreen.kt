@@ -194,6 +194,7 @@ private fun EntryHero(species: PokemonSpecies, entry: PokedexData.Entry?, shinyC
                     modifier = Modifier
                         .align(Alignment.Center)
                         .size(180.dp)
+                        .hopAndCry(species.id)
                 )
                 IconButton(
                     onClick = {

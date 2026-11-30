@@ -11,6 +11,7 @@ import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.LEGENDARY_SPECIES
 import dev.equalparts.glyph_catch.data.PokedexData
 import dev.equalparts.glyph_catch.data.PokemonDatabase
+import dev.equalparts.glyph_catch.data.PokemonSpecies
 import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.gameplay.spawner.GameplayContext
 import dev.equalparts.glyph_catch.gameplay.spawner.SpawnResult
@@ -64,7 +65,8 @@ object HiddenCatchUp {
                 shinyMultiplier = {
                     val trainer = gameplay.trainer
                     EventHelpers.shinyMultiplier(it.id, trainer.catchCounts[it.id] ?: 0, firstShiny = !trainer.hasShiny)
-                }
+                },
+                repelled = gameplay.repels(preferences)
             )
             val db = PokemonDatabase.getInstance(app)
             repeat(minOf(missed, room)) {
@@ -123,6 +125,16 @@ internal suspend fun isRepelled(spawn: SpawnResult, preferences: PreferencesMana
     return when {
         preferences.isRepelActive -> db.pokemonDao().hasPokedexEntry(id)
         preferences.isSuperRepelActive -> db.pokemonDao().isSpeciesOwned(id)
+        else -> false
+    }
+}
+
+/** [isRepelled] for the draw itself, from the species the trainer already loaded. */
+internal fun GameplayContext.repels(preferences: PreferencesManager): (PokemonSpecies) -> Boolean = { species ->
+    when {
+        species.id in LEGENDARY_SPECIES -> false
+        preferences.isRepelActive -> species.id in trainer.registeredIds
+        preferences.isSuperRepelActive -> species.id in trainer.ownedIds
         else -> false
     }
 }

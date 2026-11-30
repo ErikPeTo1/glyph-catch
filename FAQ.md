@@ -20,7 +20,7 @@ Not noticeably. And if you actually end up using your phone for just a few minut
 
 No - the source sprites would need manual reworking for dark backgrounds (shading, outlines), on top of adapting them to the 25x25 monochrome display. With 649 Pokémon, it's beyond the scope of this fan project.
 
-However: if you prefer, you can dim the sprite and background slightly under Settings > Glyph Toy.
+However: if you prefer, you can dim the sprite and background slightly under Settings > Glyph Matrix.
 
 ## No Pokémon are appearing for me, what's wrong?
 
@@ -36,10 +36,10 @@ Yes! Your Pokémon, Pokédex and Bag come along:
 
 1. Update the original Glyph Catch to [v1.3.0](https://github.com/equalparts/glyph-catch/releases/tag/v1.3.0).
 2. In the original app, go to Settings > Export progress and save the file.
-3. Install this version (it installs alongside the original), go to Settings > Backup > Import progress and pick that file.
+3. Install this version (it installs alongside the original), go to Settings > Data & privacy > Import progress and pick that file.
 4. Set this version as your Always-on Glyph Toy. Once everything is there, you can uninstall the original.
 
-Importing replaces the progress you have in this version, so do it before you start playing. From then on, you can back up your progress under Settings > Backup.
+Importing replaces the progress you have in this version, so do it before you start playing. From then on, you can back up your progress under Settings > Data & privacy.
 
 ## Privacy
 
@@ -49,7 +49,7 @@ When you open it, the app checks this repository's GitHub Releases to tell you w
 
 The Pokédex shows animated sprites from Pokémon Black and White and plays each Pokémon's cry. Each sprite and cry is downloaded from PokeAPI on GitHub ([sprites](https://github.com/PokeAPI/sprites), [cries](https://github.com/PokeAPI/cries)) the first time it's needed and kept on your phone. Only the file is requested.
 
-Live weather sync uses the popular OpenWeatherMap API with a geographical location that you configure, no live location. Refer to the [OpenWeatherMap privacy policy](https://openweather.co.uk/privacy-policy) for details.
+Live weather comes from [Open-Meteo](https://open-meteo.com/), free and with no account or API key, for a place you choose (no live location). Only rough coordinates are sent, rounded to about 11 km. Refer to the [Open-Meteo terms](https://open-meteo.com/en/terms) for details.
 
 There is a "Save logs" option (off by default) under "Debugging" for troubleshooting purposes. If enabled, these logs are saved locally on your device, not automatically sent to a server. You can inspect or delete the logs at any point.
 

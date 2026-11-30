@@ -3,6 +3,7 @@ package dev.equalparts.glyph_catch.screens.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedButton
@@ -29,10 +30,9 @@ fun HiddenSettingsScreen(modifier: Modifier, onHide: () -> Unit = {}) {
     var playWhileInUse by remember { mutableStateOf(prefs.playWhileInUse) }
     var catchAllButton by remember { mutableStateOf(prefs.catchAllButton) }
     var simulate4aPro by remember { mutableStateOf(prefs.simulatePhone4aPro) }
-    var encounterCard by remember { mutableStateOf(prefs.encounterCard) }
 
     Column(
-        modifier = modifier.verticalScroll(rememberScrollState()),
+        modifier = modifier.verticalScroll(rememberScrollState()).padding(vertical = AppSizes.spacingLarge),
         verticalArrangement = Arrangement.spacedBy(AppSizes.spacingLarge)
     ) {
         VisualToggleCard(
@@ -62,16 +62,6 @@ fun HiddenSettingsScreen(modifier: Modifier, onHide: () -> Unit = {}) {
             onCheckedChange = {
                 simulate4aPro = it
                 prefs.simulatePhone4aPro = it
-            }
-        )
-
-        VisualToggleCard(
-            title = stringResource(R.string.hidden_encounter_card_title),
-            subtitle = stringResource(R.string.hidden_encounter_card_subtitle),
-            checked = encounterCard,
-            onCheckedChange = {
-                encounterCard = it
-                prefs.encounterCard = it
             }
         )
 

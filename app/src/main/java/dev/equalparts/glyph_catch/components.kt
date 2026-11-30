@@ -45,8 +45,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import dev.equalparts.glyph_catch.data.CaughtPokemon
 import dev.equalparts.glyph_catch.data.Item
+import dev.equalparts.glyph_catch.data.nameRes
 import dev.equalparts.glyph_catch.data.usesFemaleSprite
 import dev.equalparts.glyph_catch.gameplay.LevelCalculator
 import dev.equalparts.glyph_catch.util.ItemSpriteUtils
@@ -217,6 +219,22 @@ fun ItemGlyphCircle(
             )
         }
     }
+}
+
+/** The little icon in a Pokémon's corner for the item it holds, like the PC in the games. */
+@Composable
+fun HeldItemBadge(item: Item, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val resourceId = remember(item, context) { ItemSpriteUtils.getColorResourceId(context, item) }
+    if (resourceId == 0) return
+    Image(
+        bitmap = ImageBitmap.imageResource(resourceId),
+        contentDescription = stringResource(R.string.held_item_description, stringResource(item.nameRes())),
+        modifier = modifier.size(20.dp),
+        contentScale = ContentScale.Fit,
+        filterQuality = FilterQuality.None,
+        colorFilter = if (LocalColorSprites.current) null else GrayFilter
+    )
 }
 
 /** Whether this Pokémon is shown with its species' female look, like Pikachu's heart-shaped tail. */

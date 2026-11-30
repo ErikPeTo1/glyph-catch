@@ -43,7 +43,62 @@ object CompassMath {
      * An arrow from the centre towards [angle] (0 = the top of the phone, clockwise as seen on
      * the back), as a matrix frame.
      */
-    fun arrowFrame(size: Int, angle: Float): IntArray {
+    fun arrowFrame(size: Int, angle: Float, thick: Boolean = false, scale: Float = 1f): IntArray {
+        val frame = IntArray(size * size)
+        val c = (size - 1) / 2f
+        val rad = Math.toRadians(angle.toDouble())
+        val dx = sin(rad).toFloat()
+        val dy = -cos(rad).toFloat()
+        fun dot(x: Float, y: Float, brightness: Int) {
+            val px = x.roundToInt()
+            val py = y.roundToInt()
+            if (px in 0 until size &&
+                py in 0 until size
+            ) {
+                frame[py * size + px] = maxOf(frame[py * size + px], brightness)
+            }
+        }
+
+        // A thick arrow draws each point again half a LED to either side, across the stroke
+        fun plot(x: Float, y: Float, brightness: Int) {
+            dot(x, y, brightness)
+            if (thick) {
+                dot(x - dy * 0.6f, y + dx * 0.6f, brightness)
+                dot(x + dy * 0.6f, y - dx * 0.6f, brightness)
+            }
+        }
+        val length = size * 0.38f * scale
+        // Shaft
+        var t = -length * 0.5f
+        while (t <= length) {
+            plot(c + dx * t, c + dy * t, MAX_LED_BRIGHTNESS / 2)
+            t += 0.5f
+        }
+        // Head: two strokes back from the tip, 35° either side
+        val tipX = c + dx * length
+        val tipY = c + dy * length
+        for (side in listOf(-1, 1)) {
+            val back = rad + Math.PI + side * Math.toRadians(35.0)
+            var s = 0f
+            while (s <= size * 0.22f * scale) {
+                plot(tipX + sin(back).toFloat() * s, tipY - cos(back).toFloat() * s, MAX_LED_BRIGHTNESS)
+                s += 0.5f
+            }
+        }
+        return frame
+    }
+
+    /** How close the top of the phone points to the legendary: 1 straight at it, 0 right behind. */
+    fun closeness(relative: Float): Float = 1f - abs(relative) / 180f
+
+    /** The compass arrow: thick and reaching almost to the edge of the matrix. */
+    fun bigArrowFrame(size: Int, angle: Float): IntArray = arrowFrame(size, angle, thick = true, scale = 1.25f)
+
+    /**
+     * Three chevrons in a row towards the legendary, lighting up one by one as the phone turns
+     * towards it: one when it points away, all three when it's close.
+     */
+    fun chevronFrame(size: Int, angle: Float): IntArray {
         val frame = IntArray(size * size)
         val c = (size - 1) / 2f
         val rad = Math.toRadians(angle.toDouble())
@@ -58,22 +113,19 @@ object CompassMath {
                 frame[py * size + px] = maxOf(frame[py * size + px], brightness)
             }
         }
-        val length = size * 0.38f
-        // Shaft
-        var t = -length * 0.5f
-        while (t <= length) {
-            plot(c + dx * t, c + dy * t, MAX_LED_BRIGHTNESS / 2)
-            t += 0.5f
-        }
-        // Head: two strokes back from the tip, 35° either side
-        val tipX = c + dx * length
-        val tipY = c + dy * length
-        for (side in listOf(-1, 1)) {
-            val back = rad + Math.PI + side * Math.toRadians(35.0)
-            var s = 0f
-            while (s <= size * 0.22f) {
-                plot(tipX + sin(back).toFloat() * s, tipY - cos(back).toFloat() * s, MAX_LED_BRIGHTNESS)
-                s += 0.5f
+        val lit = (closeness(angle) * 3).toInt().coerceIn(0, 2) + 1
+        for (i in 0 until 3) {
+            val brightness = if (i < lit) MAX_LED_BRIGHTNESS else MAX_LED_BRIGHTNESS / 10
+            val tip = size * (0.04f + 0.18f * i)
+            val tipX = c + dx * tip
+            val tipY = c + dy * tip
+            for (side in listOf(-1, 1)) {
+                val back = rad + Math.PI + side * Math.toRadians(50.0)
+                var s = 0f
+                while (s <= size * 0.2f) {
+                    plot(tipX + sin(back).toFloat() * s, tipY - cos(back).toFloat() * s, brightness)
+                    s += 0.5f
+                }
             }
         }
         return frame

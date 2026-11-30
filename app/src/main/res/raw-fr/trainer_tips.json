@@ -12,7 +12,7 @@
     "Debugant et Coquiperl te laissent choisir leur évolution. Chenipotte et Cheniti décident seuls.",
     "Morphéo change avec la météo et Vivaldaim avec la saison. Attrape-les tous !",
     "Il y a 28 Zarbi à trouver : chaque lettre, plus ! et ?",
-    "Consulte la page Rumeurs du Pokédex. De nouvelles rumeurs sur les Pokémon légendaires se débloquent à mesure que ton Pokédex grandit, si tu as le Pokédex de leur région.",
+    "Les Pokémon marqués d’un « ? » dans le Pokédex ont une rumeur : touche-les pour l’entendre. De nouvelles rumeurs sur les Pokémon légendaires se débloquent à mesure que ton Pokédex grandit, si tu as le Pokédex de leur région.",
     "Termine des missions pour gagner des objets et un bonus qui attire des Pokémon plus rares pendant un moment.",
     "Exporte ta progression depuis les Paramètres pour avoir une sauvegarde ou la transférer sur un autre téléphone.",
     "À Halloween, des Pokémon de type Spectre apparaissent toute la journée. Leurs évolutions peuvent surgir à la nuit tombée…",
@@ -36,12 +36,21 @@
     "Appuie longuement sur l’écran d’accueil pour ajouter les widgets Glyph Catch : ton équipe ou les Pokémon qui attendent sur ta Glyph Matrix. Choisis leurs fonds dans Réglages → Apparence.",
     "Ajoute jusqu’à six favoris à ton équipe depuis la fiche de chaque Pokémon. Avec le Multi Exp, le cadeau de Professeur Chen une fois toutes les régions ouvertes, toute l’équipe gagne de l’expérience.",
     "Certains fonds des boîtes du PC sont verrouillés : chacun est un succès, comme attraper un Pikachu ou faire éclore 10 Œufs. Tu les trouves dans Réglages → Apparence.",
-    "Sans Pokémon sauvage autour, ta Glyph Matrix peut afficher un compagnon à la place de l’horloge. Choisis-le avec « Afficher sur la Glyph Matrix » dans sa fiche.",
-    "Chaque capture d’une espèce compte pour sa chaîne chromatique : à 10, 25 et 50 captures, son chromatique devient plus probable. La fiche de chaque Pokémon montre où tu en es.",
+    "Sans Pokémon sauvage autour, ta Glyph Matrix peut afficher un compagnon à la place de l’horloge. Choisis-le avec le bouton Glyph de sa fiche.",
+    "Chaque capture d’une espèce compte pour sa chaîne chromatique : à 10, 25, 50, 100 et 250 captures, son chromatique devient plus probable, jusqu’à 16 fois. La fiche de chaque Pokémon montre où tu en es.",
     "Trop de Roucool ? Dans le PC, le filtre En double ne montre que les espèces que tu as plusieurs fois, et « Tous sauf un » les sélectionne pour les relâcher en gardant un de chaque.",
     "Peu après le Pokédex de Sinnoh, un Scout t’offre du Miel. Étale-le depuis le Sac et, pendant une heure, des Pokémon gourmands comme Apitrini ou Scarhino viendront.",
     "Allume un Encens et les Pokémon apparaissent deux fois plus vite pendant une heure. On en gagne avec les missions ou parfois en attrapant un Pokémon.",
     "À 150 espèces, le vendeur t’apporte le Super Repousse : seuls les Pokémon absents de ton PC s’approchent. Les légendaires ne fuient jamais un repousse.",
-    "Garde tes favoris dans ton équipe et entraîne-les. Avec beaucoup d’amitié, ils s’entraînent plus dur, et certaines espèces n’évoluent que grâce à elle."
+    "Garde tes favoris dans ton équipe et entraîne-les. Avec beaucoup d’amitié, ils s’entraînent plus dur, et certaines espèces n’évoluent que grâce à elle.",
+    "Sur le Phone (3), les légendaires se cachent autour de toi : pose le téléphone à plat et tourne-le jusqu’à ce que la flèche pointe vers le haut pour les faire apparaître. Essaie-la, ou choisis flèche ou chevrons, dans Paramètres → Jeu → Boussole des légendaires.",
+    "Dans la mine, on trouve des Rappels et, plus rarement, des Rappels Max : un Rappel retire une demi-heure au fossile qu’Ada ranime, et un Rappel Max le rend prêt en deux minutes.",
+    "Active Pokémon sauvage sur l’accueil dans Paramètres → Apparence et alertes, et le prochain Pokémon en attente apparaît sur l’accueil avec une Poké Ball à lancer.",
+    "Tu cherches les numéros qui te manquent ? Le filtre Non découverts du Pokédex n’affiche que ceux-là.",
+    "Les Super Bonbons, les pierres et le Fil de Liaison s’utilisent directement depuis la fiche d’un Pokémon, dans Objets.",
+    "Dans le PC, le bouton Filtres regroupe Favoris, ✨, Événement, Légendaires, Équipe et En double, et ils restent actifs pendant que tu navigues.",
+    "Les Pokémon peuvent tenir un objet : donne-le depuis le Sac ou depuis leur fiche, et touche-le dans leur fiche pour le reprendre. Avec des Restes, le Pokémon qui les tient s’attache un peu plus à toi chaque jour.",
+    "Complète le Pokédex d’une région et son professeur t’appelle avec une récompense : le Cherch’Objet, la Carte Radio, le Vélo Course, le Poké Radar ou le Charme Ovale.",
+    "Si aucun Pokémon n’apparaît, vérifie Paramètres → Glyph Interface : l’extinction automatique de Glyph éteint aussi Glyph Catch."
   ]
 }

@@ -3,11 +3,13 @@ package dev.equalparts.glyph_catch.util
 import androidx.room.withTransaction
 import dev.equalparts.glyph_catch.data.CaughtPokemon
 import dev.equalparts.glyph_catch.data.FriendshipRules
+import dev.equalparts.glyph_catch.data.HeldItems
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.PokemonDatabase
 import dev.equalparts.glyph_catch.data.PokemonSpecies
 import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.Stat
+import dev.equalparts.glyph_catch.data.isHoldable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -19,6 +21,7 @@ sealed class ItemUsageResult {
 sealed class UsageEvent {
     data class LevelUp(val newLevel: Int) : UsageEvent()
     data class Evolution(val previousSpeciesId: Int, val newSpeciesId: Int, val newLevel: Int) : UsageEvent()
+    data object Held : UsageEvent()
 }
 
 enum class ItemUsageError {
@@ -59,7 +62,15 @@ suspend fun useItemOnPokemon(
         Item.ICE_STONE -> applyEvolutionItem(db, preferencesManager, item, current) { pokemon ->
             findStoneEvolutionTarget(pokemon, item)
         }
-        else -> ItemUsageResult.Error(ItemUsageError.ITEM_NOT_CONSUMABLE, current)
+        else -> if (item.isHoldable) {
+            if (HeldItems.give(db, current.id, item)) {
+                ItemUsageResult.Success(pokemonDao.getCaughtPokemon(current.id) ?: current, UsageEvent.Held)
+            } else {
+                ItemUsageResult.Error(ItemUsageError.ITEM_NOT_AVAILABLE, current)
+            }
+        } else {
+            ItemUsageResult.Error(ItemUsageError.ITEM_NOT_CONSUMABLE, current)
+        }
     }
 }
 

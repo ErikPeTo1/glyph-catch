@@ -22,6 +22,7 @@ internal object MiningShapes {
         Item.ARMOR_FOSSIL to listOf(".##.", "####", "####", ".##."),
         Item.COVER_FOSSIL to listOf("..#.", ".###", "####", "..#."),
         Item.PLUME_FOSSIL to listOf("..#.", "####", "####", ".#.."),
-        Item.MAX_REVIVE to listOf("#.", "##", "##")
+        Item.MAX_REVIVE to listOf("###", "###", "###"),
+        Item.REVIVE to listOf("##", "##")
     )
 }

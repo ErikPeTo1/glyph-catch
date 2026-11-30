@@ -71,25 +71,105 @@ import dev.equalparts.glyph_catch.widget.BoxWallpaper
 import dev.equalparts.glyph_catch.widget.WidgetBackground
 import kotlin.math.roundToInt
 
+/**
+ * The rules of the game: how often Pokémon come, how many wait, the compass, the mine, and the
+ * sleep and weather the spawns depend on.
+ */
 @Composable
-fun GraphicsSettingsScreen(modifier: Modifier) {
+fun GameSettingsScreen(modifier: Modifier, onOpen: (SettingsDestination) -> Unit) {
     val context = LocalContext.current
     val prefs = remember { PreferencesManager(context) }
-    val scrollState = rememberScrollState()
 
+    Column(
+        modifier = modifier.verticalScroll(rememberScrollState()).padding(vertical = AppSizes.spacingLarge),
+        verticalArrangement = Arrangement.spacedBy(AppSizes.spacingLarge)
+    ) {
+        SettingsSectionCard(
+            icon = R.drawable.ic_settings_bedtime,
+            title = stringResource(R.string.settings_sleep_title),
+            description = stringResource(R.string.settings_summary_sleep, bedtimeText(prefs.bedtimeMinutes)),
+            onClick = { onOpen(SettingsDestination.Sleep) }
+        )
+        SettingsSectionCard(
+            icon = R.drawable.ic_settings_wb_sunny,
+            title = stringResource(R.string.settings_weather_title),
+            description = weatherSummary(prefs),
+            onClick = { onOpen(SettingsDestination.Weather) }
+        )
+
+        // The hidden setting keeps its own pace and queue, so these are greyed out while it's on
+        val ownPace = !prefs.playWhileInUse
+        SpawnPaceCard(prefs, enabled = ownPace)
+        MaxWaitingCard(prefs, enabled = ownPace)
+
+        // The Phone (4a) Pro catches from the app, where pointing the phone makes no sense
+        if (!GlyphDevice.isPhone4aPro) CompassCard(prefs)
+
+        var sturdyWall by remember { mutableStateOf(prefs.sturdyWall) }
+        VisualToggleCard(
+            title = stringResource(R.string.settings_sturdy_wall_title),
+            subtitle = stringResource(R.string.settings_sturdy_wall_subtitle),
+            checked = sturdyWall,
+            onCheckedChange = { on ->
+                prefs.sturdyWall = on
+                sturdyWall = on
+            }
+        )
+    }
+}
+
+/**
+ * What the Glyph Matrix shows and how bright.
+ */
+@Composable
+fun MatrixSettingsScreen(modifier: Modifier) {
+    val context = LocalContext.current
+    val prefs = remember { PreferencesManager(context) }
     val lowerBrightness by produceState(initialValue = prefs.glyphToyLowerBrightness, key1 = prefs) {
         prefs.watchGlyphToyLowerBrightness().collect { value = it }
     }
 
     Column(
-        modifier = modifier.verticalScroll(scrollState),
+        modifier = modifier.verticalScroll(rememberScrollState()).padding(vertical = AppSizes.spacingLarge),
         verticalArrangement = Arrangement.spacedBy(AppSizes.spacingLarge)
     ) {
-        // The hidden setting keeps its own pace and queue, so these are greyed out while it's on
-        val ownPace = !prefs.playWhileInUse
-        SpawnPaceCard(prefs, enabled = ownPace)
-        MaxWaitingCard(prefs, enabled = ownPace)
         IdleDisplayCard(prefs)
+
+        VisualToggleCard(
+            title = stringResource(R.string.settings_graphics_brightness_title),
+            subtitle = stringResource(R.string.settings_graphics_brightness_subtitle),
+            checked = lowerBrightness,
+            onCheckedChange = { enabled -> prefs.glyphToyLowerBrightness = enabled }
+        )
+
+        MatrixProgressCard(prefs)
+
+        Text(
+            text = stringResource(R.string.settings_graphics_note_cycle),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+/**
+ * How Pokémon look in the app and on the home-screen widgets, and the waiting notification.
+ */
+@Composable
+fun AppearanceSettingsScreen(modifier: Modifier) {
+    val context = LocalContext.current
+    val prefs = remember { PreferencesManager(context) }
+    val colorSprites by produceState(initialValue = prefs.colorSprites, key1 = prefs) {
+        prefs.watchColorSprites().collect { value = it }
+    }
+
+    Column(
+        modifier = modifier.verticalScroll(rememberScrollState()).padding(vertical = AppSizes.spacingLarge),
+        verticalArrangement = Arrangement.spacedBy(AppSizes.spacingLarge)
+    ) {
+        SpriteStyleCard(prefs, colorSprites)
 
         var notify by remember { mutableStateOf(prefs.waitingNotification && WaitingNotification.canPost(context)) }
         val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -110,55 +190,30 @@ fun GraphicsSettingsScreen(modifier: Modifier) {
             }
         )
 
+        var tapCry by remember { mutableStateOf(prefs.tapCry) }
         VisualToggleCard(
-            title = stringResource(R.string.settings_graphics_brightness_title),
-            subtitle = stringResource(R.string.settings_graphics_brightness_subtitle),
-            checked = lowerBrightness,
-            onCheckedChange = { enabled -> prefs.glyphToyLowerBrightness = enabled }
-        )
-
-        MatrixProgressCard(prefs)
-
-        // The Phone (4a) Pro catches from the app, where pointing the phone makes no sense
-        if (!GlyphDevice.isPhone4aPro) CompassCard(prefs)
-
-        var sturdyWall by remember { mutableStateOf(prefs.sturdyWall) }
-        VisualToggleCard(
-            title = stringResource(R.string.settings_sturdy_wall_title),
-            subtitle = stringResource(R.string.settings_sturdy_wall_subtitle),
-            checked = sturdyWall,
+            title = stringResource(R.string.settings_tap_cry_title),
+            subtitle = stringResource(R.string.settings_tap_cry_subtitle),
+            checked = tapCry,
             onCheckedChange = { on ->
-                prefs.sturdyWall = on
-                sturdyWall = on
+                prefs.tapCry = on
+                tapCry = on
             }
         )
 
-        Text(
-            text = stringResource(R.string.settings_graphics_note_cycle),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center
-        )
-    }
-}
-
-/**
- * How Pokémon look in the app and on the home-screen widgets.
- */
-@Composable
-fun AppearanceSettingsScreen(modifier: Modifier) {
-    val context = LocalContext.current
-    val prefs = remember { PreferencesManager(context) }
-    val colorSprites by produceState(initialValue = prefs.colorSprites, key1 = prefs) {
-        prefs.watchColorSprites().collect { value = it }
-    }
-
-    Column(
-        modifier = modifier.verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(AppSizes.spacingLarge)
-    ) {
-        SpriteStyleCard(prefs, colorSprites)
+        // On the Phone (4a) Pro the card is always there
+        if (!GlyphDevice.pokeBallMode(prefs)) {
+            var encounterCard by remember { mutableStateOf(prefs.encounterCard) }
+            VisualToggleCard(
+                title = stringResource(R.string.hidden_encounter_card_title),
+                subtitle = stringResource(R.string.hidden_encounter_card_subtitle),
+                checked = encounterCard,
+                onCheckedChange = {
+                    encounterCard = it
+                    prefs.encounterCard = it
+                }
+            )
+        }
 
         WidgetBackgroundCard(prefs)
 
@@ -402,6 +457,19 @@ private fun CompassCard(prefs: PreferencesManager) {
         }
     )
     if (on) {
+        var style by remember { mutableStateOf(prefs.compassStyle) }
+        Row(horizontalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)) {
+            COMPASS_OPTIONS.forEach { (value, label) ->
+                FilterChip(
+                    selected = style == value,
+                    onClick = {
+                        style = value
+                        prefs.compassStyle = value
+                    },
+                    label = { Text(stringResource(label)) }
+                )
+            }
+        }
         OutlinedButton(
             onClick = {
                 if (!PokemonGlyphToyService.previewCompass()) {
@@ -416,6 +484,11 @@ private fun CompassCard(prefs: PreferencesManager) {
         ) { Text(stringResource(R.string.settings_compass_try)) }
     }
 }
+
+private val COMPASS_OPTIONS = listOf(
+    PreferencesManager.COMPASS_ARROW to R.string.settings_compass_style_arrow,
+    PreferencesManager.COMPASS_CHEVRONS to R.string.settings_compass_style_chevrons
+)
 
 private val PROGRESS_OPTIONS = listOf(
     PreferencesManager.PROGRESS_RING to R.string.settings_matrix_progress_ring,

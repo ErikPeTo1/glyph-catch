@@ -12,6 +12,7 @@ import com.nothing.ketchum.GlyphMatrixFrame
 import com.nothing.ketchum.GlyphMatrixManager
 import com.nothing.ketchum.GlyphMatrixObject
 import dev.equalparts.glyph_catch.data.CaughtPokemon
+import dev.equalparts.glyph_catch.data.DayTime
 import dev.equalparts.glyph_catch.data.Eggs
 import dev.equalparts.glyph_catch.data.Forms
 import dev.equalparts.glyph_catch.data.FriendshipDaily
@@ -48,6 +49,7 @@ import dev.equalparts.glyph_catch.util.findLevelEvolutionTarget
 import dev.equalparts.glyph_catch.widget.WidgetUpdater
 import dev.equalparts.glyph_catch.widget.decodeQueue
 import dev.equalparts.glyph_catch.widget.widgetJson
+import java.time.LocalTime
 import java.util.Calendar
 import java.util.Locale
 import kotlin.coroutines.cancellation.CancellationException
@@ -94,6 +96,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
 
     /** Blinks a shiny's dot around the Poké Ball; stopped whenever the matrix changes. */
     private var dotsJob: Job? = null
+    private var reviveJob: Job? = null
     private val lifecycleLogScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
     private lateinit var db: PokemonDatabase
@@ -161,7 +164,8 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
             shinyMultiplier = {
                 val trainer = gameplayContext.trainer
                 EventHelpers.shinyMultiplier(it.id, trainer.catchCounts[it.id] ?: 0, firstShiny = !trainer.hasShiny)
-            }
+            },
+            repelled = gameplayContext.repels(preferencesManager)
         )
         spawnHistory = SpawnHistoryTracker(preferences = preferencesManager, pokemonDao = db.pokemonDao())
         cadenceController = SpawnCadenceController(spawnEngine = spawnEngine, history = spawnHistory)
@@ -236,9 +240,12 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
      */
     override fun performOnServiceConnected(context: Context, glyphMatrixManager: GlyphMatrixManager) {
         logLifecycle("toy_connected")
+        // Read before the hidden catch-up moves it on
+        val lastTickAt = preferencesManager.lastToyTickAt
         runBlocking { HiddenCatchUp.run(applicationContext, fromToy = true) }
         restoreSpawnQueue()
         aodActive = false
+        catchUpSwitchedOff(lastTickAt, preferencesManager.lastToyMinutesOff)
         tick()
         startLocalClock()
     }
@@ -248,6 +255,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
      */
     override fun performOnServiceDisconnected(context: Context) {
         logLifecycle("toy_disconnected")
+        preferencesManager.toyStoppedScreenOff = !getSystemService(PowerManager::class.java).isInteractive
         super.performOnServiceDisconnected(context)
         localClockJob?.cancel()
         localClockJob = null
@@ -294,6 +302,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         preferencesManager.lastToyTickAt = System.currentTimeMillis()
 
         gameplayContext.phone.refresh()
+        preferencesManager.lastToyMinutesOff = gameplayContext.phone.minutesOff
         gameplayContext.trainer.refresh()
         // Stats only count real time without unlocking, even with "play while in use" on
         if (!gameplayContext.phone.isInteractive) {
@@ -303,6 +312,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         coroutineScope?.launch { advanceEggs() }
         // A fossil revived at the lab joins the queue like a hatched egg
         coroutineScope?.launch { reviveFossil() }
+        followRevival()
         coroutineScope?.launch { birchPoochyena() }
         if (!gameplayContext.phone.countsAsAway) spawnHistory.resetAfterScreenOn()
 
@@ -341,6 +351,13 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
             coroutineScope?.launch {
                 applyTrainingExp(minutesOffSnapshot, isBedtimeSnapshot)
             }
+        }
+
+        // Home tells the player when a repel leaves nothing to appear, so they know why
+        val repelOn = preferencesManager.isRepelActive || preferencesManager.isSuperRepelActive
+        val leavesNothing = repelOn && !spawnEngine.hasUnrepelledSpawns()
+        if (leavesNothing != preferencesManager.repelLeavesNothing) {
+            preferencesManager.repelLeavesNothing = leavesNothing
         }
 
         val decision = cadenceController.maybeSpawn(now, spawnContext)
@@ -393,20 +410,33 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
      */
     private val friendshipDaily by lazy { FriendshipDaily(applicationContext) }
 
-    private suspend fun applyTrainingExp(minutesOff: Int, isBedtime: Boolean) {
+    /**
+     * [minutes] above 1 makes up for a switch-off at once, without the interval bonus; [time] is
+     * then when those minutes went by, for evolutions like Espeon and Umbreon.
+     */
+    private suspend fun applyTrainingExp(
+        minutesOff: Int,
+        isBedtime: Boolean,
+        minutes: Int = 1,
+        time: DayTime = DayTime.now()
+    ) {
         val dao = db.pokemonDao()
         val active = dao.getActiveTrainingPartner()
-        val intervalBonus = if (!isBedtime && minutesOff > 0 && minutesOff % TRAINING_EXP_BONUS_INTERVAL_MINUTES == 0) {
-            TRAINING_EXP_BONUS_AMOUNT
-        } else {
-            0
-        }
-        val gainedExp = TRAINING_EXP_PER_MINUTE + intervalBonus
+        val onInterval = minutesOff > 0 && minutesOff % TRAINING_EXP_BONUS_INTERVAL_MINUTES == 0
+        val intervalBonus = if (minutes == 1 && !isBedtime && onInterval) TRAINING_EXP_BONUS_AMOUNT else 0
+        val gainedExp = TRAINING_EXP_PER_MINUTE * minutes + intervalBonus
         active?.let {
-            giveExp(it, gainedExp)
-            if (friendshipDaily.trainMinute(it.id)) dao.addFriendship(it.id, 1)
+            giveExp(it, gainedExp, time)
+            val points = friendshipDaily.trainMinutes(it.id, minutes)
+            if (points > 0) dao.addFriendship(it.id, points)
         }
         creditTeamFriendship(applicationContext, db)
+
+        // At level 100 there are no level ups left to check evolutions on (like Umbreon), so check here
+        (listOfNotNull(active?.id) + preferencesManager.team).distinct()
+            .mapNotNull { dao.getCaughtPokemon(it) }
+            .filter { it.level >= LevelCalculator.MAX_LEVEL }
+            .forEach { maybeTriggerEvolution(it, time) }
 
         // With the Exp. Share on, the rest of the team earns a bit less than the training partner
         val expShare = Item.EXP_SHARE in gameplayContext.trainer.ownedItems && preferencesManager.expShareEnabled
@@ -414,10 +444,57 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         preferencesManager.team
             .filter { it != active?.id }
             .mapNotNull { dao.getCaughtPokemon(it) }
-            .forEach { giveExp(it, gainedExp * EXP_SHARE_PERCENT / 100) }
+            .forEach { giveExp(it, gainedExp * EXP_SHARE_PERCENT / 100, time) }
     }
 
-    private suspend fun giveExp(pokemon: CaughtPokemon, amount: Int) {
+    /**
+     * Nothing OS can switch the toy off for hours, like overnight with a bedtime schedule. If the
+     * phone is still locked when it's back, that time counts as face down: the minute count, sleep,
+     * training, stats and the Pokémon that would have appeared (up to [MAX_SWITCHED_OFF_MINUTES]).
+     */
+    private fun catchUpSwitchedOff(lastTickAt: Long, minutesBefore: Int) {
+        if (lastTickAt == 0L) return
+        val away = ((System.currentTimeMillis() - lastTickAt) / 60_000L).toInt()
+            .coerceAtMost(MAX_SWITCHED_OFF_MINUTES)
+        if (away < MIN_SWITCHED_OFF_MINUTES) return
+        if (!gameplayContext.phone.resumeAfterSwitchedOff(minutesBefore, away)) return
+
+        val minutesOff = gameplayContext.phone.minutesOff
+        val isBedtime = gameplayContext.sleep.isBedtime
+        preferencesManager.lastToyMinutesOff = minutesOff
+        preferencesManager.dailyStats.add(Stat.MINUTES, away)
+        gameplayContext.trainer.refresh()
+        // Evolutions by time of day go by the middle of the time away, not by when the toy is back
+        val middle = DayTime.at(LocalTime.now().minusMinutes(away / 2L))
+        runBlocking { applyTrainingExp(minutesOff, isBedtime, minutes = away, time = middle) }
+
+        // The hidden "play while in use" setting has its own catch-up for Pokémon
+        var spawned = 0
+        if (!preferencesManager.playWhileInUse) {
+            val incense = gameplayContext.trainer.isUsingItem(Item.INCENSE)
+            val every = AVERAGE_SPAWN_MINUTES * preferencesManager.spawnPace.factor / (if (incense) 2 else 1)
+            repeat((away / every).toInt()) {
+                val spawn = spawnEngine.spawn(minutesOff)
+                if (runBlocking { isRepelled(spawn, preferencesManager, db) }) return@repeat
+                addToQueue(spawn.copy(form = Forms.formFor(spawn.pokemon.id, gameplayContext.formConditions())))
+                spawned++
+            }
+        }
+
+        val snapshot = currentDebugSnapshot()
+        coroutineScope?.launch {
+            debugCapture.log("switched_off_catch_up", snapshot) {
+                buildJsonObject {
+                    put("minutesAway", JsonPrimitive(away))
+                    put("minutesOff", JsonPrimitive(minutesOff))
+                    put("spawned", JsonPrimitive(spawned))
+                    put("hasSleepBonus", JsonPrimitive(gameplayContext.sleep.hasSleepBonus))
+                }
+            }
+        }
+    }
+
+    private suspend fun giveExp(pokemon: CaughtPokemon, amount: Int, time: DayTime) {
         val exp = FriendshipRules.withExpBonus(pokemon.friendship, amount)
         val result = LevelCalculator.expResult(pokemon.level, pokemon.exp, exp) ?: return
         db.pokemonDao().updateTrainingProgress(pokemon.id, result.exp, result.level)
@@ -426,16 +503,16 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
             val friendship = FriendshipRules.afterLevelUps(pokemon.friendship, levels)
             db.pokemonDao().updateFriendship(pokemon.id, friendship)
             preferencesManager.dailyStats.add(Stat.LEVELS, levels)
-            maybeTriggerEvolution(pokemon.copy(level = result.level, exp = result.exp, friendship = friendship))
+            maybeTriggerEvolution(pokemon.copy(level = result.level, exp = result.exp, friendship = friendship), time)
         }
     }
 
     /**
      * Called when a Pokémon levels up to trigger an evolution when needed.
      */
-    private suspend fun maybeTriggerEvolution(pokemon: CaughtPokemon) {
+    private suspend fun maybeTriggerEvolution(pokemon: CaughtPokemon, time: DayTime) {
         val species = Pokemon[pokemon.speciesId] ?: return
-        val target = findLevelEvolutionTarget(pokemon) ?: return
+        val target = findLevelEvolutionTarget(pokemon, time) ?: return
         val registered = db.pokemonDao().evolveCaught(pokemon, target.id, pokemon.level, pokemon.exp)
         preferencesManager.dailyStats.add(Stat.EVOLUTIONS)
         preferencesManager.dailyStats.add(Stat.NEW_SPECIES, registered)
@@ -468,6 +545,31 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
             )
         }
         withContext(Dispatchers.Main) { updateGlyphMatrix() }
+    }
+
+    /**
+     * Between minute ticks, fills the ring LED by LED and brings the fossil out as soon as it's ready, so a
+     * Max Revive's two minutes don't show as two jumps.
+     */
+    private fun followRevival() {
+        if (reviveJob?.isActive == true || !Revival.isReviving(preferencesManager)) return
+        reviveJob = coroutineScope?.launch {
+            val leds = ProgressRing.ring(GLYPH_MATRIX_SIZE).size
+            while (Revival.isReviving(preferencesManager)) {
+                val readyAt = preferencesManager.reviveReadyAt
+                val left = readyAt - System.currentTimeMillis()
+                if (left <= 0) {
+                    reviveFossil()
+                    break
+                }
+                val step = ((readyAt - preferencesManager.reviveStartedAt) / leds).coerceIn(1_000L, 60_000L)
+                delay(minOf(step, left))
+                // The ring only shows with the clock, never over a Pokémon
+                if (synchronized(spawnQueue) { spawnQueue.isEmpty() }) {
+                    withContext(Dispatchers.Main) { updateGlyphMatrix() }
+                }
+            }
+        }
     }
 
     private suspend fun reviveFossil() {
@@ -516,7 +618,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
                 if (indexToRemove != -1) {
                     removed = spawnQueue.removeAt(indexToRemove)
                     Log.d(TAG, "Removed ${removed.pokemon.name} from queue (not special)")
-                } else {
+                } else if (spawn.pool.name !in ALWAYS_JOIN_POOLS) {
                     Log.d(TAG, "Queue full of special spawns, not adding ${spawn.pokemon.name}")
                     return
                 }
@@ -593,7 +695,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
             val frame = if (compass.aligned) {
                 frameFactory.renderPokeBallFrame(inverted = false)
             } else {
-                CompassMath.arrowFrame(GLYPH_MATRIX_SIZE, compass.relative)
+                compassFrame()
             }
             glyphMatrixManager?.setMatrixFrame(
                 brightnessFactor?.let { frameFactory.adjustBrightness(frame, it) } ?: frame
@@ -604,7 +706,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         if (currentSpawn != null && displayedSpawn === currentSpawn && usesCompass(currentSpawn)) {
             compass.start()
             if (!compass.aligned) {
-                val frame = CompassMath.arrowFrame(GLYPH_MATRIX_SIZE, compass.relative)
+                val frame = compassFrame()
                 glyphMatrixManager?.setMatrixFrame(
                     brightnessFactor?.let { frameFactory.adjustBrightness(frame, it) } ?: frame
                 )
@@ -630,6 +732,12 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
                         }
                     )
                 } else {
+                    // Shown without the flash, but shown all the same: a legendary hides now too
+                    displayedSpawn = currentSpawn
+                    if (usesCompass(currentSpawn)) {
+                        updateGlyphMatrix()
+                        return
+                    }
                     showPokemon(currentSpawn, brightnessFactor)
                 }
             } else {
@@ -812,10 +920,18 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
                 }
             }
             if (currentSpawn != null) {
-                if (usesCompass(currentSpawn) && !compass.aligned) return@launch
+                // Only while the arrow is up: a legendary the compass never got to hide can't get stuck
+                val hiding = usesCompass(currentSpawn) && displayedSpawn === currentSpawn && compass.isRunning
+                if (hiding && !compass.aligned) return@launch
                 catchPokemon(currentSpawn)
             }
         }
+    }
+
+    /** What the matrix shows while a legendary hides, in the style the player chose. */
+    private fun compassFrame(): IntArray = when (preferencesManager.compassStyle) {
+        PreferencesManager.COMPASS_CHEVRONS -> CompassMath.chevronFrame(GLYPH_MATRIX_SIZE, compass.relative)
+        else -> CompassMath.bigArrowFrame(GLYPH_MATRIX_SIZE, compass.relative)
     }
 
     /** Legendaries hide around you on phones that catch with the button, if the player wants. */
@@ -1073,6 +1189,9 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
 
         private const val HIDDEN_MAX_QUEUE_SIZE = 15
 
+        /** Already taken out of the incubator, the lab or Birch's call: they join even a full queue, or they're lost. */
+        private val ALWAYS_JOIN_POOLS = setOf(Eggs.POOL_NAME, Mining.FOSSIL_POOL, BIRCH_POOL)
+
         /** The hidden "play while in use" setting brings more Pokémon, so more can wait. */
         fun maxQueueSize(preferences: PreferencesManager): Int =
             if (preferences.playWhileInUse) HIDDEN_MAX_QUEUE_SIZE else preferences.maxWaiting
@@ -1089,6 +1208,18 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
             context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit {
                 putString(PREFS_KEY_SPAWN_QUEUE, widgetJson.encodeToString(queue))
             }
+        }
+
+        /** Empties the queue, saved and running, so an imported save doesn't bring the old one's Pokémon. */
+        fun clearQueue(context: Context) {
+            instance?.let { service ->
+                synchronized(service.spawnQueue) {
+                    service.spawnQueue.clear()
+                    service.displayedSpawn = null
+                }
+                service.spawnHistory.updateActiveQueue(emptyList())
+            }
+            writeSavedQueue(context, emptyList())
         }
 
         /** The Pokémon waiting on the Glyph Matrix, as last saved. */
@@ -1180,5 +1311,12 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         private const val TRAINING_EXP_BONUS_INTERVAL_MINUTES = 20
         private const val TRAINING_EXP_BONUS_AMOUNT = 90
         private const val EXP_SHARE_PERCENT = 67
+
+        /** Shorter gaps are just the toy restarting; longer ones count up to 12 h. */
+        private const val MIN_SWITCHED_OFF_MINUTES = 5
+        private const val MAX_SWITCHED_OFF_MINUTES = 12 * 60
+
+        /** Roughly how often a Pokémon appears at the usual pace (see SpawnCadenceController). */
+        private const val AVERAGE_SPAWN_MINUTES = 25.0
     }
 }

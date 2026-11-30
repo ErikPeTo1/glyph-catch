@@ -69,7 +69,14 @@ internal object CatchRecorder {
         db.pokemonDao().insert(caught)
         db.pokemonDao().recordPokedexEntry(speciesId, spawn.isShiny, spawn.form)
         preferences.addCatch(speciesId)
-        if (spawn.isShiny) preferences.resetShinyChain(speciesId)
+        if (spawn.isShiny) {
+            preferences.resetShinyChain(speciesId)
+        } else if ((db.inventoryDao().getItem(Item.POKE_RADAR.ordinal)?.quantity ?: 0) > 0 &&
+            preferences.isItemOn(Item.POKE_RADAR)
+        ) {
+            // The Poké Radar: each catch counts twice towards the shiny chain
+            preferences.extendShinyChain(speciesId)
+        }
         // Catching the Poochyena that chased him: Birch calls back to say thanks
         if (spawn.poolName == BIRCH_POOL) preferences.birchThanksPending = true
 
@@ -106,7 +113,13 @@ internal object CatchRecorder {
         canSpawn: (Int) -> Boolean,
         onAward: suspend (Item, String) -> Unit
     ) {
-        if (Random.nextDouble() < Eggs.DROP_CHANCE) {
+        val owned = db.inventoryDao().getAllItems().filter {
+            it.quantity > 0
+        }.mapNotNull { Item.entries.getOrNull(it.itemId) }.filter { preferences.isItemOn(it) }
+        // The Itemfinder doubles what turns up by chance; the Oval Charm, the Eggs
+        val finds = if (Item.ITEMFINDER in owned) 2 else 1
+        val eggs = if (Item.OVAL_CHARM in owned) 2 else 1
+        if (Random.nextDouble() < Eggs.DROP_CHANCE * eggs) {
             // With a full incubator (or no baby from an open region), the egg becomes a Rare Candy
             val egg = Eggs.newEgg(allowed = canSpawn)
             if (egg != null && db.eggDao().countEggs() < Eggs.MAX_EGGS) {
@@ -116,12 +129,12 @@ internal object CatchRecorder {
             }
         }
 
-        if (Random.nextDouble() < INCENSE_DROP_CHANCE) {
+        if (Random.nextDouble() < INCENSE_DROP_CHANCE * finds) {
             grant(db, Item.INCENSE)
             onAward(Item.INCENSE, "chance")
         }
 
-        if (Random.nextDouble() < EVOLUTION_STONE_DROP_CHANCE) {
+        if (Random.nextDouble() < EVOLUTION_STONE_DROP_CHANCE * finds) {
             val stone = EVOLUTION_STONES.random()
             grant(db, stone)
             onAward(stone, "stone")
@@ -134,7 +147,7 @@ internal object CatchRecorder {
 
         val totalCaught = db.pokemonDao().getTotalCaughtCount() + preferences.releasedCount
         val linkingCordGuaranteed = totalCaught > 0 && totalCaught % LINKING_CORD_MILESTONE == 0
-        if (linkingCordGuaranteed || Random.nextDouble() < LINKING_CORD_DROP_CHANCE) {
+        if (linkingCordGuaranteed || Random.nextDouble() < LINKING_CORD_DROP_CHANCE * finds) {
             grant(db, Item.LINKING_CORD)
             onAward(Item.LINKING_CORD, if (linkingCordGuaranteed) "milestone" else "chance")
         }

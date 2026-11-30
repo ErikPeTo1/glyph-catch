@@ -47,14 +47,25 @@ import java.time.format.FormatStyle
 fun SettingsSectionList(modifier: Modifier, onSectionSelected: (SettingsDestination) -> Unit) {
     val scrollState = rememberScrollState()
     val context = LocalContext.current
-    val preferences = remember { PreferencesManager(context) }
     val hasNewWallpaper by produceState(false) { value = Achievements.refresh(context).unseen.isNotEmpty() }
-    val uriHandler = LocalUriHandler.current
-
     Column(
-        modifier = modifier.verticalScroll(scrollState),
+        modifier = modifier.verticalScroll(scrollState).padding(vertical = AppSizes.spacingLarge),
         verticalArrangement = Arrangement.spacedBy(AppSizes.spacingLarge)
     ) {
+        SettingsSectionCard(
+            icon = R.drawable.ic_settings_game,
+            title = stringResource(R.string.settings_game_title),
+            description = stringResource(R.string.settings_section_game_description),
+            onClick = { onSectionSelected(SettingsDestination.Game) }
+        )
+
+        SettingsSectionCard(
+            icon = R.drawable.ic_settings_lightbulb,
+            title = stringResource(R.string.settings_graphics_title),
+            description = stringResource(R.string.settings_section_toy_description),
+            onClick = { onSectionSelected(SettingsDestination.Matrix) }
+        )
+
         SettingsSectionCard(
             icon = R.drawable.ic_settings_palette,
             title = stringResource(R.string.settings_appearance_title),
@@ -67,27 +78,6 @@ fun SettingsSectionList(modifier: Modifier, onSectionSelected: (SettingsDestinat
         )
 
         SettingsSectionCard(
-            icon = R.drawable.ic_settings_lightbulb,
-            title = stringResource(R.string.settings_graphics_title),
-            description = stringResource(R.string.settings_section_toy_description),
-            onClick = { onSectionSelected(SettingsDestination.Graphics) }
-        )
-
-        SettingsSectionCard(
-            icon = R.drawable.ic_settings_wb_sunny,
-            title = stringResource(R.string.settings_weather_title),
-            description = weatherSummary(preferences),
-            onClick = { onSectionSelected(SettingsDestination.Weather) }
-        )
-
-        SettingsSectionCard(
-            icon = R.drawable.ic_settings_bedtime,
-            title = stringResource(R.string.settings_sleep_title),
-            description = stringResource(R.string.settings_summary_sleep, bedtimeText(preferences.bedtimeMinutes)),
-            onClick = { onSectionSelected(SettingsDestination.Sleep) }
-        )
-
-        SettingsSectionCard(
             icon = R.drawable.ic_settings_backup,
             title = stringResource(R.string.settings_backup_title),
             description = stringResource(R.string.settings_section_backup_description),
@@ -95,43 +85,35 @@ fun SettingsSectionList(modifier: Modifier, onSectionSelected: (SettingsDestinat
         )
 
         SettingsSectionCard(
-            icon = R.drawable.ic_settings_bug_report,
-            title = stringResource(R.string.settings_debug_title),
-            description = stringResource(R.string.settings_section_report_description),
-            onClick = { onSectionSelected(SettingsDestination.Debug) }
-        )
-
-        SettingsSectionCard(
             icon = R.drawable.ic_settings_forum,
-            title = stringResource(R.string.settings_forum_title),
-            description = stringResource(R.string.settings_forum_description),
-            onClick = { uriHandler.openUri(FORUM_URL) }
+            title = stringResource(R.string.settings_community_title),
+            description = stringResource(R.string.settings_section_community_description),
+            onClick = { onSectionSelected(SettingsDestination.Community) }
         )
 
-        VersionAndHiddenSettings(onOpen = { onSectionSelected(SettingsDestination.Hidden) })
+        if (remember { PreferencesManager(context).hiddenSettingsUnlocked }) {
+            SettingsSectionCard(
+                icon = R.drawable.ic_lock,
+                title = stringResource(R.string.hidden_settings_title),
+                description = stringResource(R.string.hidden_settings_description),
+                onClick = { onSectionSelected(SettingsDestination.Hidden) }
+            )
+        }
     }
 }
 
 /**
- * The version number. Tapping it seven times reveals the hidden settings.
+ * The version number, at the end of Community. Tapping it seven times reveals the hidden
+ * settings, which then show up in the list of sections.
  */
 @Composable
-private fun VersionAndHiddenSettings(onOpen: () -> Unit) {
+private fun VersionText() {
     val context = LocalContext.current
     val preferences = remember { PreferencesManager(context) }
     var unlocked by remember { mutableStateOf(preferences.hiddenSettingsUnlocked) }
     var taps by remember { mutableIntStateOf(0) }
     val version = remember {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
-    }
-
-    if (unlocked) {
-        SettingsSectionCard(
-            icon = R.drawable.ic_lock,
-            title = stringResource(R.string.hidden_settings_title),
-            description = stringResource(R.string.hidden_settings_description),
-            onClick = onOpen
-        )
     }
 
     Text(
@@ -159,21 +141,48 @@ private const val HIDDEN_SETTINGS_TAPS = 7
 /** The Glyph Catch thread in the Nothing Community, where players already talk to the developer. */
 private const val FORUM_URL = "https://nothing.community/d/64460"
 
+/** The README's thanks to everyone who helped with code, ideas or reports. */
+private const val THANKS_URL = "https://github.com/ErikPeTo1/glyph-catch#contributors"
+
+/** The forum thread and the thanks to the people who shaped Glyph Catch. */
 @Composable
-private fun weatherSummary(preferences: PreferencesManager): String {
+fun CommunitySettingsScreen(modifier: Modifier) {
+    val uriHandler = LocalUriHandler.current
+    Column(
+        modifier = modifier.verticalScroll(rememberScrollState()).padding(vertical = AppSizes.spacingLarge),
+        verticalArrangement = Arrangement.spacedBy(AppSizes.spacingLarge)
+    ) {
+        SettingsSectionCard(
+            icon = R.drawable.ic_settings_forum,
+            title = stringResource(R.string.settings_forum_title),
+            description = stringResource(R.string.settings_forum_description),
+            onClick = { uriHandler.openUri(FORUM_URL) }
+        )
+        SettingsSectionCard(
+            icon = R.drawable.ic_settings_favorite,
+            title = stringResource(R.string.settings_thanks_title),
+            description = stringResource(R.string.settings_thanks_description),
+            onClick = { uriHandler.openUri(THANKS_URL) }
+        )
+        VersionText()
+    }
+}
+
+@Composable
+internal fun weatherSummary(preferences: PreferencesManager): String {
     val city = preferences.weatherLocationName
-    return if (preferences.useOpenWeatherMap && !city.isNullOrBlank()) {
+    return if (preferences.useLiveWeather && !city.isNullOrBlank()) {
         stringResource(R.string.settings_summary_weather_live, city)
     } else {
         stringResource(R.string.settings_weather_provider_random)
     }
 }
 
-private fun bedtimeText(minutes: Int): String =
+internal fun bedtimeText(minutes: Int): String =
     LocalTime.of(minutes / 60, minutes % 60).format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
 
 @Composable
-private fun SettingsSectionCard(@DrawableRes icon: Int, title: String, description: String, onClick: () -> Unit) {
+internal fun SettingsSectionCard(@DrawableRes icon: Int, title: String, description: String, onClick: () -> Unit) {
     AppCard(
         modifier = Modifier.fillMaxWidth(),
         onClick = onClick

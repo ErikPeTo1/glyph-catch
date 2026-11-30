@@ -1,5 +1,6 @@
 package dev.equalparts.glyph_catch.gameplay.spawner.models
 
+import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.gameplay.spawner.GameplayContext
 import kotlin.math.min
 import kotlin.time.Duration
@@ -7,7 +8,11 @@ import kotlin.time.Duration.Companion.ZERO
 
 class SpawnScaling(private val minutesProvider: () -> Int, private val sleepBonusProvider: () -> Boolean) {
     constructor(context: GameplayContext) : this(
-        minutesProvider = { context.phone.minutesOffOutsideBedtime },
+        // The Radio Card's Pokémon March: rare Pokémon come a quarter sooner
+        minutesProvider = {
+            val minutes = context.phone.minutesOffOutsideBedtime
+            if (Item.RADIO_CARD in context.trainer.ownedItems) minutes * 5 / 4 else minutes
+        },
         sleepBonusProvider = { context.sleep.hasSleepBonus }
     )
 

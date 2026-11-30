@@ -37,10 +37,12 @@ import dev.equalparts.glyph_catch.data.LURES
 import dev.equalparts.glyph_catch.data.LegendaryItems
 import dev.equalparts.glyph_catch.data.PokemonDatabase
 import dev.equalparts.glyph_catch.data.PreferencesManager
+import dev.equalparts.glyph_catch.data.REGION_REWARDS
 import dev.equalparts.glyph_catch.data.Region
 import dev.equalparts.glyph_catch.data.descriptionRes
 import dev.equalparts.glyph_catch.data.effectDurationMinutes
 import dev.equalparts.glyph_catch.data.isFossil
+import dev.equalparts.glyph_catch.data.isHoldable
 import dev.equalparts.glyph_catch.data.isKeyItem
 import dev.equalparts.glyph_catch.data.isUsedUp
 import dev.equalparts.glyph_catch.data.nameRes
@@ -94,10 +96,21 @@ fun InventoryItemContent(
             subtitle = stringResource(R.string.item_exp_share_toggle_subtitle),
             initial = preferencesManager.expShareEnabled
         ) { on -> preferencesManager.expShareEnabled = on }
+        item in REGION_REWARDS.values -> KeyItemToggleCard(
+            label = stringResource(R.string.item_reward_toggle_label),
+            subtitle = stringResource(R.string.item_reward_toggle_subtitle),
+            initial = preferencesManager.isItemOn(item)
+        ) { on -> preferencesManager.setItemOn(item, on) }
         item.isKeyItem -> Unit
         // Fossils and the Max Revive are taken to Ada in the Pokégear, not used on a Pokémon
-        item.isFossil || item == Item.MAX_REVIVE -> Unit
-        else -> UseOnPokemonButton(name, quantity) { onSelectPokemonClick(item) }
+        item.isFossil || item == Item.MAX_REVIVE || item == Item.REVIVE -> Unit
+        else -> UseOnPokemonButton(
+            stringResource(
+                if (item.isHoldable) R.string.held_give_bag_button else R.string.inventory_item_use_on_pokemon_button,
+                name
+            ),
+            quantity
+        ) { onSelectPokemonClick(item) }
     }
 }
 
@@ -256,13 +269,13 @@ private fun RepelToggleCard(preferencesManager: PreferencesManager) {
 }
 
 @Composable
-private fun UseOnPokemonButton(itemName: String, quantity: Int, onClick: () -> Unit) {
+private fun UseOnPokemonButton(label: String, quantity: Int, onClick: () -> Unit) {
     Button(
         onClick = onClick,
         enabled = quantity > 0,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Text(stringResource(R.string.inventory_item_use_on_pokemon_button, itemName))
+        Text(label)
     }
 }
 

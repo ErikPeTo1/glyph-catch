@@ -1,5 +1,7 @@
 package dev.equalparts.glyph_catch.navigation
 
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -23,10 +25,10 @@ import dev.equalparts.glyph_catch.screens.MissionsScreen
 import dev.equalparts.glyph_catch.screens.PokedexEntryScreen
 import dev.equalparts.glyph_catch.screens.PokedexScreen
 import dev.equalparts.glyph_catch.screens.PokemonSelectionScreen
-import dev.equalparts.glyph_catch.screens.RumorsScreen
 import dev.equalparts.glyph_catch.screens.SettingsScreen
 import dev.equalparts.glyph_catch.screens.StatsScreen
 import dev.equalparts.glyph_catch.screens.inventory.InventoryItemDetailScreen
+import dev.equalparts.glyph_catch.screens.inventory.ItemBrowse
 import dev.equalparts.glyph_catch.screens.professor.MiningScreen
 import dev.equalparts.glyph_catch.screens.professor.PokegearScreen
 import dev.equalparts.glyph_catch.util.TrainerTipsProvider
@@ -100,8 +102,7 @@ fun AppNavigationGraph(navController: NavHostController, db: PokemonDatabase) {
         composable(AppScreen.Pokedex.route) {
             PokedexScreen(
                 db = db,
-                onPokemonClick = { speciesId -> navController.navigate("pokedex/entry/$speciesId") },
-                onRumorsClick = { navController.navigate("pokedex/rumors") }
+                onPokemonClick = { speciesId -> navController.navigate("pokedex/entry/$speciesId") }
             )
         }
         composable(
@@ -114,9 +115,6 @@ fun AppNavigationGraph(navController: NavHostController, db: PokemonDatabase) {
                 onSeeInPc = { navController.navigateToPokemon(it) },
                 onNavigateUp = { navController.navigateUp() }
             )
-        }
-        composable("pokedex/rumors") {
-            RumorsScreen(db = db, onBackClick = { navController.navigateUp() })
         }
         composable(
             route = AppScreen.Caught.route,
@@ -174,7 +172,23 @@ fun AppNavigationGraph(navController: NavHostController, db: PokemonDatabase) {
                 navArgument("itemId") {
                     type = NavType.IntType
                 }
-            )
+            ),
+            // Swiping from one item to the next slides sideways, like the Pokémon details;
+            // coming from the Bag keeps the usual transition
+            enterTransition = {
+                if (initialState.destination.route == targetState.destination.route) {
+                    slideInHorizontally { it * ItemBrowse.lastDirection }
+                } else {
+                    null
+                }
+            },
+            exitTransition = {
+                if (initialState.destination.route == targetState.destination.route) {
+                    slideOutHorizontally { -it * ItemBrowse.lastDirection }
+                } else {
+                    null
+                }
+            }
         ) { backStackEntry ->
             val itemId = backStackEntry.arguments?.getInt("itemId") ?: return@composable
             val selectedPokemonIdFlow = remember(backStackEntry) {
@@ -197,6 +211,12 @@ fun AppNavigationGraph(navController: NavHostController, db: PokemonDatabase) {
                 },
                 onItemGone = {
                     if (navController.currentBackStackEntry == backStackEntry) navController.navigateUp()
+                },
+                onBrowse = { next ->
+                    // In place of this one, so Back still goes straight to the Bag
+                    navController.navigate("inventory/detail/$next") {
+                        popUpTo(backStackEntry.destination.id) { inclusive = true }
+                    }
                 },
                 onBackClick = { navController.navigateUp() }
             )

@@ -89,6 +89,13 @@ fun Item.nameRes(): Int = when (this) {
     Item.COVER_FOSSIL -> R.string.item_cover_fossil_name
     Item.PLUME_FOSSIL -> R.string.item_plume_fossil_name
     Item.MAX_REVIVE -> R.string.item_max_revive_name
+    Item.REVIVE -> R.string.item_revive_name
+    Item.LEFTOVERS -> R.string.item_leftovers_name
+    Item.ITEMFINDER -> R.string.item_itemfinder_name
+    Item.RADIO_CARD -> R.string.item_radio_card_name
+    Item.MACH_BIKE -> R.string.item_mach_bike_name
+    Item.POKE_RADAR -> R.string.item_poke_radar_name
+    Item.OVAL_CHARM -> R.string.item_oval_charm_name
 }
 
 @StringRes
@@ -141,6 +148,13 @@ fun Item.descriptionRes(): Int = when (this) {
     Item.HELIX_FOSSIL, Item.DOME_FOSSIL, Item.OLD_AMBER, Item.ROOT_FOSSIL, Item.CLAW_FOSSIL,
     Item.SKULL_FOSSIL, Item.ARMOR_FOSSIL, Item.COVER_FOSSIL, Item.PLUME_FOSSIL -> R.string.item_fossil_description
     Item.MAX_REVIVE -> R.string.item_max_revive_description
+    Item.REVIVE -> R.string.item_revive_description
+    Item.LEFTOVERS -> R.string.item_leftovers_description
+    Item.ITEMFINDER -> R.string.item_itemfinder_description
+    Item.RADIO_CARD -> R.string.item_radio_card_description
+    Item.MACH_BIKE -> R.string.item_mach_bike_description
+    Item.POKE_RADAR -> R.string.item_poke_radar_description
+    Item.OVAL_CHARM -> R.string.item_oval_charm_description
 }
 
 /** The fossil each Pokémon is revived from, by the region it belongs to. */
@@ -158,6 +172,20 @@ val FOSSILS: Map<Item, Int> = mapOf(
 
 val Item.isFossil: Boolean get() = this in FOSSILS
 
+/** Items a Pokémon can hold, one at a time: given like any item, taken back from its details. */
+val HOLDABLE_ITEMS = listOf(Item.LEFTOVERS)
+
+val Item.isHoldable: Boolean get() = this in HOLDABLE_ITEMS
+
+/** What each professor gives for completing their regional Pokédex, one item from each generation. */
+val REGION_REWARDS: Map<Region, Item> = linkedMapOf(
+    Region.KANTO to Item.ITEMFINDER,
+    Region.JOHTO to Item.RADIO_CARD,
+    Region.HOENN to Item.MACH_BIKE,
+    Region.SINNOH to Item.POKE_RADAR,
+    Region.UNOVA to Item.OVAL_CHARM
+)
+
 fun Item.effectDurationMinutes(): Int? = when (this) {
     Item.OLD_ROD, Item.GOOD_ROD, Item.SUPER_ROD, Item.HONEY, Item.INCENSE -> SUPER_ROD_DURATION_MINUTES
     else -> null
@@ -166,10 +194,10 @@ fun Item.effectDurationMinutes(): Int? = when (this) {
 /** The Bag's pockets, like in the main games, in the order they're shown. */
 enum class BagPocket(@StringRes val label: Int) {
     EVOLUTION(R.string.bag_pocket_evolution),
-    ENCOUNTERS(R.string.bag_pocket_encounters),
+    ACTIVE(R.string.bag_pocket_encounters),
     FOSSILS(R.string.bag_pocket_fossils),
-    PASSIVE(R.string.bag_pocket_passive),
-    KEY_ITEMS(R.string.bag_pocket_key)
+    HELD(R.string.bag_pocket_held),
+    PASSIVE(R.string.bag_pocket_passive)
 }
 
 /**
@@ -178,16 +206,24 @@ enum class BagPocket(@StringRes val label: Int) {
  */
 val BAG_ORDER: List<Pair<BagPocket, List<Item>>> = listOf(
     BagPocket.EVOLUTION to EVOLUTION_STONES + listOf(Item.LINKING_CORD, Item.RARE_CANDY),
-    BagPocket.ENCOUNTERS to FISHING_RODS + listOf(Item.HONEY, Item.INCENSE, Item.REPEL, Item.SUPER_REPEL),
+    // Everything that can be switched on and off; the Town Map picks the regions Pokémon come from
+    BagPocket.ACTIVE to FISHING_RODS + listOf(
+        Item.HONEY,
+        Item.INCENSE,
+        Item.REPEL,
+        Item.SUPER_REPEL,
+        Item.TOWN_MAP,
+        Item.SHINY_CHARM,
+        Item.EXP_SHARE
+    ) + REGION_REWARDS.values,
     BagPocket.FOSSILS to listOf(
         Item.HELIX_FOSSIL, Item.DOME_FOSSIL, Item.OLD_AMBER, Item.ROOT_FOSSIL, Item.CLAW_FOSSIL,
-        Item.SKULL_FOSSIL, Item.ARMOR_FOSSIL, Item.COVER_FOSSIL, Item.PLUME_FOSSIL, Item.MAX_REVIVE
+        Item.SKULL_FOSSIL, Item.ARMOR_FOSSIL, Item.COVER_FOSSIL, Item.PLUME_FOSSIL, Item.REVIVE, Item.MAX_REVIVE
     ),
-    // Work on their own and can be switched on and off
-    BagPocket.PASSIVE to listOf(Item.SHINY_CHARM, Item.EXP_SHARE),
-    BagPocket.KEY_ITEMS to listOf(
+    BagPocket.HELD to HOLDABLE_ITEMS,
+    // Unlock something for good and can't be switched off: the Pokédexes and the legendaries' items
+    BagPocket.PASSIVE to listOf(
         Item.POKEDEX_KANTO, Item.POKEDEX_JOHTO, Item.POKEDEX_HOENN, Item.POKEDEX_SINNOH, Item.POKEDEX_UNOVA,
-        Item.TOWN_MAP,
         Item.OLD_SEA_MAP,
         Item.TIDAL_BELL, Item.CLEAR_BELL,
         Item.EON_TICKET, Item.BLUE_ORB, Item.RED_ORB, Item.JADE_ORB, Item.METEORITE,

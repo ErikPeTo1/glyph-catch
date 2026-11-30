@@ -54,8 +54,10 @@ import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.Professor
 import dev.equalparts.glyph_catch.data.ProfessorEvent
+import dev.equalparts.glyph_catch.data.REGION_REWARDS
 import dev.equalparts.glyph_catch.data.Region
 import dev.equalparts.glyph_catch.data.Rumors
+import dev.equalparts.glyph_catch.data.descriptionRes
 import dev.equalparts.glyph_catch.data.displayName
 import dev.equalparts.glyph_catch.data.nameRes
 import dev.equalparts.glyph_catch.ndotFontFamily
@@ -529,6 +531,28 @@ object ProfessorScripts {
                     add(DialoguePage(context.getString(R.string.professor_number)))
                 }
             }
+            ProfessorEvent.FriendshipTip -> listOf(
+                DialoguePage(context.getString(R.string.oak_friendship_1)),
+                DialoguePage(context.getString(R.string.oak_friendship_2)),
+                DialoguePage(context.getString(R.string.oak_friendship_3)),
+                DialoguePage(context.getString(R.string.oak_friendship_4)),
+                DialoguePage(context.getString(R.string.oak_friendship_5), gift = Item.LEFTOVERS),
+                DialoguePage(context.getString(R.string.oak_friendship_6))
+            )
+            is ProfessorEvent.RegionComplete -> {
+                val reward = REGION_REWARDS.getValue(event.region)
+                listOf(
+                    DialoguePage(
+                        context.getString(R.string.region_complete_1, context.getString(event.region.nameRes))
+                    ),
+                    DialoguePage(
+                        context.getString(R.string.region_complete_2, context.getString(reward.nameRes())),
+                        gift = reward
+                    ),
+                    DialoguePage(context.getString(reward.descriptionRes())),
+                    DialoguePage(context.getString(R.string.region_complete_3))
+                )
+            }
             ProfessorEvent.ShinyCharm -> listOf(
                 DialoguePage(context.getString(R.string.oak_charm_1, pokedexCount)),
                 DialoguePage(context.getString(R.string.oak_charm_2), gift = Item.SHINY_CHARM),
@@ -603,12 +627,13 @@ object ProfessorScripts {
 
     /**
      * A Pokégear call: how the regional Pokédex is going and, if there is one, a rumor.
-     * Rumors take turns so every call tells a different one.
+     * Rumors take turns so every call tells a different one, skipping what's already in the PC.
      */
     fun call(
         context: Context,
         professor: Professor,
         pokedexIds: Set<Int>,
+        inBox: Set<Int>,
         preferences: PreferencesManager,
         owned: Set<Item>
     ): List<DialoguePage> {
@@ -622,13 +647,16 @@ object ProfessorScripts {
             else -> R.string.call_eval_low
         }
         val progress = preferences.regionPath(owned).progress(region, pokedexIds.size)
-        val rumors = Rumors.all.filter { Region.of(it.speciesId) == region && progress >= it.unlockAt }
+        val heard = Rumors.all.filter { Region.of(it.speciesId) == region && progress >= it.unlockAt }
+        val rumors = heard.filter { it.speciesId !in inBox }
         return buildList {
             add(DialoguePage(context.getString(R.string.call_hello, context.getString(professor.nameRes))))
             add(DialoguePage(context.getString(R.string.call_progress, caught, region.size, regionName)))
             add(DialoguePage(context.getString(evaluation)))
-            if (rumors.isEmpty()) {
+            if (heard.isEmpty()) {
                 add(DialoguePage(context.getString(R.string.call_no_rumor)))
+            } else if (rumors.isEmpty()) {
+                add(DialoguePage(context.getString(R.string.call_rumors_done)))
             } else {
                 val rumor = rumors[preferences.nextRumorTurn(professor.name) % rumors.size]
                 add(DialoguePage(context.getString(R.string.call_rumor)))

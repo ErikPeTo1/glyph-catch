@@ -25,9 +25,11 @@ import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.ndotFontFamily
 import dev.equalparts.glyph_catch.screens.settings.AppearanceSettingsScreen
 import dev.equalparts.glyph_catch.screens.settings.BackupSettingsScreen
+import dev.equalparts.glyph_catch.screens.settings.CommunitySettingsScreen
 import dev.equalparts.glyph_catch.screens.settings.DebugSettingsScreen
-import dev.equalparts.glyph_catch.screens.settings.GraphicsSettingsScreen
+import dev.equalparts.glyph_catch.screens.settings.GameSettingsScreen
 import dev.equalparts.glyph_catch.screens.settings.HiddenSettingsScreen
+import dev.equalparts.glyph_catch.screens.settings.MatrixSettingsScreen
 import dev.equalparts.glyph_catch.screens.settings.SettingsDestination
 import dev.equalparts.glyph_catch.screens.settings.SettingsSectionList
 import dev.equalparts.glyph_catch.screens.settings.SleepSettingsScreen
@@ -39,7 +41,7 @@ fun SettingsScreen(onBackClick: () -> Unit) {
     var destination by remember { mutableStateOf(SettingsDestination.SectionList) }
 
     BackHandler(enabled = destination != SettingsDestination.SectionList) {
-        destination = SettingsDestination.SectionList
+        destination = destination.parent ?: SettingsDestination.SectionList
     }
 
     SettingsScaffold(
@@ -71,7 +73,7 @@ private fun SettingsScaffold(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(AppSizes.spacingLarge)
+                .padding(horizontal = AppSizes.spacingLarge)
         )
     }
 }
@@ -97,7 +99,7 @@ private fun SettingsTopBar(
                     if (destination == SettingsDestination.SectionList) {
                         onBackClick()
                     } else {
-                        onDestinationChange(SettingsDestination.SectionList)
+                        onDestinationChange(destination.parent ?: SettingsDestination.SectionList)
                     }
                 }
             ) {
@@ -128,12 +130,17 @@ private fun SettingsContent(
             onSectionSelected = onDestinationChange
         )
 
+        SettingsDestination.Game -> GameSettingsScreen(modifier = modifier, onOpen = onDestinationChange)
         SettingsDestination.Weather -> WeatherSettingsScreen(modifier = modifier)
         SettingsDestination.Sleep -> SleepSettingsScreen(modifier = modifier)
+        SettingsDestination.Matrix -> MatrixSettingsScreen(modifier = modifier)
         SettingsDestination.Appearance -> AppearanceSettingsScreen(modifier = modifier)
-        SettingsDestination.Graphics -> GraphicsSettingsScreen(modifier = modifier)
-        SettingsDestination.Backup -> BackupSettingsScreen(modifier = modifier)
+        SettingsDestination.Backup -> BackupSettingsScreen(
+            modifier = modifier,
+            onReportProblem = { onDestinationChange(SettingsDestination.Debug) }
+        )
         SettingsDestination.Debug -> DebugSettingsScreen(modifier = modifier)
+        SettingsDestination.Community -> CommunitySettingsScreen(modifier = modifier)
         SettingsDestination.Hidden -> HiddenSettingsScreen(
             modifier = modifier,
             onHide = { onDestinationChange(SettingsDestination.SectionList) }

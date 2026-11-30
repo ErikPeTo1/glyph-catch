@@ -14,7 +14,8 @@ fun NavController.navigateToPokemon(speciesId: Int) {
     val shouldRestoreState = searchQuery.isBlank()
     navigate(targetRoute) {
         popUpTo(graph.findStartDestination().id) {
-            saveState = shouldRestoreState
+            // The Pokédex keeps its place for when you come back; the PC opens fresh with the search
+            saveState = true
         }
         launchSingleTop = true
         restoreState = shouldRestoreState

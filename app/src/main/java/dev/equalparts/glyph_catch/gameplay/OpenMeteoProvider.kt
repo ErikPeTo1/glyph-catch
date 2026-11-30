@@ -2,13 +2,15 @@ package dev.equalparts.glyph_catch.gameplay
 
 import android.util.Log
 import dev.equalparts.glyph_catch.data.PreferencesManager
+import dev.equalparts.glyph_catch.data.SunTimes
 import dev.equalparts.glyph_catch.data.WeatherConnectionStatus
 import dev.equalparts.glyph_catch.gameplay.spawner.Weather
 import dev.equalparts.glyph_catch.gameplay.spawner.WeatherProvider
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
-import java.net.URLEncoder
+import java.time.LocalDateTime
+import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -18,11 +20,11 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /**
- * Weather provider that fetches live weather data from OpenWeatherMap API.
+ * Live weather from Open-Meteo (free, no account or key), plus today's sunrise and sunset at the
+ * same place for day and night (see [SunTimes]). Only the chosen coordinates are sent.
  */
-class OpenWeatherMapProvider(
+class OpenMeteoProvider(
     private val prefs: PreferencesManager,
-    private val apiKey: String,
     private val latitude: Double,
     private val longitude: Double
 ) : WeatherProvider {
@@ -51,7 +53,7 @@ class OpenWeatherMapProvider(
 
     private fun fetchWeatherAsync() {
         // Counted when it starts, not when it succeeds: otherwise every weather check while a call is
-        // in flight or failing fires another one, and OpenWeatherMap blocks the key (60 calls a minute)
+        // in flight or failing fires another one
         val fetchStartedAt = System.currentTimeMillis()
         lastFetchTime = fetchStartedAt
         coroutineScope.launch {
@@ -71,10 +73,9 @@ class OpenWeatherMapProvider(
     }
 
     private suspend fun fetchWeatherFromApi(): Weather = withContext(Dispatchers.IO) {
-        val encodedApiKey = URLEncoder.encode(apiKey, "UTF-8")
         val url = URL(
-            "https://api.openweathermap.org/data/2.5/weather?" +
-                "lat=$latitude&lon=$longitude&appid=$encodedApiKey"
+            "https://api.open-meteo.com/v1/forecast?latitude=${coarse(latitude)}&longitude=${coarse(longitude)}" +
+                "&current=weather_code&daily=sunrise,sunset&timezone=auto&forecast_days=1"
         )
 
         val connection = url.openConnection() as HttpURLConnection
@@ -87,35 +88,47 @@ class OpenWeatherMapProvider(
                 throw IOException("Unexpected response code ${connection.responseCode}")
             }
 
-            val response = connection.inputStream.bufferedReader().use { it.readText() }
-            val json = JSONObject(response)
-            val weatherArray = json.optJSONArray("weather")
-                ?: throw IOException("Missing weather array in response")
+            val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+            val code = json.optJSONObject("current")?.optInt("weather_code", -1) ?: -1
+            if (code < 0) throw IOException("Missing weather code in response")
 
-            if (weatherArray.length() == 0) {
-                throw IOException("Empty weather array in response")
+            // Times come in the place's own time zone, as "2026-11-28T07:52"
+            json.optJSONObject("daily")?.let { daily ->
+                val sunrise = daily.optJSONArray("sunrise")?.optString(0)
+                val sunset = daily.optJSONArray("sunset")?.optString(0)
+                if (!sunrise.isNullOrEmpty() && !sunset.isNullOrEmpty()) {
+                    SunTimes.save(prefs, minutesOfDay(sunrise), minutesOfDay(sunset))
+                }
             }
 
-            val weatherObj = weatherArray.getJSONObject(0)
-            val weatherId = weatherObj.getInt("id")
-
-            return@withContext mapWeatherCode(weatherId)
+            return@withContext weatherFromCode(code)
         } finally {
             connection.disconnect()
         }
     }
 
-    private fun mapWeatherCode(code: Int): Weather = when (code) {
-        in 200..299 -> Weather.THUNDERSTORM // Thunderstorm group
-        in 300..599 -> Weather.RAIN // Drizzle, Rain group
-        in 600..699 -> Weather.SNOW // Snow group
-        in 801..804 -> Weather.CLOUDY // Clouds group
-        800 -> Weather.CLEAR // Clear sky
-        else -> Weather.CLEAR // Atmosphere, etc.
+    private fun minutesOfDay(isoTime: String): Int = LocalDateTime.parse(isoTime).toLocalTime().let {
+        it.hour * 60 + it.minute
     }
 
     companion object {
-        private const val TAG = "OpenWeatherMapProvider"
+        private const val TAG = "OpenMeteoProvider"
         private const val TTL = 60 * 60 * 1000 // 1 hour
+
+        /**
+         * One decimal (about 11 km): plenty for the weather and the sun, without sending where
+         * exactly the player is. An idea from Timotej979's pull request.
+         */
+        fun coarse(degrees: Double): String = String.format(Locale.US, "%.1f", degrees)
+
+        /** WMO weather codes, as Open-Meteo gives them, to the game's weather. */
+        fun weatherFromCode(code: Int): Weather = when (code) {
+            0, 1 -> Weather.CLEAR // Clear sky, mainly clear
+            2, 3, 45, 48 -> Weather.CLOUDY // Partly cloudy, overcast, fog
+            in 51..67, in 80..82 -> Weather.RAIN // Drizzle, rain, showers
+            in 71..77, 85, 86 -> Weather.SNOW // Snow, snow grains, snow showers
+            in 95..99 -> Weather.THUNDERSTORM
+            else -> Weather.CLEAR
+        }
     }
 }

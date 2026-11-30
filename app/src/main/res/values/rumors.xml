@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="rumors_title">Rumors</string>
-    <string name="rumors_button">📜 Rumors</string>
-    <string name="rumors_progress">%1$d of %2$d rumors heard</string>
-    <string name="rumors_unknown_name">\?\?\?</string>
-    <string name="rumors_locked">Keep filling your Pokédex to hear this rumor (%1$d entries).</string>
 
     <string name="rumor_zapdos">Hikers swear a great electric bird rides the thunderstorms, but it only shows itself to trainers with some experience.</string>
     <string name="rumor_articuno">In the depths of winter, a bird of ice visits phones that have been left resting for a while.</string>

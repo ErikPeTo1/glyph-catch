@@ -16,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -81,7 +82,7 @@ fun DebugSettingsScreen(modifier: Modifier) {
     }
 
     Column(
-        modifier = modifier.verticalScroll(scrollState),
+        modifier = modifier.verticalScroll(scrollState).padding(vertical = AppSizes.spacingLarge),
         verticalArrangement = Arrangement.spacedBy(AppSizes.spacingLarge)
     ) {
         DebugCaptureToggleCard(
@@ -93,7 +94,7 @@ fun DebugSettingsScreen(modifier: Modifier) {
 
         if (debugEnabled) {
             DebugExportCard(
-                onExport = {
+                onExport = { startOver ->
                     if (exportInProgress) return@DebugExportCard
                     scope.launch {
                         exportInProgress = true
@@ -117,6 +118,8 @@ fun DebugSettingsScreen(modifier: Modifier) {
                                         Toast.LENGTH_SHORT
                                     ).show()
                                     shareDebugLog(context, result.file)
+                                    // The file is already written, so the log can start again right away
+                                    if (startOver) debugManager.clear()
                                 }
                             }
                         } catch (_: Throwable) {
@@ -262,7 +265,7 @@ private fun DebugEventTimestampRow(label: String, timestamp: Long) {
 }
 
 @Composable
-private fun DebugExportCard(onExport: () -> Unit, exportInProgress: Boolean) {
+private fun DebugExportCard(onExport: (startOver: Boolean) -> Unit, exportInProgress: Boolean) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(AppSizes.spacingLarge),
@@ -284,7 +287,7 @@ private fun DebugExportCard(onExport: () -> Unit, exportInProgress: Boolean) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Button(
-                onClick = onExport,
+                onClick = { onExport(false) },
                 enabled = !exportInProgress
             ) {
                 if (exportInProgress) {
@@ -294,6 +297,9 @@ private fun DebugExportCard(onExport: () -> Unit, exportInProgress: Boolean) {
                 } else {
                     Text(text = stringResource(R.string.settings_debug_export_button))
                 }
+            }
+            OutlinedButton(onClick = { onExport(true) }, enabled = !exportInProgress) {
+                Text(text = stringResource(R.string.settings_debug_export_restart_button))
             }
         }
     }

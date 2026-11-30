@@ -80,8 +80,8 @@
     <string name="call_eval_complete">You\'ve completed it! I\'m speechless.</string>
     <string name="call_rumor">By the way, I heard a rumor…</string>
     <string name="call_no_rumor">I haven\'t heard any rumors yet. Grow your Pokédex and I\'m sure something will come up.</string>
+    <string name="call_rumors_done">You\'ve already found every Pokémon I\'ve heard rumors about. Keep filling your Pokédex and I\'ll tell you if I hear anything new.</string>
     <string name="call_bye">Talk to you later!</string>
-    <string name="rumors_region_locked">You need the %1$s Pokédex to hear about this one.</string>
 
     <!-- Fisherman, clerk and breeder -->
     <string name="npc_fisherman">Fisherman</string>
@@ -168,11 +168,17 @@
     <string name="caught_screen_list_view">List view</string>
 
     <!-- Settings -->
-    <string name="settings_appearance_title">Appearance</string>
-    <string name="settings_section_appearance_description">Color sprites and widget backgrounds</string>
+    <string name="settings_appearance_title">Appearance and alerts</string>
+    <string name="settings_section_appearance_description">Sprites, widget backgrounds and the waiting Pokémon notification</string>
     <string name="settings_section_toy_description">Clock, companion and brightness on the Glyph Matrix</string>
     <string name="settings_section_report_description">Logs to report a problem</string>
     <string name="settings_forum_title">Ideas and feedback</string>
+    <string name="settings_game_title">Game</string>
+    <string name="settings_section_game_description">Spawn pace, compass, the mine, sleep and weather</string>
+    <string name="settings_community_title">Community</string>
+    <string name="settings_section_community_description">Ideas, feedback and thanks</string>
+    <string name="settings_thanks_title">Thanks</string>
+    <string name="settings_thanks_description">Everyone who helped shape Glyph Catch with code, ideas or reports. This project is by and for the community. Thank you &lt;3</string>
     <string name="settings_forum_description">Ideas, bugs or just a hello: write to me on the Glyph Catch thread in the Nothing Community</string>
     <string name="settings_summary_weather_live">Live weather · %1$s</string>
     <string name="settings_summary_sleep">Bedtime: %1$s</string>
@@ -268,6 +274,10 @@
     <string name="detail_action_team">Team</string>
     <string name="detail_action_glyph">Glyph</string>
     <string name="detail_section_evolution">Evolution</string>
+    <string name="caught_screen_filter_more">Filters</string>
+    <string name="caught_screen_filter_legendary">Legendaries</string>
+    <string name="detail_section_items">Items</string>
+    <string name="pokedex_filter_undiscovered">Undiscovered</string>
     <string name="detail_section_capture">Capture</string>
 
     <!-- Garden and friendship -->
@@ -374,6 +384,8 @@
     <string name="item_max_revive_name">Max Revive</string>
     <string name="item_fossil_description">A fossil dug up in the mine. Take it to the lab in your Pokégear and the Pokémon will come back to life.</string>
     <string name="item_max_revive_description">Hurries up the fossil being revived at the lab: it\'s ready in two minutes.</string>
+    <string name="item_revive_name">Revive</string>
+    <string name="item_revive_description">Hurries up the fossil being revived at the lab: half an hour less to wait.</string>
     <string name="item_exp_share_toggle_label">Use Exp. Share</string>
     <string name="item_exp_share_toggle_subtitle">Your team earns experience too</string>
     <string name="item_super_repel_name">Super Repel</string>
@@ -491,9 +503,11 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
         <item quantity="other">Still working on it: about %1$d minutes left.</item>
     </plurals>
     <string name="scientist_use_max_revive">Use a Max Revive</string>
+    <string name="scientist_use_revive">Use a Revive</string>
     <string name="scientist_keep_waiting">I\'ll wait</string>
     <string name="scientist_ready">It\'s alive and well! It\'ll show up on your Glyph Matrix to catch, or I can hand it over right here.</string>
     <string name="scientist_take_here">Hand it over here</string>
+    <string name="scientist_accept">Accept %1$s</string>
     <string name="scientist_wait_matrix">I\'ll catch it on the matrix</string>
     <string name="scientist_bye">Come by whenever you find another one.</string>
     <string name="scientist_no_fossil">No fossils at the moment? The miner\'s fragments sometimes hide one. Come back when you find it!</string>
@@ -504,6 +518,8 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     <string name="settings_matrix_progress_off">Off</string>
     <string name="settings_sturdy_wall_title">Sturdy wall</string>
     <string name="settings_sturdy_wall_subtitle">The mine wall takes twice as many cracks before it gives way</string>
+    <string name="settings_tap_cry_title">Cry on tap</string>
+    <string name="settings_tap_cry_subtitle">Tapping a Pokémon in the Pokédex or its summary plays its cry</string>
     <string name="settings_sprite_style_title">Sprites</string>
     <string name="settings_sprite_style_subtitle">How Pokémon look in the app. Glyph shows them as on the Glyph Matrix, which always stays monochrome.</string>
     <string name="settings_sprite_gray">Black and white</string>
@@ -511,6 +527,8 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     <string name="settings_compass_title">Legendary compass</string>
     <string name="settings_compass_subtitle">Legendaries hide around you: an arrow on the Glyph Matrix points to them. With the phone flat, turn it until the arrow points up, and they\'ll show up so you can catch them.</string>
     <string name="settings_compass_try">Try it on the Glyph Matrix</string>
+    <string name="settings_compass_style_arrow">Arrow</string>
+    <string name="settings_compass_style_chevrons">Chevrons</string>
     <string name="settings_compass_no_toy">Pick Glyph Catch as your Glyph Toy first</string>
     <string name="oak_compass_1">I have news! Legendary Pokémon don\'t just show up on your Glyph Matrix: they hide somewhere around you.</string>
     <string name="oak_compass_2">When one appears, the Glyph Matrix shows an arrow instead of the Pokémon. Leave your phone lying flat, face-down on a table.</string>
@@ -518,11 +536,45 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     <string name="oak_compass_4">Shall we practise now? Put the phone face-down and watch the back for 30 seconds.</string>
     <string name="oak_compass_try">Let\'s try</string>
     <string name="oak_compass_later">Maybe later</string>
-    <string name="oak_compass_5">You can practise again whenever you like in Settings → Glyph Toy. Good luck!</string>
-    <string name="bag_pocket_evolution">Evolution</string>
-    <string name="bag_pocket_encounters">Encounters</string>
+    <string name="oak_compass_5">You can practise again whenever you like in Settings → Game. Good luck!</string>
+    <string name="bag_pocket_evolution">Consumables</string>
+    <string name="bag_pocket_encounters">Toggles</string>
     <string name="bag_pocket_fossils">Fossils</string>
     <string name="bag_pocket_passive">Passive</string>
+    <string name="bag_pocket_held">Held items</string>
+    <string name="item_reward_toggle_label">Turned on</string>
+    <string name="item_reward_toggle_subtitle">Switch it off to play without its effect</string>
+    <string name="item_leftovers_name">Leftovers</string>
+    <string name="item_leftovers_description">Give it to a Pokémon to hold: every day it holds it, it grows a little fonder of you (+2 friendship).</string>
+    <string name="item_itemfinder_name">Itemfinder</string>
+    <string name="item_itemfinder_description">You find items twice as often when you catch Pokémon.</string>
+    <string name="item_radio_card_name">Radio Card</string>
+    <string name="item_radio_card_description">The Pokémon March plays on your Pokégear: rare Pokémon come sooner while your phone rests.</string>
+    <string name="item_mach_bike_name">Mach Bike</string>
+    <string name="item_mach_bike_description">Eggs hatch twice as fast.</string>
+    <string name="item_poke_radar_name">Poké Radar</string>
+    <string name="item_poke_radar_description">Each catch counts twice towards a species’ shiny chain.</string>
+    <string name="item_oval_charm_name">Oval Charm</string>
+    <string name="item_oval_charm_description">You find Eggs twice as often when you catch Pokémon.</string>
+    <string name="held_give_title">Give %1$s?</string>
+    <string name="held_give_message">%2$s will hold the %1$s. You can take it back from its details.</string>
+    <string name="held_swap_note">It’ll give you back the %1$s it’s holding now.</string>
+    <string name="held_give_button">Give</string>
+    <string name="held_give_success">%1$s is holding the %2$s!</string>
+    <string name="held_give_bag_button">Give %1$s to a Pokémon</string>
+    <string name="held_take_title">Take back the %1$s?</string>
+    <string name="held_take_message">%1$s will stop holding the %2$s, and it goes back to your Bag.</string>
+    <string name="held_take_button">Take back</string>
+    <string name="held_item_description">Holding %1$s</string>
+    <string name="oak_friendship_1">Hello! I heard you’ve got an Eevee. Let me tell you about something it cares a lot about: friendship.</string>
+    <string name="oak_friendship_2">Pokémon grow fond of you when they level up, when they’re in your team (a little every day) and when you train them (a little every hour, up to six times a day).</string>
+    <string name="oak_friendship_3">You can see how fond each one is as hearts in its details. With lots of friendship, they train harder for you.</string>
+    <string name="oak_friendship_4">And some only evolve once they love you enough, like Eevee: into Espeon by day, or into Umbreon by night.</string>
+    <string name="oak_friendship_5">Here, take these Leftovers. Give them to a Pokémon to hold, and it’ll grow fonder of you every day.</string>
+    <string name="oak_friendship_6">You can give them from the Bag or from a Pokémon’s details, and take them back by tapping the item in its details. Good luck!</string>
+    <string name="region_complete_1">You did it! You’ve completed the %1$s Pokédex. I’m impressed!</string>
+    <string name="region_complete_2">Please, take this as a reward: the %1$s.</string>
+    <string name="region_complete_3">It’s yours to keep. Keep it up on the rest of your journey!</string>
     <string name="bag_all">All</string>
     <string name="bag_previous_pocket">Previous pocket</string>
     <string name="bag_next_pocket">Next pocket</string>
@@ -532,5 +584,4 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     <string name="fusion_split">Split</string>
     <string name="fusion_fused_with">Fused with %1$s</string>
     <string name="fusion_none">You need a Reshiram or a Zekrom in your PC (not your training partner).</string>
-    <string name="bag_pocket_key">Key items</string>
 </resources>

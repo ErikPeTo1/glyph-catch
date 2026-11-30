@@ -33,4 +33,19 @@ class CompassMathTest {
         assertTrue(litRows(0f).min() < size - 1 - litRows(0f).max())
         assertTrue(litRows(180f).max() > size - 1 - litRows(180f).min())
     }
+
+    @Test
+    fun `more chevrons light up as the phone turns towards the legendary`() {
+        val size = 25
+        fun bright(angle: Float) = CompassMath.chevronFrame(size, angle).count { it == 2047 }
+        assertTrue(bright(170f) < bright(90f))
+        assertTrue(bright(90f) < bright(10f))
+    }
+
+    @Test
+    fun `the compass arrow is bigger than the plain one`() {
+        val big = CompassMath.bigArrowFrame(25, 0f).count { it > 0 }
+        val plain = CompassMath.arrowFrame(25, 0f).count { it > 0 }
+        assertTrue(big > plain)
+    }
 }

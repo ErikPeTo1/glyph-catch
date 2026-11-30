@@ -53,8 +53,11 @@ import dev.equalparts.glyph_catch.util.EventHelpers
 import dev.equalparts.glyph_catch.util.GlyphDevice
 import dev.equalparts.glyph_catch.widget.WidgetUpdater
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+private const val FRIENDSHIP_TIP_AFTER_EEVEE = 5
 
 fun List<InventoryItem>.ownedItems(): Set<Item> =
     filter { it.quantity > 0 }.mapNotNull { Item.entries.getOrNull(it.itemId) }.toSet()
@@ -67,11 +70,21 @@ fun List<InventoryItem>.ownedItems(): Set<Item> =
 fun rememberPendingCalls(db: PokemonDatabase, preferencesManager: PreferencesManager): List<ProfessorEvent> {
     val pokedexCount by db.pokemonDao().watchPokedexProgress().collectAsStateWithLifecycle(0)
     val inventory by db.inventoryDao().watchAllItems().collectAsStateWithLifecycle(emptyList())
+    val pokedexIds by db.pokemonDao().watchCaughtSpeciesIds().collectAsStateWithLifecycle(emptyList())
+    val totalCaught by db.pokemonDao().watchTotalCaughtCount().collectAsStateWithLifecycle(0)
     val introSeen = preferencesManager.professorIntroSeen
     val owned = inventory.ownedItems()
     // Read on every recomposition: picking a region with Oak brings that professor's call
     val chosen = preferencesManager.chosenRegion
-    return remember(introSeen, pokedexCount, owned, chosen) {
+    val completed = remember(pokedexIds) {
+        val ids = pokedexIds.toSet()
+        Region.entries.filter { region -> region.ids.all { it in ids } }.toSet()
+    }
+    // Five catches after the Eevee, which some players already had before this call existed
+    val friendshipTip = !preferencesManager.friendshipTipSeen &&
+        preferencesManager.eeveeGiftReceived &&
+        totalCaught + preferencesManager.releasedCount >= NpcEvents.EEVEE_GIFT_CATCHES + FRIENDSHIP_TIP_AFTER_EEVEE
+    return remember(introSeen, pokedexCount, owned, chosen, completed, friendshipTip) {
         if (!introSeen) {
             emptyList()
         } else {
@@ -84,7 +97,9 @@ fun rememberPendingCalls(db: PokemonDatabase, preferencesManager: PreferencesMan
                 compassTip = preferencesManager.legendaryCompass &&
                     !preferencesManager.compassTipSeen &&
                     !GlyphDevice.pokeBallMode(preferencesManager),
-                birchThanks = preferencesManager.birchThanksPending
+                birchThanks = preferencesManager.birchThanksPending,
+                friendshipTip = friendshipTip,
+                completed = completed
             )
                 .filter { it != ProfessorEvent.Intro }
         }
@@ -205,6 +220,9 @@ fun PokegearScreen(
 ) {
     val inventory by db.inventoryDao().watchAllItems().collectAsStateWithLifecycle(emptyList())
     val pokedexIds by db.pokemonDao().watchCaughtSpeciesIds().collectAsStateWithLifecycle(emptyList())
+    val inBox by remember(db) {
+        db.pokemonDao().watchAllCaught().map { all -> all.mapTo(HashSet()) { it.speciesId } }
+    }.collectAsStateWithLifecycle(emptySet())
     val pendingCalls = rememberPendingCalls(db, preferencesManager)
     val waiting = pendingCalls.map { it.professor }.toSet()
     val contacts = remember(inventory, waiting) {
@@ -284,7 +302,14 @@ fun PokegearScreen(
         })
     } else {
         val pages = remember(professor) {
-            ProfessorScripts.call(context, professor, pokedexIds.toSet(), preferencesManager, inventory.ownedItems())
+            ProfessorScripts.call(
+                context,
+                professor,
+                pokedexIds.toSet(),
+                inBox,
+                preferencesManager,
+                inventory.ownedItems()
+            )
         }
         ProfessorDialog(
             professor = professor,

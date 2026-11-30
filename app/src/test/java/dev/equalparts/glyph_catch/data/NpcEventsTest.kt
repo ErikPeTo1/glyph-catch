@@ -80,6 +80,14 @@ class NpcEventsTest {
     }
 
     @Test
+    fun `a Revive takes half an hour off, down to ready now`() {
+        val now = 1_000_000L
+        val hour = MiningConfig.REVIVE_MILLIS
+        assertEquals(now + hour - MiningConfig.REVIVE_CUT_MILLIS, Revival.revivedReadyAt(now + hour, now))
+        assertEquals(now, Revival.revivedReadyAt(now + 10 * 60_000L, now))
+    }
+
+    @Test
     fun `only players in Japanese get Erik's call about the translation, after the Eevee`() {
         fun calls(japanese: Boolean, eevee: Boolean) = NpcEvents.pending(
             caughtEver = 10,

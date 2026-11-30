@@ -91,7 +91,7 @@ private fun SleepSettingsContent(
 ) {
     val scrollState = rememberScrollState()
 
-    Column(modifier = modifier.verticalScroll(scrollState)) {
+    Column(modifier = modifier.verticalScroll(scrollState).padding(vertical = AppSizes.spacingLarge)) {
         SleepScheduleCard(
             bedtimeMinutes = bedtimeMinutes,
             wakeMinutes = wakeMinutes,

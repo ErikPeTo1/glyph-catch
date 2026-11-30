@@ -1,6 +1,7 @@
 package dev.equalparts.glyph_catch.screens.inventory
 
 import android.widget.Toast
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -25,19 +26,25 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.equalparts.glyph_catch.AppScaffoldWithTopBar
 import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.data.CaughtPokemon
+import dev.equalparts.glyph_catch.data.HeldItems
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.PokemonDatabase
 import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.displayName
+import dev.equalparts.glyph_catch.data.isHoldable
 import dev.equalparts.glyph_catch.data.nameRes
+import dev.equalparts.glyph_catch.screens.rememberDayTime
 import dev.equalparts.glyph_catch.util.CandyEvolution
 import dev.equalparts.glyph_catch.util.ItemUsageError
 import dev.equalparts.glyph_catch.util.ItemUsageResult
@@ -45,6 +52,7 @@ import dev.equalparts.glyph_catch.util.candyEvolution
 import dev.equalparts.glyph_catch.util.maxRareCandies
 import dev.equalparts.glyph_catch.util.tradeTargets
 import dev.equalparts.glyph_catch.util.useItemOnPokemon
+import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -60,6 +68,7 @@ fun InventoryItemDetailScreen(
     onSelectPokemonClick: (Item) -> Unit = {},
     onItemUsed: () -> Unit = {},
     onItemGone: () -> Unit = {},
+    onBrowse: (Int) -> Unit = {},
     onBackClick: () -> Unit
 ) {
     val inventoryFlow = remember(db) { db.inventoryDao().watchAllItems() }
@@ -75,7 +84,6 @@ fun InventoryItemDetailScreen(
     val scope = rememberCoroutineScope()
     var pendingPokemon by remember { mutableStateOf<CaughtPokemon?>(null) }
     var showConfirmation by remember { mutableStateOf(false) }
-    var isProcessingSelection by remember { mutableStateOf(false) }
 
     LaunchedEffect(selectedPokemonId, item) {
         if (selectedPokemonId != null) {
@@ -97,10 +105,23 @@ fun InventoryItemDetailScreen(
         title = stringResource(R.string.inventory_item_title),
         onBackClick = onBackClick
     ) { paddingValues ->
+        // Swiping sideways goes to the next or previous item of the list it was opened from
+        val swipe = with(LocalDensity.current) { 80.dp.toPx() }
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .pointerInput(itemId) {
+                    var dragged = 0f
+                    detectHorizontalDragGestures(
+                        onDragStart = { dragged = 0f },
+                        onDragEnd = {
+                            if (abs(dragged) > swipe) {
+                                ItemBrowse.next(itemId, if (dragged < 0) 1 else -1)?.let(onBrowse)
+                            }
+                        }
+                    ) { _, amount -> dragged += amount }
+                }
                 .padding(horizontal = AppSizes.spacingLarge, vertical = AppSizes.spacingLarge),
             verticalArrangement = Arrangement.spacedBy(AppSizes.spacingLarge)
         ) {
@@ -116,165 +137,212 @@ fun InventoryItemDetailScreen(
         }
     }
 
-    if (showConfirmation && pendingPokemon != null && item != null) {
-        val selectedPokemon = pendingPokemon!!
-        val itemName = stringResource(item.nameRes())
-        val speciesName = Pokemon[selectedPokemon.speciesId]?.displayName ?: stringResource(R.string.common_unknown)
-        val displayName = selectedPokemon.nickname ?: speciesName
-        val choices = remember(selectedPokemon, item) {
-            if (item == Item.LINKING_CORD) tradeTargets(selectedPokemon) else emptyList()
-        }
-        var chosenTarget by remember(selectedPokemon) { mutableStateOf<Int?>(null) }
-        // A shiny evolves into a shiny: it's new until that shiny has been seen
-        val pokedexIds by remember(selectedPokemon.isShiny) {
-            val dao = db.pokemonDao()
-            if (selectedPokemon.isShiny) dao.watchShinySpeciesIds() else dao.watchCaughtSpeciesIds()
-        }.collectAsStateWithLifecycle(emptyList())
-        val maxCandies = if (item == Item.RARE_CANDY) {
-            maxRareCandies(selectedPokemon, inventoryEntry?.quantity ?: 0)
-        } else {
-            1
-        }
-        var candyAmount by remember(selectedPokemon) { mutableIntStateOf(1) }
+    val selectedPokemon = pendingPokemon
+    if (showConfirmation && selectedPokemon != null && item != null) {
+        UseItemDialog(
+            db = db,
+            preferencesManager = preferencesManager,
+            item = item,
+            selectedPokemon = selectedPokemon,
+            quantity = inventoryEntry?.quantity ?: 0,
+            onUsed = onItemUsed,
+            onClose = {
+                showConfirmation = false
+                pendingPokemon = null
+            }
+        )
+    }
+}
 
-        AlertDialog(
-            onDismissRequest = {
-                if (!isProcessingSelection) {
-                    showConfirmation = false
-                    pendingPokemon = null
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    enabled = !isProcessingSelection && (choices.size < 2 || chosenTarget != null),
-                    onClick = {
-                        if (isProcessingSelection) return@TextButton
-                        scope.launch {
-                            isProcessingSelection = true
-                            try {
-                                val result =
-                                    useItemOnPokemon(
-                                        db,
-                                        preferencesManager,
-                                        item,
-                                        selectedPokemon.id,
-                                        chosenTarget,
-                                        candyAmount
-                                    )
-                                when (result) {
-                                    is ItemUsageResult.Success -> {
-                                        Toast.makeText(
-                                            context,
-                                            context.getString(R.string.item_usage_success, itemName),
-                                            Toast.LENGTH_SHORT
-                                        ).show()
-                                        onItemUsed()
-                                    }
-                                    is ItemUsageResult.Error -> {
-                                        val message = when (result.reason) {
-                                            ItemUsageError.ITEM_NOT_AVAILABLE -> context.getString(
-                                                R.string.item_usage_error_no_item,
-                                                itemName
-                                            )
-                                            else -> context.getString(R.string.item_usage_error_unknown)
-                                        }
-                                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                                    }
-                                }
-                            } catch (_: Exception) {
-                                Toast.makeText(
-                                    context,
-                                    context.getString(R.string.item_usage_error_unknown),
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            } finally {
-                                isProcessingSelection = false
-                                showConfirmation = false
-                                pendingPokemon = null
-                            }
-                        }
-                    }
-                ) {
-                    Text(stringResource(R.string.item_usage_confirm_button))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    enabled = !isProcessingSelection,
-                    onClick = {
-                        if (!isProcessingSelection) {
-                            showConfirmation = false
-                            pendingPokemon = null
-                        }
-                    }
-                ) {
-                    Text(stringResource(R.string.item_usage_cancel_button))
-                }
-            },
-            title = {
-                Text(stringResource(R.string.item_usage_confirm_title, itemName))
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(AppSizes.spacingMedium)) {
-                    Text(stringResource(R.string.item_usage_confirm_message, itemName, displayName))
-                    if (maxCandies > 1) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)
-                        ) {
-                            RepeatingButton(label = "−", enabled = candyAmount > 1) {
-                                candyAmount = (candyAmount - 1).coerceAtLeast(1)
-                            }
-                            Text(text = "×$candyAmount", style = MaterialTheme.typography.titleMedium)
-                            RepeatingButton(label = "+", enabled = candyAmount < maxCandies) {
-                                candyAmount = (candyAmount + 1).coerceAtMost(maxCandies)
-                            }
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)) {
-                            TextButton(onClick = { candyAmount = 1 }, enabled = candyAmount > 1) {
-                                Text(stringResource(R.string.rare_candy_min))
-                            }
-                            TextButton(onClick = { candyAmount = maxCandies }, enabled = candyAmount < maxCandies) {
-                                Text(stringResource(R.string.rare_candy_max))
-                            }
-                        }
-                        Text(
-                            text = stringResource(
-                                R.string.rare_candy_levels,
-                                selectedPokemon.level,
-                                selectedPokemon.level + candyAmount
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    if (item == Item.RARE_CANDY) {
-                        CandyEvolutionText(candyEvolution(selectedPokemon, candyAmount))
-                    }
-                    if (choices.size > 1) {
-                        Text(stringResource(R.string.evolution_choose_prompt))
-                        Row(horizontalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)) {
-                            choices.forEach { target ->
-                                FilterChip(
-                                    selected = chosenTarget == target.id,
-                                    onClick = { chosenTarget = target.id },
-                                    label = {
-                                        Text(
-                                            if (target.id in pokedexIds) {
-                                                "✓ " + target.displayName
-                                            } else {
-                                                target.displayName + " · " + stringResource(R.string.evolution_new)
-                                            }
-                                        )
-                                    }
+/**
+ * Asks before using [item] on [selectedPokemon]: how many Rare Candies, which evolution for the Linking
+ * Cord... Used from the Bag and from the Pokémon's details.
+ */
+@Composable
+internal fun UseItemDialog(
+    db: PokemonDatabase,
+    preferencesManager: PreferencesManager,
+    item: Item,
+    selectedPokemon: CaughtPokemon,
+    quantity: Int,
+    onUsed: () -> Unit,
+    onClose: () -> Unit
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var isProcessingSelection by remember { mutableStateOf(false) }
+    val itemName = stringResource(item.nameRes())
+    val speciesName = Pokemon[selectedPokemon.speciesId]?.displayName ?: stringResource(R.string.common_unknown)
+    val displayName = selectedPokemon.nickname ?: speciesName
+    val choices = remember(selectedPokemon, item) {
+        if (item == Item.LINKING_CORD) tradeTargets(selectedPokemon) else emptyList()
+    }
+    var chosenTarget by remember(selectedPokemon) { mutableStateOf<Int?>(null) }
+    // A shiny evolves into a shiny: it's new until that shiny has been seen
+    val pokedexIds by remember(selectedPokemon.isShiny) {
+        val dao = db.pokemonDao()
+        if (selectedPokemon.isShiny) dao.watchShinySpeciesIds() else dao.watchCaughtSpeciesIds()
+    }.collectAsStateWithLifecycle(emptyList())
+    val maxCandies = if (item == Item.RARE_CANDY) {
+        maxRareCandies(selectedPokemon, quantity)
+    } else {
+        1
+    }
+    var candyAmount by remember(selectedPokemon) { mutableIntStateOf(1) }
+    val holdable = item.isHoldable
+    val heldBefore = remember(selectedPokemon) { HeldItems.of(selectedPokemon) }
+
+    AlertDialog(
+        onDismissRequest = {
+            if (!isProcessingSelection) {
+                onClose()
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = !isProcessingSelection && (choices.size < 2 || chosenTarget != null),
+                onClick = {
+                    if (isProcessingSelection) return@TextButton
+                    scope.launch {
+                        isProcessingSelection = true
+                        try {
+                            val result =
+                                useItemOnPokemon(
+                                    db,
+                                    preferencesManager,
+                                    item,
+                                    selectedPokemon.id,
+                                    chosenTarget,
+                                    candyAmount
                                 )
+                            when (result) {
+                                is ItemUsageResult.Success -> {
+                                    Toast.makeText(
+                                        context,
+                                        if (holdable) {
+                                            context.getString(R.string.held_give_success, displayName, itemName)
+                                        } else {
+                                            context.getString(R.string.item_usage_success, itemName)
+                                        },
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                    onUsed()
+                                }
+                                is ItemUsageResult.Error -> {
+                                    val message = when (result.reason) {
+                                        ItemUsageError.ITEM_NOT_AVAILABLE -> context.getString(
+                                            R.string.item_usage_error_no_item,
+                                            itemName
+                                        )
+                                        else -> context.getString(R.string.item_usage_error_unknown)
+                                    }
+                                    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                                }
                             }
+                        } catch (_: Exception) {
+                            Toast.makeText(
+                                context,
+                                context.getString(R.string.item_usage_error_unknown),
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        } finally {
+                            isProcessingSelection = false
+                            onClose()
+                        }
+                    }
+                }
+            ) {
+                Text(
+                    stringResource(if (holdable) R.string.held_give_button else R.string.item_usage_confirm_button)
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(
+                enabled = !isProcessingSelection,
+                onClick = {
+                    if (!isProcessingSelection) {
+                        onClose()
+                    }
+                }
+            ) {
+                Text(stringResource(R.string.item_usage_cancel_button))
+            }
+        },
+        title = {
+            Text(
+                if (holdable) {
+                    stringResource(R.string.held_give_title, itemName)
+                } else {
+                    stringResource(R.string.item_usage_confirm_title, itemName)
+                }
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(AppSizes.spacingMedium)) {
+                if (holdable) {
+                    Text(stringResource(R.string.held_give_message, itemName, displayName))
+                    heldBefore?.let { Text(stringResource(R.string.held_swap_note, stringResource(it.nameRes()))) }
+                } else {
+                    Text(stringResource(R.string.item_usage_confirm_message, itemName, displayName))
+                }
+                if (maxCandies > 1) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)
+                    ) {
+                        RepeatingButton(label = "−", enabled = candyAmount > 1) {
+                            candyAmount = (candyAmount - 1).coerceAtLeast(1)
+                        }
+                        Text(text = "×$candyAmount", style = MaterialTheme.typography.titleMedium)
+                        RepeatingButton(label = "+", enabled = candyAmount < maxCandies) {
+                            candyAmount = (candyAmount + 1).coerceAtMost(maxCandies)
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)) {
+                        TextButton(onClick = { candyAmount = 1 }, enabled = candyAmount > 1) {
+                            Text(stringResource(R.string.rare_candy_min))
+                        }
+                        TextButton(onClick = { candyAmount = maxCandies }, enabled = candyAmount < maxCandies) {
+                            Text(stringResource(R.string.rare_candy_max))
+                        }
+                    }
+                    Text(
+                        text = stringResource(
+                            R.string.rare_candy_levels,
+                            selectedPokemon.level,
+                            selectedPokemon.level + candyAmount
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                if (item == Item.RARE_CANDY) {
+                    CandyEvolutionText(candyEvolution(selectedPokemon, candyAmount, rememberDayTime()))
+                }
+                if (choices.size > 1) {
+                    Text(stringResource(R.string.evolution_choose_prompt))
+                    Row(horizontalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)) {
+                        choices.forEach { target ->
+                            FilterChip(
+                                selected = chosenTarget == target.id,
+                                onClick = { chosenTarget = target.id },
+                                label = {
+                                    Text(
+                                        if (target.id in pokedexIds) {
+                                            "✓ " + target.displayName
+                                        } else {
+                                            target.displayName + " · " + stringResource(R.string.evolution_new)
+                                        }
+                                    )
+                                }
+                            )
                         }
                     }
                 }
             }
-        )
-    }
+        }
+    )
 }
 
 /**

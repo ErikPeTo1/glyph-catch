@@ -10,13 +10,21 @@ import kotlin.random.Random
 /**
  * Evaluates a [SpawnRules] structure and selects Pokemon based on the current game state.
  * Species rejected by [speciesFilter] (locked regions, missing key items) never appear.
+ * Species scared off by a repel ([repelled]) only leave their pool: the pool keeps its odds,
+ * so rare Pokémon stay rare (see [selectRandomPokemon]).
  */
 class SpawnRulesEngine(
     val rules: SpawnRules,
     private val random: Random = Random.Default,
     private val speciesFilter: (PokemonSpecies) -> Boolean = { true },
-    private val shinyMultiplier: (PokemonSpecies) -> Int = { 1 }
+    private val shinyMultiplier: (PokemonSpecies) -> Int = { 1 },
+    private val repelled: (PokemonSpecies) -> Boolean = { false }
 ) {
+    /** Whether anything at all could appear right now that a repel doesn't scare off. */
+    fun hasUnrepelledSpawns(): Boolean = getCurrentPoolProbabilities().keys.any { pool ->
+        getPokemonProbabilities(pool).keys.any { !repelled(it) }
+    }
+
     /**
      * Gets a map of pool names to effective percentages.
      */
@@ -80,7 +88,10 @@ class SpawnRulesEngine(
      * Picks a random Pokémon using weighted random selection.
      */
     fun selectRandomPokemon(pool: SpawnPool): PokemonSpecies {
-        val pokemonDistribution = getPokemonProbabilities(pool)
+        val all = getPokemonProbabilities(pool)
+        // Only what the repel lets through; if it scares off the whole pool, the caller
+        // discards the spawn and nothing appears this minute
+        val pokemonDistribution = all.filterKeys { !repelled(it) }.ifEmpty { all }
 
         val totalWeight = pokemonDistribution.values.sum()
         var r = random.nextFloat() * totalWeight

@@ -26,6 +26,20 @@ class EggsTest {
     }
 
     @Test
+    fun `babies of egg-only lines also hatch in their evolution's region`() {
+        val johto: (Int) -> Boolean = { Region.of(it) == Region.JOHTO }
+        // Azurill (Hoenn) for Marill, Wynaut for Wobbuffet, Bonsly for Sudowoodo, Mantyke for Mantine
+        val johtoBabies = setOf(172, 173, 174, 175, 236, 238, 239, 240)
+        assertEquals(
+            johtoBabies + setOf(298, 360, 438, 458),
+            Eggs.hatchHours.keys.filter { Eggs.canHatch(it, johto) }.toSet()
+        )
+        // Pichu and the other Johto babies of Kanto lines don't come with Kanto alone
+        assertNull(Eggs.newEgg { Region.of(it) == Region.KANTO })
+        repeat(20) { assertEquals(298, Eggs.newEgg(Random(it)) { id -> id == 183 }!!.speciesId) }
+    }
+
+    @Test
     fun `eggs take 2, 5 or 10 hours to hatch`() {
         assertTrue(Eggs.hatchHours.values.all { it in setOf(2, 5, 10) })
         repeat(50) {

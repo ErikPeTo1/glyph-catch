@@ -10,8 +10,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.equalparts.glyph_catch.R
@@ -22,6 +28,7 @@ import dev.equalparts.glyph_catch.data.FriendshipRules
 import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.PokemonSpecies
 import dev.equalparts.glyph_catch.data.displayName
+import kotlinx.coroutines.delay
 
 /** Five hearts, filled as friendship grows. */
 @Composable
@@ -47,19 +54,42 @@ fun friendshipEvolutions(pokemon: CaughtPokemon): List<Pair<PokemonSpecies, DayT
         target to requirement.time
     }
 
+/** Day or night right now, kept up to date while on screen. */
+@Composable
+fun rememberDayTime(): DayTime {
+    val dayTime by produceState(DayTime.now()) {
+        while (true) {
+            value = DayTime.now()
+            delay(60_000L - System.currentTimeMillis() % 60_000L)
+        }
+    }
+    return dayTime
+}
+
+/** The friendship evolutions, with the one that would happen right now in bold. */
 @Composable
 fun FriendshipEvolutionHint(pokemon: CaughtPokemon) {
     val evolutions = friendshipEvolutions(pokemon)
     if (evolutions.isEmpty()) return
+    val now = rememberDayTime()
     val names = evolutions.map { (target, time) ->
-        when (time) {
+        val name = when (time) {
             DayTime.DAY -> stringResource(R.string.friendship_by_day, target.displayName)
             DayTime.NIGHT -> stringResource(R.string.friendship_at_night, target.displayName)
             null -> target.displayName
         }
+        name to (time == now && evolutions.size > 1)
     }
+    val hint = stringResource(R.string.friendship_evolution_hint, "\u0000")
     Text(
-        text = stringResource(R.string.friendship_evolution_hint, names.joinToString(" · ")),
+        text = buildAnnotatedString {
+            append(hint.substringBefore("\u0000"))
+            names.forEachIndexed { index, (name, current) ->
+                if (index > 0) append(" · ")
+                if (current) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(name) } else append(name)
+            }
+            append(hint.substringAfter("\u0000"))
+        },
         style = MaterialTheme.typography.bodyMedium
     )
 }

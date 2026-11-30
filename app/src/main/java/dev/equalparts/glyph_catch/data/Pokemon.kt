@@ -98,7 +98,18 @@ enum class Item {
     ARMOR_FOSSIL,
     COVER_FOSSIL,
     PLUME_FOSSIL,
-    MAX_REVIVE
+    MAX_REVIVE,
+
+    // Held by a Pokémon
+    LEFTOVERS,
+
+    // Each professor's reward for completing their regional Pokédex
+    ITEMFINDER,
+    RADIO_CARD,
+    MACH_BIKE,
+    POKE_RADAR,
+    OVAL_CHARM,
+    REVIVE
 }
 
 /**

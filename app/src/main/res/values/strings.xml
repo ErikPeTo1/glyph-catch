@@ -2,6 +2,10 @@
     <string name="app_name">Glyph Catch</string>
     <string name="toy_name">Glyph Catch</string>
     <string name="home_onboarding_title">Welcome, Trainer!</string>
+    <string name="home_toy_off_title">Is your Glyph Toy off?</string>
+    <string name="home_toy_off_body">Glyph Catch hasn\'t run on your Glyph Matrix for hours, so no Pokémon can appear. If you didn\'t switch it yourself, turn off Glyph\'s automatic switch-off in Settings → Glyph Interface, then pick Glyph Catch again.</string>
+    <string name="home_toy_off_ok">Got it</string>
+    <string name="home_toy_off_never">Don\'t remind me</string>
     <string name="home_onboarding_description">To start your adventure, first equip the included Glyph Toy:</string>
     <string name="home_onboarding_step_1">Go to Settings app → Glyph Interface</string>
     <string name="home_onboarding_step_2">Scroll down and tap Glyph Toys</string>
@@ -39,6 +43,7 @@
     <string name="home_repel_new_banner">Repel unlocked</string>
     <string name="home_repel_new_badge">New</string>
     <string name="home_well_rested_banner">Sleep bonus: Rare Pokémon rate up</string>
+    <string name="home_repel_leaves_nothing">Repel on: nothing new around right now</string>
     <string name="home_events_banner">Events: %1$s</string>
     <string name="home_event_halloween">Halloween 🎃</string>
     <string name="home_event_christmas">Christmas 🎄</string>
@@ -57,7 +62,7 @@
     <string name="home_evolution_congrats_message">Your %1$s evolved into %2$s!</string>
     <string name="home_evolution_close">Close</string>
     <string name="settings_title">SETTINGS</string>
-    <string name="settings_graphics_title">Glyph Toy</string>
+    <string name="settings_graphics_title">Glyph Matrix</string>
     <string name="settings_weather_title">Weather</string>
     <string name="settings_sleep_title">Sleep &amp; habits</string>
     <string name="settings_weather_provider_random">Random daily weather</string>
@@ -65,12 +70,7 @@
     <string name="settings_graphics_brightness_subtitle">Dim Glyph Toy sprites</string>
     <string name="settings_graphics_note_cycle">Cycle the Glyph Toy to apply changes.</string>
     <string name="settings_weather_use_live_weather_title">Use live weather</string>
-    <string name="settings_weather_provider_openweathermap">OpenWeatherMap</string>
     <string name="settings_weather_section_configure">Configure</string>
-    <string name="settings_weather_api_key_label">API key</string>
-    <string name="settings_weather_api_key_placeholder">OpenWeatherMap API key</string>
-    <string name="settings_weather_api_key_hide">Hide API key</string>
-    <string name="settings_weather_api_key_show">Show API key</string>
     <string name="settings_weather_unsaved_changes">Unsaved changes</string>
     <string name="settings_weather_save_and_sync">Save</string>
     <string name="settings_weather_location_label">City name</string>
@@ -84,7 +84,6 @@
     <string name="settings_weather_status_waiting">Pending</string>
     <string name="settings_weather_status_disabled">Disabled</string>
     <string name="settings_weather_status_save_changes">Save changes to sync</string>
-    <string name="settings_weather_status_add_api_key">Add your API key to enable sync</string>
     <string name="settings_weather_status_select_location">Select a location to enable sync</string>
     <string name="settings_debug_title">Debugging</string>
     <string name="settings_debug_toggle_label">Save logs</string>
@@ -93,6 +92,7 @@
     <string name="settings_debug_export_description">Save captured logs as a JSON file for investigation. The logs include screen on/off timings, gameplay info, errors, and general device information.</string>
     <string name="settings_debug_export_privacy">The system does not collect personally identifiable information.</string>
     <string name="settings_debug_export_button">Export to file</string>
+    <string name="settings_debug_export_restart_button">Export and start over</string>
     <string name="settings_debug_export_share_title">Share debug logs</string>
     <string name="settings_debug_export_empty">No logs to export yet.</string>
     <string name="settings_debug_export_success_toast">Exported %1$d events.</string>
@@ -102,16 +102,13 @@
     <string name="settings_debug_events_last">Last event</string>
     <string name="settings_debug_events_empty">No events captured yet.</string>
     <string name="settings_debug_events_clear">Delete all</string>
-    <string name="settings_weather_status_check_connection">Check your API key or connection</string>
+    <string name="settings_weather_status_check_connection">Check your connection</string>
     <string name="settings_weather_status_waiting_to_sync">Waiting for first sync</string>
     <string name="settings_weather_status_last_update">Last update: %1$s</string>
     <string name="settings_weather_status_last_update_never">Never</string>
-    <string name="settings_weather_setup_info">Paste a free OpenWeatherMap API key to enable live weather sync.</string>
-    <string name="settings_weather_help_button">How to get an API key</string>
-    <string name="settings_weather_help_title">How to get an API key</string>
-    <string name="settings_weather_help_information">You can obtain a free OpenWeatherMap API key from this link:</string>
-    <string name="settings_weather_help_url">https://home.openweathermap.org/api_keys</string>
-    <string name="settings_weather_help_footnote">No need to sign up for the subscription. Just create an account and go to "API Keys".</string>
+    <string name="settings_weather_setup_info">Choose your place to use its real weather. No account or key needed.</string>
+    <string name="settings_weather_attribution">Weather data by Open-Meteo.com</string>
+    <string name="settings_weather_provider_live">Open-Meteo</string>
     <string name="settings_weather_error_current_location">Could not get current location</string>
     <string name="settings_weather_error_permission_denied">Location permission denied</string>
     <string name="settings_weather_error_city_not_found">City not found</string>
@@ -171,7 +168,7 @@
     <string name="form_white">White</string>
     <string name="form_black">Black</string>
     <string name="settings_backup_title">Data &amp; privacy</string>
-    <string name="settings_section_backup_description">Back up your progress and choose whether to share anonymous stats</string>
+    <string name="settings_section_backup_description">Back up your progress, anonymous stats and reporting a problem</string>
     <string name="settings_backup_export_title">Export progress</string>
     <string name="settings_backup_export_description">Saves your Pokémon, Pokédex, bag and settings to a file. Keep it somewhere safe or move it to another phone.</string>
     <string name="settings_backup_export_button">Export to file</string>
@@ -213,6 +210,7 @@
     <string name="caught_detail_stop_training">Stop training</string>
     <string name="caught_detail_info_encounter">Encounter</string>
     <string name="caught_detail_encounter_special">Special</string>
+    <string name="caught_detail_encounter_christmas">Christmas %1$d</string>
     <string name="caught_detail_encounter_event">Event</string>
     <string name="pool_common">Common</string>
     <string name="pool_uncommon">Uncommon</string>

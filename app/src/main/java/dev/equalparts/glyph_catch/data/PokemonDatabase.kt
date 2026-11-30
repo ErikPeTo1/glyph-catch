@@ -48,7 +48,9 @@ data class CaughtPokemon(
     val form: String? = null,
     @ColumnInfo(defaultValue = "70") val friendship: Int = FriendshipRules.CAUGHT,
     /** A fused Kyurem keeps the Reshiram or Zekrom it absorbed here, as JSON (see [KyuremFusion]). */
-    val fusedWith: String? = null
+    val fusedWith: String? = null,
+    /** The [Item] it holds, by ordinal like the Bag (see [HOLDABLE_ITEMS]). */
+    val heldItem: Int? = null
 )
 
 /** How many Pokémon of a species are in the PC. */
@@ -262,6 +264,15 @@ interface PokemonDao {
     @Query("UPDATE caught_pokemon SET isFavorite = :isFavorite WHERE id = :pokemonId")
     suspend fun updateFavorite(pokemonId: String, isFavorite: Boolean)
 
+    @Query("UPDATE caught_pokemon SET heldItem = :item WHERE id = :pokemonId")
+    suspend fun updateHeldItem(pokemonId: String, item: Int?)
+
+    @Query("SELECT id FROM caught_pokemon WHERE heldItem = :item")
+    suspend fun getHolderIds(item: Int): List<String>
+
+    @Query("SELECT heldItem FROM caught_pokemon WHERE id IN (:pokemonIds) AND heldItem IS NOT NULL")
+    suspend fun getHeldItems(pokemonIds: List<String>): List<Int>
+
     @Query("DELETE FROM caught_pokemon WHERE id IN (:pokemonIds)")
     suspend fun deleteCaught(pokemonIds: List<String>)
 
@@ -405,7 +416,7 @@ interface ActiveItemDao {
         Egg::class,
         DebugEvent::class
     ],
-    version = 16,
+    version = 17,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 4, to = 5),
@@ -417,7 +428,8 @@ interface ActiveItemDao {
         AutoMigration(from = 12, to = 13),
         AutoMigration(from = 13, to = 14),
         AutoMigration(from = 14, to = 15),
-        AutoMigration(from = 15, to = 16)
+        AutoMigration(from = 15, to = 16),
+        AutoMigration(from = 16, to = 17)
     ]
 )
 abstract class PokemonDatabase : RoomDatabase() {

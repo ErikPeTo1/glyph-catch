@@ -12,7 +12,7 @@
     "Tyrogue y Clamperl te dejan elegir en qué evolucionan. Wurmple y Burmy deciden por sí mismos.",
     "Castform cambia con el tiempo y Deerling con la estación. ¡Consíguelos todos!",
     "Hay 28 Unown que encontrar: todas las letras, más ! y ?",
-    "Mira la página de Rumores en la Pokédex. Se desbloquean rumores nuevos sobre Pokémon legendarios a medida que crece tu Pokédex, siempre que tengas la Pokédex de esa región.",
+    "Los Pokémon con «?» en la Pokédex tienen un rumor: tócalos para oírlo. Se desbloquean rumores nuevos sobre Pokémon legendarios a medida que crece tu Pokédex, siempre que tengas la Pokédex de esa región.",
     "Completa misiones para ganar objetos y un empujón que hace salir Pokémon más raros durante un rato.",
     "Exporta tu progreso desde Ajustes para tener una copia de seguridad o pasarlo a otro móvil.",
     "En Halloween salen Pokémon de tipo Fantasma todo el día. Sus evoluciones pueden aparecer al anochecer…",
@@ -36,12 +36,21 @@
     "Mantén pulsada la pantalla de inicio para añadir los widgets de Glyph Catch: tu equipo o los Pokémon que esperan en tu Glyph Matrix. Sus fondos se eligen en Ajustes → Apariencia.",
     "Añade hasta seis favoritos a tu equipo desde la ficha de cada Pokémon. Con el Repartir Experiencia, el regalo del Profesor Oak al tener todas las regiones abiertas, todo el equipo gana experiencia.",
     "Algunos fondos de las cajas del PC están bloqueados: cada uno es un logro, como atrapar un Pikachu o eclosionar 10 Huevos. Los tienes en Ajustes → Apariencia.",
-    "Sin Pokémon salvajes cerca, tu Glyph Matrix puede mostrar un compañero en lugar del reloj. Elígelo con «Mostrar en el Glyph» en su ficha.",
-    "Cada captura de una especie suma a su cadena variocolor: a las 10, 25 y 50 capturas su variocolor es más probable. La ficha de cada Pokémon te dice cuánto te falta.",
+    "Sin Pokémon salvajes cerca, tu Glyph Matrix puede mostrar un compañero en lugar del reloj. Elígelo con el botón Glyph de su ficha.",
+    "Cada captura de una especie suma a su cadena variocolor: a las 10, 25, 50, 100 y 250 capturas su variocolor es más probable, hasta 16 veces. La ficha de cada Pokémon te dice cuánto te falta.",
     "¿Demasiados Pidgey? En el PC, el filtro Repetidos muestra solo las especies que tienes más de una vez, y «Todos menos uno» las selecciona para liberarlas dejando una de cada.",
     "Al poco de tener la Pokédex de Sinnoh, un Cazabichos te regala Miel. Úntala desde la Mochila y, durante una hora, vendrán Pokémon golosos como Combee o Heracross.",
     "Enciende un Incienso y los Pokémon aparecerán el doble de rápido durante una hora. Se ganan en misiones o, a veces, al atrapar un Pokémon.",
     "A las 150 especies, el dependiente te trae el Superrepelente: solo se acercan los Pokémon que no tienes en el PC. Los legendarios nunca se asustan con un repelente.",
-    "Lleva a tus favoritos en el equipo y entrénalos. Con mucha amistad entrenan con más ganas, y algunas especies solo evolucionan gracias a ella."
+    "Lleva a tus favoritos en el equipo y entrénalos. Con mucha amistad entrenan con más ganas, y algunas especies solo evolucionan gracias a ella.",
+    "En el Phone (3), los legendarios se esconden a tu alrededor: pon el móvil plano y gíralo hasta que la flecha apunte arriba para que aparezcan. Pruébalo, o elige flecha o chevrones, en Ajustes → Juego → Brújula de legendarios.",
+    "En la mina salen Revivir y, más raramente, Revivir Máximo: el Revivir quita media hora al fósil que está reviviendo Ada, y el Máximo lo deja listo en dos minutos.",
+    "Activa Pokémon salvaje en Inicio en Ajustes → Apariencia y avisos, y el siguiente Pokémon en espera saldrá en Inicio con una Poké Ball para lanzarle.",
+    "¿Buscas los números que te faltan? El filtro Sin descubrir de la Pokédex muestra solo esos.",
+    "Los Caramelos Raros, las piedras y el Cordón Unión se pueden usar desde la ficha de un Pokémon, en Objetos.",
+    "En el PC, el botón Filtros tiene Favoritos, ✨, Evento, Legendarios, Equipo y Repetidos, y se quedan puestos mientras miras.",
+    "Los Pokémon pueden llevar un objeto: dáselo desde la Mochila o desde su ficha, y tócalo en su ficha para quitárselo. Con los Restos, el Pokémon que los lleva te coge un poco más de cariño cada día.",
+    "Completa la Pokédex de una región y su profesor te llamará con un premio: el Buscaobjetos, la Tarjeta Radio, la Bici Carrera, el Pokéradar o el Amuleto Oval.",
+    "Si no aparecen Pokémon, revisa Ajustes → Glyph Interface: el apagado automático de Glyph también apaga Glyph Catch."
   ]
 }

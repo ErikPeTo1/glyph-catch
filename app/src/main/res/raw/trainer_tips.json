@@ -12,7 +12,7 @@
     "Tyrogue and Clamperl let you choose what they evolve into. Wurmple and Burmy decide for themselves.",
     "Castform changes with the weather, and Deerling with the season. Collect them all!",
     "There are 28 Unown to find: every letter, plus ! and ?",
-    "Check the Rumors page in the Pokédex. New rumors about legendary Pokémon unlock as your Pokédex grows, as long as you have that region's Pokédex.",
+    "Pokémon with a “?” in the Pokédex have a rumor: tap them to hear it. New rumors about legendary Pokémon unlock as your Pokédex grows, as long as you have that region's Pokédex.",
     "Complete missions to earn items and a boost that makes rarer Pokémon appear for a while.",
     "Export your progress from Settings to keep a backup, or to move it to another phone.",
     "Halloween brings Ghost-type Pokémon all day long. Evolved forms may appear after dark…",
@@ -36,12 +36,21 @@
     "Long-press your home screen to add the Glyph Catch widgets: your team, or the Pokémon waiting on your Glyph Matrix. Pick their backgrounds in Settings → Appearance.",
     "Add up to six favorites to your team from each Pokémon's details. With the Exp. Share, Professor Oak's gift once every region is open, the whole team earns experience.",
     "Some PC Box wallpapers are locked: each one is an achievement, like catching a Pikachu or hatching 10 Eggs. Find them in Settings → Appearance.",
-    "With no wild Pokémon around, your Glyph Matrix can show a companion instead of the clock. Choose it with \"Show on the Glyph Matrix\" in its details.",
-    "Every catch of a species adds to its shiny chain: at 10, 25 and 50 catches its shiny becomes more likely. Each Pokémon's details show how far you are.",
+    "With no wild Pokémon around, your Glyph Matrix can show a companion instead of the clock. Choose it with the Glyph button in its details.",
+    "Every catch of a species adds to its shiny chain: at 10, 25, 50, 100 and 250 catches its shiny becomes more likely, up to 16 times. Each Pokémon's details show how far you are.",
     "Too many Pidgey? In the PC, the Repeated filter shows only species you have more than once, and \"All but one\" picks them for release while keeping one of each.",
     "A Bug Catcher gives you Honey soon after the Sinnoh Pokédex. Spread it from your Bag and Pokémon with a sweet tooth, like Combee or Heracross, come for an hour.",
     "Light an Incense and Pokémon appear twice as fast for an hour. You can win them in missions or find one now and then when you catch a Pokémon.",
     "At 150 species, the clerk brings you the Super Repel: only Pokémon you don't have in your PC come close. Legendaries are never scared off by a repel.",
-    "Keep your favorites in your team and train them. With lots of friendship they train harder for you, and some species only evolve thanks to it."
+    "Keep your favorites in your team and train them. With lots of friendship they train harder for you, and some species only evolve thanks to it.",
+    "On the Phone (3), legendaries hide around you: lay the phone flat and turn it until the arrow points up to make them appear. Try it, or pick arrow or chevrons, in Settings → Game → Legendary compass.",
+    "Revives and, more rarely, Max Revives turn up in the mine: a Revive takes half an hour off the fossil Ada is reviving, and a Max Revive makes it ready in two minutes.",
+    "Turn on Wild Pokémon on Home in Settings → Appearance and alerts, and the next Pokémon waiting shows up on Home with a Poké Ball to throw.",
+    "Looking for the numbers you're missing? The Undiscovered filter in the Pokédex shows only those.",
+    "Rare Candies, stones and the Linking Cord can be used straight from a Pokémon's details, under Items.",
+    "In the PC, the Filters button holds Favorites, ✨ Shiny, Event, Legendaries, Team and Repeated, and they stay on while you look around.",
+    "Pokémon can hold an item: give it from the Bag or from their details, and tap it in their details to take it back. Leftovers make the Pokémon holding them a little fonder of you every day.",
+    "Complete a region's Pokédex and its professor calls with a reward: the Itemfinder, the Radio Card, the Mach Bike, the Poké Radar or the Oval Charm.",
+    "If no Pokémon appear, check Settings → Glyph Interface: Glyph's automatic switch-off turns Glyph Catch off too."
   ]
 }
