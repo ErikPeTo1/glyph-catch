@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > Unofficial fan project, not affiliated with Nintendo, The Pokémon Company or Game Freak. Pokémon © Nintendo/Creatures Inc./GAME FREAK inc.
 
-A Pokémon catching game for the Nothing Phone (3) Glyph Matrix, and the Phone (4a) Pro in beta. Leave your phone face-down and Pokémon appear on the Glyph Matrix. Long-press to catch them.
+A Pokémon catching game for the Glyph Matrix on the Nothing Phone (3) and Phone (4a) Pro. Leave your phone face-down and Pokémon appear on the Glyph Matrix. Long-press to catch them, or throw a Poké Ball from the app or a widget.
 
 ### [⬇️ Download](https://github.com/ErikPeTo1/glyph-catch/releases/latest) · [What's new](CHANGELOG.md) · [FAQ](FAQ.md) · [Privacy](PRIVACY.md)
 

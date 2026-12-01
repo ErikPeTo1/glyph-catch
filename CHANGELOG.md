@@ -46,6 +46,7 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 - The Bag is split into pockets (Consumables, Toggles, Fossils, Held items, Passive) with a fixed order that's the same in every language. Arrows or a sideways swipe flip through them one at a time, or you can see everything at once, as a grid or a list.
 - Reporting a problem now has a button to export the logs and start them over.
 - New Widgets section in Settings: add any of the three widgets to your home screen with one tap, and choose their backgrounds (moved from Appearance). On the Phone (4a) Pro, the suggestion on Home now lets you pick which widget to add.
+- Phone (4a) Pro support is no longer in beta: it's now tested on the phone itself before every release.
 - The PC filters have three states: tap once to see only those Pokémon (✓), again to hide them (✕, in red), and again to turn the filter off. For example, "Team" in red shows everyone outside your team.
 - The anonymous stats, if you turned them on, also count how often you use a few things (catches by button, PC filters, releases, digs in the mine...) and a few more settings. Only totals; everything's in "See what's sent" and in the privacy policy.
 
