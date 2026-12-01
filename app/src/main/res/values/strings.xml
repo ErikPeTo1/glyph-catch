@@ -296,4 +296,8 @@
     <string name="components_exp_chip">%1$d/%2$d EXP</string>
     <string name="components_exp_chip_max">MAX</string>
     <string name="caught_detail_position" translatable="false">%1$d / %2$d</string>
+    <string name="settings_widgets_title">Widgets</string>
+    <string name="settings_section_widgets_description">Add them to your home screen and choose their background</string>
+    <string name="widget_add">Add</string>
+    <string name="widget_placed">On your home screen: %1$d</string>
 </resources>

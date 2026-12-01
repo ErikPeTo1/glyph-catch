@@ -281,4 +281,8 @@
     <string name="pokedex_title">POKÉDEX</string>
     <string name="components_level_chip">Lv. %1$d</string>
     <string name="components_exp_chip_max">MAX</string>
+    <string name="settings_widgets_title">Widget</string>
+    <string name="settings_section_widgets_description">Aggiungili alla schermata Home e scegli il loro sfondo</string>
+    <string name="widget_add">Aggiungi</string>
+    <string name="widget_placed">Nella schermata Home: %1$d</string>
 </resources>

@@ -144,7 +144,7 @@
     <string name="caught_screen_grid_view">グリッド表示</string>
     <string name="caught_screen_list_view">リスト表示</string>
     <string name="settings_appearance_title">見た目と通知</string>
-    <string name="settings_section_appearance_description">スプライト、ウィジェットの背景、待っているポケモンの通知</string>
+    <string name="settings_section_appearance_description">スプライト、待っているポケモンの通知</string>
     <string name="settings_section_toy_description">Glyph Matrixの時計、相棒、明るさ</string>
     <string name="settings_section_report_description">問題を報告するためのログ</string>
     <string name="settings_forum_title">アイデアと感想</string>

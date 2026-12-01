@@ -147,7 +147,7 @@
     <string name="caught_screen_grid_view">Vista a griglia</string>
     <string name="caught_screen_list_view">Vista a elenco</string>
     <string name="settings_appearance_title">Aspetto e avvisi</string>
-    <string name="settings_section_appearance_description">Sprite, sfondi dei widget e avviso dei Pokémon in attesa</string>
+    <string name="settings_section_appearance_description">Sprite e avviso dei Pokémon in attesa</string>
     <string name="settings_section_toy_description">Orologio, compagno e luminosità della Glyph Matrix</string>
     <string name="settings_section_report_description">Registri per segnalare un problema</string>
     <string name="settings_forum_title">Idee e commenti</string>

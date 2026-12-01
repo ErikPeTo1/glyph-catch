@@ -78,6 +78,13 @@ fun SettingsSectionList(modifier: Modifier, onSectionSelected: (SettingsDestinat
         )
 
         SettingsSectionCard(
+            icon = R.drawable.ic_settings_widgets,
+            title = stringResource(R.string.settings_widgets_title),
+            description = stringResource(R.string.settings_section_widgets_description),
+            onClick = { onSectionSelected(SettingsDestination.Widgets) }
+        )
+
+        SettingsSectionCard(
             icon = R.drawable.ic_settings_backup,
             title = stringResource(R.string.settings_backup_title),
             description = stringResource(R.string.settings_section_backup_description),

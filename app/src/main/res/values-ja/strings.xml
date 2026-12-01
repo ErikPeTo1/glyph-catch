@@ -282,4 +282,8 @@
     <string name="pokedex_title">図鑑</string>
     <string name="components_level_chip">Lv. %1$d</string>
     <string name="components_exp_chip_max">MAX</string>
+    <string name="settings_widgets_title">ウィジェット</string>
+    <string name="settings_section_widgets_description">ホーム画面に追加して、背景を選べます</string>
+    <string name="widget_add">追加</string>
+    <string name="widget_placed">ホーム画面に%1$d個</string>
 </resources>

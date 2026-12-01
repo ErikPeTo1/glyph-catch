@@ -147,7 +147,7 @@
     <string name="caught_screen_grid_view">Rasteransicht</string>
     <string name="caught_screen_list_view">Listenansicht</string>
     <string name="settings_appearance_title">Darstellung und Hinweise</string>
-    <string name="settings_section_appearance_description">Sprites, Widget-Hintergründe und Hinweis auf wartende Pokémon</string>
+    <string name="settings_section_appearance_description">Sprites und Hinweis auf wartende Pokémon</string>
     <string name="settings_section_toy_description">Uhr, Begleiter und Helligkeit der Glyph Matrix</string>
     <string name="settings_section_report_description">Protokolle, um ein Problem zu melden</string>
     <string name="settings_forum_title">Ideen und Feedback</string>

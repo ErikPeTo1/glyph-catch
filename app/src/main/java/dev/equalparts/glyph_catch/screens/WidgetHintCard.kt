@@ -7,12 +7,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -28,13 +29,13 @@ import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.util.GlyphDevice
-import dev.equalparts.glyph_catch.widget.PokeBallWidgetReceiver
+import dev.equalparts.glyph_catch.widget.GameWidget
 import dev.equalparts.glyph_catch.widget.placedWidgets
-import dev.equalparts.glyph_catch.widget.requestPokeBallWidget
+import dev.equalparts.glyph_catch.widget.requestWidget
 
 /**
- * Where the button can't catch (the Phone (4a) Pro), suggests the Poké Ball widget until there's
- * one on the home screen or the player says no. Few players found it on their own.
+ * Where the button can't catch (the Phone (4a) Pro), suggests a widget that catches until there's
+ * one on the home screen or the player says no. Few players found them on their own.
  */
 @Composable
 internal fun WidgetHintCard() {
@@ -42,12 +43,10 @@ internal fun WidgetHintCard() {
     val preferences = remember { PreferencesManager(context) }
     if (!GlyphDevice.pokeBallMode(preferences)) return
     var dismissed by remember { mutableStateOf(preferences.widgetHintDismissed) }
-    var placed by remember { mutableStateOf(placedWidgets(context, PokeBallWidgetReceiver::class.java) > 0) }
-    var showManual by remember { mutableStateOf(false) }
+    fun catchesPlaced() = listOf(GameWidget.POKE_BALL, GameWidget.QUEUE).any { placedWidgets(context, it.receiver) > 0 }
+    var placed by remember { mutableStateOf(catchesPlaced()) }
     // Back from the launcher, the widget may be there now
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        placed = placedWidgets(context, PokeBallWidgetReceiver::class.java) > 0
-    }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { placed = catchesPlaced() }
     if (dismissed || placed) return
 
     AppCard(modifier = Modifier.fillMaxWidth()) {
@@ -64,28 +63,63 @@ internal fun WidgetHintCard() {
                 text = stringResource(R.string.home_widget_hint_body),
                 style = MaterialTheme.typography.bodyMedium
             )
-            if (showManual) {
-                Text(
-                    text = stringResource(R.string.home_widget_hint_manual),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall, Alignment.End)
-            ) {
-                TextButton(onClick = {
+            WidgetPicker()
+            TextButton(
+                onClick = {
                     preferences.widgetHintDismissed = true
                     dismissed = true
-                }) {
-                    Text(stringResource(R.string.home_widget_hint_dismiss))
-                }
-                Button(onClick = { if (!requestPokeBallWidget(context)) showManual = true }) {
-                    Text(stringResource(R.string.home_widget_hint_add))
-                }
+                },
+                modifier = Modifier.align(Alignment.End)
+            ) {
+                Text(stringResource(R.string.home_widget_hint_dismiss))
             }
         }
     }
     Spacer(modifier = Modifier.height(AppSizes.spacingMedium))
+}
+
+/** Every widget with a button to add it, and how many are on the home screen already. */
+@Composable
+internal fun WidgetPicker(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var showManual by remember { mutableStateOf(false) }
+    var resumed by remember { mutableIntStateOf(0) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { resumed++ }
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(AppSizes.spacingMedium)) {
+        GameWidget.entries.forEach { widget ->
+            val placed = remember(resumed) { placedWidgets(context, widget.receiver) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(widget.nameRes),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = stringResource(widget.descriptionRes),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (placed > 0) {
+                        Text(
+                            text = stringResource(R.string.widget_placed, placed),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.padding(start = AppSizes.spacingSmall))
+                OutlinedButton(onClick = { if (!requestWidget(context, widget)) showManual = true }) {
+                    Text(stringResource(R.string.widget_add))
+                }
+            }
+        }
+        if (showManual) {
+            Text(
+                text = stringResource(R.string.home_widget_hint_manual),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
 }

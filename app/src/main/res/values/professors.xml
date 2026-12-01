@@ -169,7 +169,7 @@
 
     <!-- Settings -->
     <string name="settings_appearance_title">Appearance and alerts</string>
-    <string name="settings_section_appearance_description">Sprites, widget backgrounds and the waiting Pokémon notification</string>
+    <string name="settings_section_appearance_description">Sprites and the waiting Pokémon notification</string>
     <string name="settings_section_toy_description">Clock, companion and brightness on the Glyph Matrix</string>
     <string name="settings_section_report_description">Logs to report a problem</string>
     <string name="settings_forum_title">Ideas and feedback</string>

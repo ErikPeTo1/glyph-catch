@@ -63,6 +63,7 @@ import dev.equalparts.glyph_catch.data.SpawnPace
 import dev.equalparts.glyph_catch.gameplay.PokemonGlyphToyService
 import dev.equalparts.glyph_catch.gameplay.ReviveNotification
 import dev.equalparts.glyph_catch.gameplay.WaitingNotification
+import dev.equalparts.glyph_catch.screens.WidgetPicker
 import dev.equalparts.glyph_catch.util.GlyphDevice
 import dev.equalparts.glyph_catch.widget.Achievement
 import dev.equalparts.glyph_catch.widget.AchievementState
@@ -213,6 +214,21 @@ fun AppearanceSettingsScreen(modifier: Modifier) {
                     prefs.encounterCard = it
                 }
             )
+        }
+    }
+}
+
+/** Adds the widgets to the home screen and picks their backgrounds. */
+@Composable
+fun WidgetSettingsScreen(modifier: Modifier) {
+    val context = LocalContext.current
+    val prefs = remember { PreferencesManager(context) }
+    Column(
+        modifier = modifier.verticalScroll(rememberScrollState()).padding(vertical = AppSizes.spacingLarge),
+        verticalArrangement = Arrangement.spacedBy(AppSizes.spacingLarge)
+    ) {
+        AppCard(modifier = Modifier.fillMaxWidth()) {
+            WidgetPicker(modifier = Modifier.padding(AppSizes.spacingLarge))
         }
 
         WidgetBackgroundCard(prefs)

@@ -34,6 +34,7 @@ import dev.equalparts.glyph_catch.screens.settings.SettingsDestination
 import dev.equalparts.glyph_catch.screens.settings.SettingsSectionList
 import dev.equalparts.glyph_catch.screens.settings.SleepSettingsScreen
 import dev.equalparts.glyph_catch.screens.settings.WeatherSettingsScreen
+import dev.equalparts.glyph_catch.screens.settings.WidgetSettingsScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -135,6 +136,7 @@ private fun SettingsContent(
         SettingsDestination.Sleep -> SleepSettingsScreen(modifier = modifier)
         SettingsDestination.Matrix -> MatrixSettingsScreen(modifier = modifier)
         SettingsDestination.Appearance -> AppearanceSettingsScreen(modifier = modifier)
+        SettingsDestination.Widgets -> WidgetSettingsScreen(modifier = modifier)
         SettingsDestination.Backup -> BackupSettingsScreen(
             modifier = modifier,
             onReportProblem = { onDestinationChange(SettingsDestination.Debug) }

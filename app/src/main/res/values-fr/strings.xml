@@ -281,4 +281,8 @@
     <string name="pokedex_title">POKÉDEX</string>
     <string name="components_level_chip">N. %1$d</string>
     <string name="components_exp_chip_max">MAX</string>
+    <string name="settings_widgets_title">Widgets</string>
+    <string name="settings_section_widgets_description">Ajoute-les à ton écran d’accueil et choisis leur fond</string>
+    <string name="widget_add">Ajouter</string>
+    <string name="widget_placed">Sur l’écran d’accueil : %1$d</string>
 </resources>
