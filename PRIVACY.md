@@ -19,7 +19,7 @@ what to improve.
   while idle, lower brightness, live weather on or off (not the place), how many regions you've turned off, the cry when
   you tap a Pokémon, list or grid in the PC, and how many of each widget you've placed.
 - **Progress:** Pokédex entries, shinies registered, Pokémon caught and released, days since your first
-  catch, and which characters you've met (Breeder, Collector, Miner, Scientist, the Eevee gift).
+  catch and since you installed the app, and which characters you've met (Breeder, Collector, Miner, Scientist, the Eevee gift).
 - **Usage:** all-time counts of what you do in the game, like Pokémon caught, Eggs hatched, missions completed,
   digs in the mine, catches by button (Glyph button, app, widget or notification), and how often you use
   each PC filter, sort order, "Select all" and releases. Only totals: no times, no list of what you did.

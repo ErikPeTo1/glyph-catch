@@ -113,6 +113,11 @@ object AnonymousStats {
                 "shinies" to dao.getShinyPokedexSpeciesIds().size,
                 "caught" to dao.getTotalCaughtCount(),
                 "released" to preferences.releasedCount,
+                // Days since this install: unlike the first catch, it doesn't go back with an imported save
+                "installedDays" to TimeUnit.MILLISECONDS.toDays(
+                    System.currentTimeMillis() -
+                        context.packageManager.getPackageInfo(context.packageName, 0).firstInstallTime
+                ).toInt(),
                 "daysPlaying" to if (firstCatch == null) {
                     0
                 } else {
