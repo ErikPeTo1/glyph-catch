@@ -32,7 +32,7 @@ import kotlinx.serialization.json.JsonPrimitive
 object AnonymousStats {
     private const val TAG = "AnonymousStats"
     private const val COLLECTION = "installs"
-    private const val VERSION = 1
+    private const val VERSION = 2
     private val INTERVAL_MS = TimeUnit.HOURS.toMillis(24)
 
     private val prettyJson = Json { prettyPrint = true }
@@ -98,6 +98,10 @@ object AnonymousStats {
                 "glyphSprites" to preferences.glyphSprites,
                 "idleDisplay" to preferences.glyphIdleDisplay,
                 "lowerBrightness" to preferences.glyphToyLowerBrightness,
+                "liveWeather" to preferences.useLiveWeather,
+                "disabledRegions" to preferences.disabledRegions.size,
+                "tapCry" to preferences.tapCry,
+                "boxGrid" to preferences.caughtGridView,
                 "widgets" to mapOf(
                     "team" to placed(TeamWidgetReceiver::class.java),
                     "queue" to placed(QueueWidgetReceiver::class.java),
@@ -108,11 +112,22 @@ object AnonymousStats {
                 "pokedex" to dao.getUniqueSpeciesCount(),
                 "shinies" to dao.getShinyPokedexSpeciesIds().size,
                 "caught" to dao.getTotalCaughtCount(),
+                "released" to preferences.releasedCount,
                 "daysPlaying" to if (firstCatch == null) {
                     0
                 } else {
                     TimeUnit.MILLISECONDS.toDays(System.currentTimeMillis() - firstCatch).toInt()
-                }
+                },
+                // Inside "progress": the Firestore rules only accept the top-level fields of version 1
+                "npcs" to mapOf(
+                    "breeder" to preferences.breederMet,
+                    "collector" to preferences.collectorMet,
+                    "miner" to preferences.minerMet,
+                    "scientist" to preferences.scientistMet,
+                    "eeveeGift" to preferences.eeveeGiftReceived
+                ),
+                // All-time counts of what the player does: catches by button, filters, releases, digs...
+                "usage" to preferences.dailyStats.totals()
             ),
             "bag" to mapOf(
                 "incense" to (bag[Item.INCENSE] ?: 0),

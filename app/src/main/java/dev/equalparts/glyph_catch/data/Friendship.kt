@@ -21,6 +21,7 @@ object FriendshipRules {
 
     const val TEAM_PER_DAY = 2
     const val LEFTOVERS_PER_DAY = 2
+    const val LEFTOVERS_PER_LEVEL = 1
     const val TRAINING_MINUTES_PER_POINT = 60
     const val TRAINING_POINTS_PER_DAY = 6
 
@@ -34,8 +35,11 @@ object FriendshipRules {
     /** Like in the games, each level counts a little less once a Pokémon already loves you. */
     fun levelUpGain(friendship: Int): Int = if (friendship >= EXP_BONUS_FROM) 2 else 3
 
-    fun afterLevelUps(friendship: Int, levels: Int): Int =
-        (0 until levels.coerceAtLeast(0)).fold(friendship) { value, _ -> add(value, levelUpGain(value)) }
+    /** Holding Leftovers, each level counts one more. */
+    fun afterLevelUps(friendship: Int, levels: Int, held: Item? = null): Int {
+        val extra = if (held == Item.LEFTOVERS) LEFTOVERS_PER_LEVEL else 0
+        return (0 until levels.coerceAtLeast(0)).fold(friendship) { value, _ -> add(value, levelUpGain(value) + extra) }
+    }
 
     fun add(friendship: Int, amount: Int): Int = (friendship + amount).coerceIn(0, MAX)
 

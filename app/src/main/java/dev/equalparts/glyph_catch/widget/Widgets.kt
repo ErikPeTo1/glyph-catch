@@ -389,7 +389,7 @@ class CatchAllAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val preferences = PreferencesManager(context)
         if (GlyphDevice.pokeBallMode(preferences) || (preferences.playWhileInUse && preferences.catchAllButton)) {
-            PokemonGlyphToyService.catchAllFromWidget(context)
+            PokemonGlyphToyService.catchAllFromWidget(context, from = "widget")
         }
     }
 }
@@ -468,7 +468,7 @@ class CatchOneAction : ActionCallback {
         if (GlyphDevice.pokeBallMode(preferences) ||
             preferences.playWhileInUse
         ) {
-            PokemonGlyphToyService.catchOne(context)
+            PokemonGlyphToyService.catchOne(context, from = "widget")
         }
     }
 }

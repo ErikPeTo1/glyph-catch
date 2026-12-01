@@ -119,6 +119,8 @@
     <string name="caught_screen_search_placeholder">名前、番号、タイプ…</string>
     <string name="caught_screen_clear_search">検索をクリア</string>
     <string name="caught_screen_filter_favorites">お気に入り</string>
+    <string name="filter_state_on">これだけ</string>
+    <string name="filter_state_inverted">除外</string>
     <string name="caught_screen_filter_event">イベント</string>
     <string name="caught_screen_empty_filtered_title">ポケモンが見つかりません</string>
     <string name="caught_screen_empty_filtered_subtitle">絞り込みを変えてみてください</string>

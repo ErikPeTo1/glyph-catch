@@ -498,7 +498,7 @@
     <string name="item_reward_toggle_label">Ativado</string>
     <string name="item_reward_toggle_subtitle">Desative para jogar sem o efeito</string>
     <string name="item_leftovers_name">Sobras</string>
-    <string name="item_leftovers_description">Dê para um Pokémon segurar: a cada dia que ele segurar, vai gostar um pouco mais de você (+2 de amizade).</string>
+    <string name="item_leftovers_description">Dê para um Pokémon segurar: a cada dia que ele segurar, vai gostar um pouco mais de você (+2 de amizade), e mais um pouco a cada nível que subir (+1).</string>
     <string name="item_itemfinder_name">Detector de Itens</string>
     <string name="item_itemfinder_description">Você encontra itens com o dobro da frequência ao capturar Pokémon.</string>
     <string name="item_radio_card_name">Cartão de Rádio</string>

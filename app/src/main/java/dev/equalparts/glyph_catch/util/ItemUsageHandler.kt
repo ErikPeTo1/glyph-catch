@@ -140,7 +140,7 @@ private suspend fun applyRareCandy(
         val newLevel = pokemon.level + 1
         inventoryDao.useItem(Item.RARE_CANDY.ordinal)
         pokemonDao.updateTrainingProgress(pokemon.id, 0, newLevel)
-        val friendship = FriendshipRules.afterLevelUps(pokemon.friendship, 1)
+        val friendship = FriendshipRules.afterLevelUps(pokemon.friendship, 1, HeldItems.of(pokemon))
         pokemonDao.updateFriendship(pokemon.id, friendship)
         pokemon = pokemon.copy(level = newLevel, exp = 0, friendship = friendship)
 

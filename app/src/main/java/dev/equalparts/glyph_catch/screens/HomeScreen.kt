@@ -1126,14 +1126,14 @@ private fun WaitingPokemonCard() {
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)) {
                     Button(
-                        onClick = { PokemonGlyphToyService.catchOne(context) },
+                        onClick = { PokemonGlyphToyService.catchOne(context, from = "home") },
                         modifier = Modifier.weight(1f)
                     ) {
                         Text(stringResource(R.string.home_throw_ball))
                     }
                     if (catchAll && queue.size > 1) {
                         OutlinedButton(
-                            onClick = { PokemonGlyphToyService.catchAllFromWidget(context) },
+                            onClick = { PokemonGlyphToyService.catchAllFromWidget(context, from = "home") },
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(stringResource(R.string.widget_catch_all))

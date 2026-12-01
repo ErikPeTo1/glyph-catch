@@ -16,9 +16,13 @@ what to improve.
   has a Glyph Matrix.
 - **Language** of the app.
 - **Settings:** spawn pace, how many Pokémon can wait, sprite style (color, black and white or Glyph), what the Glyph Matrix shows
-  while idle, lower brightness, and how many of each widget you've placed.
-- **Progress:** Pokédex entries, shinies registered, Pokémon caught and days since your first
-  catch.
+  while idle, lower brightness, live weather on or off (not the place), how many regions you've turned off, the cry when
+  you tap a Pokémon, list or grid in the PC, and how many of each widget you've placed.
+- **Progress:** Pokédex entries, shinies registered, Pokémon caught and released, days since your first
+  catch, and which characters you've met (Breeder, Collector, Miner, Scientist, the Eevee gift).
+- **Usage:** all-time counts of what you do in the game, like Pokémon caught, Eggs hatched, missions completed,
+  digs in the mine, catches by button (Glyph button, app, widget or notification), and how often you use
+  each PC filter, sort order, "Select all" and releases. Only totals: no times, no list of what you did.
 - **Bag:** how many Incenses, evolution stones and Linking Cords you have.
 
 **What's never sent:** your name or the name you gave Professor Oak, nicknames, your location,

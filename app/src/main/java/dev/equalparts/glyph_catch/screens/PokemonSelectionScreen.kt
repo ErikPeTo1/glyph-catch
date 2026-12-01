@@ -32,6 +32,7 @@ import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.PokemonLevelChip
 import dev.equalparts.glyph_catch.PokemonSpriteCircle
 import dev.equalparts.glyph_catch.R
+import dev.equalparts.glyph_catch.components.FilterMode
 import dev.equalparts.glyph_catch.components.PokemonFilterControls
 import dev.equalparts.glyph_catch.components.PokemonFilterState
 import dev.equalparts.glyph_catch.components.PokemonSort
@@ -62,14 +63,14 @@ fun PokemonSelectionScreen(
     val shiniesSeen = remember(shinyIds) { shinyIds.toSet() }
 
     var searchQuery by rememberSaveable { mutableStateOf("") }
-    var showFavoritesOnly by remember { mutableStateOf(false) }
-    var showShinyOnly by remember { mutableStateOf(false) }
+    var favorites by rememberSaveable { mutableStateOf(FilterMode.OFF) }
+    var shiny by rememberSaveable { mutableStateOf(FilterMode.OFF) }
     var sort by rememberSaveable { mutableStateOf(PokemonSort.LEVEL_HIGH) }
 
     val filterState = PokemonFilterState(
         searchQuery = searchQuery,
-        showFavoritesOnly = showFavoritesOnly,
-        showShinyOnly = showShinyOnly,
+        favorites = favorites,
+        shiny = shiny,
         sort = sort
     )
 
@@ -96,8 +97,8 @@ fun PokemonSelectionScreen(
                 state = filterState,
                 onSearchChange = { searchQuery = it },
                 onClearSearch = { searchQuery = "" },
-                onToggleFavorites = { showFavoritesOnly = !showFavoritesOnly },
-                onToggleShiny = { showShinyOnly = !showShinyOnly },
+                onToggleFavorites = { favorites = favorites.next() },
+                onToggleShiny = { shiny = shiny.next() },
                 onSortChange = { sort = it }
             )
 

@@ -68,6 +68,7 @@ import dev.equalparts.glyph_catch.PokemonExpChip
 import dev.equalparts.glyph_catch.PokemonLevelChip
 import dev.equalparts.glyph_catch.PokemonSpriteCircle
 import dev.equalparts.glyph_catch.R
+import dev.equalparts.glyph_catch.components.FilterMode
 import dev.equalparts.glyph_catch.components.GenderSymbol
 import dev.equalparts.glyph_catch.components.PokemonFilterControls
 import dev.equalparts.glyph_catch.components.PokemonFilterState
@@ -146,12 +147,12 @@ fun CaughtScreen(db: PokemonDatabase, initialSearchQuery: String = "", onPokemon
     val scope = rememberCoroutineScope()
 
     var searchQuery by rememberSaveable(initialSearchQuery) { mutableStateOf(initialSearchQuery) }
-    var showFavoritesOnly by rememberSaveable { mutableStateOf(false) }
-    var showShinyOnly by rememberSaveable { mutableStateOf(false) }
-    var showDuplicatesOnly by rememberSaveable { mutableStateOf(false) }
-    var showTeamOnly by rememberSaveable { mutableStateOf(false) }
-    var showLegendaryOnly by rememberSaveable { mutableStateOf(false) }
-    var showEventOnly by rememberSaveable { mutableStateOf(false) }
+    var favorites by rememberSaveable { mutableStateOf(FilterMode.OFF) }
+    var shiny by rememberSaveable { mutableStateOf(FilterMode.OFF) }
+    var duplicates by rememberSaveable { mutableStateOf(FilterMode.OFF) }
+    var team by rememberSaveable { mutableStateOf(FilterMode.OFF) }
+    var legendary by rememberSaveable { mutableStateOf(FilterMode.OFF) }
+    var event by rememberSaveable { mutableStateOf(FilterMode.OFF) }
     var sort by rememberSaveable { mutableStateOf(PokemonSort.RECENT) }
     var selectedIds by remember { mutableStateOf(emptySet<String>()) }
     var showReleaseConfirmation by remember { mutableStateOf(false) }
@@ -162,13 +163,13 @@ fun CaughtScreen(db: PokemonDatabase, initialSearchQuery: String = "", onPokemon
 
     val filterState = PokemonFilterState(
         searchQuery = searchQuery,
-        showFavoritesOnly = showFavoritesOnly,
-        showShinyOnly = showShinyOnly,
-        showDuplicatesOnly = showDuplicatesOnly,
-        showTeamOnly = showTeamOnly,
-        showLegendaryOnly = showLegendaryOnly,
-        showEventOnly = showEventOnly,
-        team = if (showTeamOnly) preferencesManager.team.toSet() else emptySet(),
+        favorites = favorites,
+        shiny = shiny,
+        duplicates = duplicates,
+        team = team,
+        legendary = legendary,
+        event = event,
+        teamIds = if (team != FilterMode.OFF) preferencesManager.team.toSet() else emptySet(),
         sort = sort
     )
 
@@ -194,12 +195,12 @@ fun CaughtScreen(db: PokemonDatabase, initialSearchQuery: String = "", onPokemon
     val actions = CaughtActions(
         onSearchChange = { searchQuery = it },
         onClearSearch = { searchQuery = "" },
-        onToggleFavorites = { showFavoritesOnly = !showFavoritesOnly },
-        onToggleShiny = { showShinyOnly = !showShinyOnly },
-        onToggleDuplicates = { showDuplicatesOnly = !showDuplicatesOnly },
-        onToggleTeam = { showTeamOnly = !showTeamOnly },
-        onToggleLegendary = { showLegendaryOnly = !showLegendaryOnly },
-        onToggleEvent = { showEventOnly = !showEventOnly },
+        onToggleFavorites = { favorites = favorites.next() },
+        onToggleShiny = { shiny = shiny.next() },
+        onToggleDuplicates = { duplicates = duplicates.next() },
+        onToggleTeam = { team = team.next() },
+        onToggleLegendary = { legendary = legendary.next() },
+        onToggleEvent = { event = event.next() },
         onSortChange = { sort = it },
         onToggleFavorite = toggleFavorite,
         onPokemonClick = { pokemon ->
@@ -213,10 +214,12 @@ fun CaughtScreen(db: PokemonDatabase, initialSearchQuery: String = "", onPokemon
             }
         },
         onSelectAll = {
-            selectedIds = if (showDuplicatesOnly) {
+            selectedIds = if (duplicates == FilterMode.ON) {
+                preferencesManager.dailyStats.bump("select_all_keep_one")
                 val keep = preferencesManager.team.toSet() + listOfNotNull(preferencesManager.companionId)
                 allButOneOfEach(filteredPokemon, caughtPokemon, keep)
             } else {
+                preferencesManager.dailyStats.bump("select_all")
                 filteredPokemon.filterNot { it.isProtected }.map { it.id }.toSet()
             }
         },
@@ -241,6 +244,9 @@ fun CaughtScreen(db: PokemonDatabase, initialSearchQuery: String = "", onPokemon
                 TextButton(
                     onClick = {
                         val ids = validSelection.toList()
+                        preferencesManager.dailyStats.bump(
+                            if (duplicates == FilterMode.ON) "release_keep_one" else "release"
+                        )
                         scope.launch { releasePokemon(db, preferencesManager, ids) }
                         selectedIds = emptySet()
                         showReleaseConfirmation = false
@@ -274,7 +280,7 @@ private fun CaughtScreenContent(state: CaughtUiState, actions: CaughtActions) {
         if (state.isSelecting) {
             SelectionHeader(
                 selectedCount = state.selectedIds.size,
-                keepOne = state.filterState.showDuplicatesOnly,
+                keepOne = state.filterState.duplicates == FilterMode.ON,
                 onSelectAll = actions.onSelectAll,
                 onRelease = actions.onReleaseClick,
                 onClose = actions.onClearSelection

@@ -545,7 +545,7 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     <string name="item_reward_toggle_label">Turned on</string>
     <string name="item_reward_toggle_subtitle">Switch it off to play without its effect</string>
     <string name="item_leftovers_name">Leftovers</string>
-    <string name="item_leftovers_description">Give it to a Pokémon to hold: every day it holds it, it grows a little fonder of you (+2 friendship).</string>
+    <string name="item_leftovers_description">Give it to a Pokémon to hold: every day it holds it, it grows a little fonder of you (+2 friendship), and one more each time it levels up (+1).</string>
     <string name="item_itemfinder_name">Itemfinder</string>
     <string name="item_itemfinder_description">You find items twice as often when you catch Pokémon.</string>
     <string name="item_radio_card_name">Radio Card</string>

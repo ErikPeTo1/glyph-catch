@@ -119,6 +119,8 @@
     <string name="caught_screen_search_placeholder">Nome, numero, tipo…</string>
     <string name="caught_screen_clear_search">Cancella ricerca</string>
     <string name="caught_screen_filter_favorites">Preferiti</string>
+    <string name="filter_state_on">Solo questi</string>
+    <string name="filter_state_inverted">Esclusi</string>
     <string name="caught_screen_filter_event">Evento</string>
     <string name="caught_screen_empty_filtered_title">Nessun Pokémon trovato</string>
     <string name="caught_screen_empty_filtered_subtitle">Prova a cambiare i filtri</string>

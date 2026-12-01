@@ -498,7 +498,7 @@
     <string name="item_reward_toggle_label">Activado</string>
     <string name="item_reward_toggle_subtitle">Desactívalo para jugar sin su efecto</string>
     <string name="item_leftovers_name">Restos</string>
-    <string name="item_leftovers_description">Dáselo a un Pokémon para que lo lleve: cada día que lo lleve te cogerá un poco más de cariño (+2 de amistad).</string>
+    <string name="item_leftovers_description">Dáselo a un Pokémon para que lo lleve: cada día que lo lleve te cogerá un poco más de cariño (+2 de amistad), y uno más cada vez que suba de nivel (+1).</string>
     <string name="item_itemfinder_name">Buscaobjetos</string>
     <string name="item_itemfinder_description">Encuentras objetos el doble de a menudo al atrapar Pokémon.</string>
     <string name="item_radio_card_name">Tarjeta Radio</string>

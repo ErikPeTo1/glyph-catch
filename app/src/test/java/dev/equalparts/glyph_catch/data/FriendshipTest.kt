@@ -32,6 +32,8 @@ class FriendshipTest {
         assertEquals(76, FriendshipRules.afterLevelUps(70, 2))
         assertEquals(203, FriendshipRules.afterLevelUps(198, 2))
         assertEquals(255, FriendshipRules.afterLevelUps(250, 10))
+        // Leftovers: one more per level
+        assertEquals(78, FriendshipRules.afterLevelUps(70, 2, Item.LEFTOVERS))
     }
 
     @Test

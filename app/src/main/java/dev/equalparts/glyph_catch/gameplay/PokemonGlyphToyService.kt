@@ -17,6 +17,7 @@ import dev.equalparts.glyph_catch.data.Eggs
 import dev.equalparts.glyph_catch.data.Forms
 import dev.equalparts.glyph_catch.data.FriendshipDaily
 import dev.equalparts.glyph_catch.data.FriendshipRules
+import dev.equalparts.glyph_catch.data.HeldItems
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.LEGENDARY_SPECIES
 import dev.equalparts.glyph_catch.data.Mining
@@ -500,7 +501,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         db.pokemonDao().updateTrainingProgress(pokemon.id, result.exp, result.level)
         if (result.leveledUp) {
             val levels = result.level - pokemon.level
-            val friendship = FriendshipRules.afterLevelUps(pokemon.friendship, levels)
+            val friendship = FriendshipRules.afterLevelUps(pokemon.friendship, levels, HeldItems.of(pokemon))
             db.pokemonDao().updateFriendship(pokemon.id, friendship)
             preferencesManager.dailyStats.add(Stat.LEVELS, levels)
             maybeTriggerEvolution(pokemon.copy(level = result.level, exp = result.exp, friendship = friendship), time)
@@ -923,6 +924,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
                 // Only while the arrow is up: a legendary the compass never got to hide can't get stuck
                 val hiding = usesCompass(currentSpawn) && displayedSpawn === currentSpawn && compass.isRunning
                 if (hiding && !compass.aligned) return@launch
+                preferencesManager.dailyStats.bump("catch_glyph_button")
                 catchPokemon(currentSpawn)
             }
         }
@@ -958,7 +960,10 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
      */
     private suspend fun catchPokemon(spawn: SpawnResult, animate: Boolean = true) {
         Log.d(TAG, "Catching ${spawn.pokemon.name}!")
+        // Taken out before saving, so two quick taps (or a tap and "catch all") can't catch it twice
+        if (!synchronized(spawnQueue) { spawnQueue.remove(spawn) }) return
 
+        var saved = false
         try {
             val caughtPokemon = CatchRecorder.record(
                 db = db,
@@ -976,12 +981,10 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
                 canSpawn = { gameplayContext.trainer.canSpawn(it) },
                 onAward = { item, reason -> logItemAward(item, reason, spawn.pokemon.id) }
             )
+            saved = true
             Log.d(TAG, "Successfully saved ${spawn.pokemon.name} to database")
 
-            val queueSnapshot = synchronized(spawnQueue) {
-                spawnQueue.remove(spawn)
-                spawnQueue.toList()
-            }
+            val queueSnapshot = synchronized(spawnQueue) { spawnQueue.toList() }
             spawnHistory.updateActiveQueue(queueSnapshot)
             saveSpawnQueue()
 
@@ -1000,6 +1003,16 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
 
             if (animate) showCatchAnimation(faster = queueSnapshot.isNotEmpty())
         } catch (e: Exception) {
+            // Only if it wasn't saved: the animation is cancelled when the toy stops, and putting an
+            // already caught Pokémon back made it be caught again and again
+            if (!saved) {
+                synchronized(spawnQueue) {
+                    spawnQueue.add(spawn)
+                    sortQueueByRarity()
+                }
+            } else {
+                saveSpawnQueue()
+            }
             if (e is CancellationException) throw e
             Log.e(TAG, "Error saving caught Pokémon", e)
             DebugExceptionTracker.log(applicationContext, e, currentDebugSnapshot(), "catch_pokemon")
@@ -1089,7 +1102,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
     }
 
     /**
-     * Catches every waiting Pokémon at once, from the queue widget.
+     * Catches the first waiting Pokémon, from the app or a widget.
      */
     private suspend fun catchFirst() {
         val first = synchronized(spawnQueue) { spawnQueue.firstOrNull() } ?: return
@@ -1230,7 +1243,8 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
          * Only works while the Glyph Toy is running, which is when Pokémon are waiting. Returns
          * right away: a widget button that takes too long makes Android report the app as frozen.
          */
-        fun catchAllFromWidget(context: Context) {
+        fun catchAllFromWidget(context: Context, from: String) {
+            PreferencesManager(context).dailyStats.bump("catch_all_$from")
             val service = instance
             if (service != null) {
                 service.coroutineScope?.launch { service.catchAll() }
@@ -1238,7 +1252,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
             }
             // The toy is off (the phone is in use): catch straight from the saved queue
             CatchRecorder.scope.launch {
-                while (CatchRecorder.catchFromSavedQueue(context) != null) Unit
+                while (savedQueueMutex.withLock { CatchRecorder.catchFromSavedQueue(context) } != null) Unit
                 WidgetUpdater.refresh(context)
             }
         }
@@ -1257,7 +1271,8 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
          * in use the Glyph Toy is off, so the catch plays on the Glyph Matrix from here. Every tap
          * catches right away; the Glyph Matrix shows one catch at a time and skips the rest.
          */
-        fun catchOne(context: Context) {
+        fun catchOne(context: Context, from: String) {
+            PreferencesManager(context).dailyStats.bump("throw_$from")
             val service = instance
             if (service != null) {
                 service.coroutineScope?.launch { service.catchFirst() }

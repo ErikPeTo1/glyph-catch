@@ -498,7 +498,7 @@
     <string name="item_reward_toggle_label">Activé</string>
     <string name="item_reward_toggle_subtitle">Désactive-le pour jouer sans son effet</string>
     <string name="item_leftovers_name">Restes</string>
-    <string name="item_leftovers_description">Donne-les à tenir à un Pokémon : chaque jour où il les tient, il s’attache un peu plus à toi (+2 d’amitié).</string>
+    <string name="item_leftovers_description">Donne-les à tenir à un Pokémon : chaque jour où il les tient, il s’attache un peu plus à toi (+2 d’amitié), et encore un peu à chaque niveau gagné (+1).</string>
     <string name="item_itemfinder_name">Cherch’Objet</string>
     <string name="item_itemfinder_description">Tu trouves deux fois plus souvent des objets en attrapant des Pokémon.</string>
     <string name="item_radio_card_name">Carte Radio</string>

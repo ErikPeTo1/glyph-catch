@@ -498,7 +498,7 @@
     <string name="item_reward_toggle_label">Attivo</string>
     <string name="item_reward_toggle_subtitle">Disattivalo per giocare senza il suo effetto</string>
     <string name="item_leftovers_name">Avanzi</string>
-    <string name="item_leftovers_description">Dalli da tenere a un Pokémon: ogni giorno che li tiene si affeziona un po’ di più a te (+2 di amicizia).</string>
+    <string name="item_leftovers_description">Dalli da tenere a un Pokémon: ogni giorno che li tiene si affeziona un po’ di più a te (+2 di amicizia), e ancora un po’ a ogni livello che sale (+1).</string>
     <string name="item_itemfinder_name">Ricerca Strumenti</string>
     <string name="item_itemfinder_description">Trovi strumenti il doppio delle volte quando catturi Pokémon.</string>
     <string name="item_radio_card_name">Scheda Radio</string>

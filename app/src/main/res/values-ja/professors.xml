@@ -491,7 +491,7 @@
     <string name="item_reward_toggle_label">オン</string>
     <string name="item_reward_toggle_subtitle">オフにすると、効果なしで遊べます</string>
     <string name="item_leftovers_name">たべのこし</string>
-    <string name="item_leftovers_description">ポケモンに持たせよう。持たせた日ごとに、少しずつなついてくれます（なつき度+2）。</string>
+    <string name="item_leftovers_description">ポケモンに持たせよう。持たせた日ごとに、少しずつなついてくれます（なつき度+2）。レベルが上がるたびに、さらに+1。</string>
     <string name="item_itemfinder_name">ダウジングマシン</string>
     <string name="item_itemfinder_description">ポケモンを捕まえたとき、どうぐが2倍見つかりやすくなります。</string>
     <string name="item_radio_card_name">ラジオカード</string>

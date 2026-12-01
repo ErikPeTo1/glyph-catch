@@ -11,7 +11,7 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 - Fossils from Kanto, Hoenn, Sinnoh and Unova come out of the mine, from the regions you have active. Ada, a scientist, brings them back to life in about an hour, and then they show up on the Glyph Matrix to catch, shiny odds included.
 - Legendary compass (Phone (3)): legendaries hide around you, and an arrow on the Glyph Matrix points to them. Lay the phone flat and turn it until its top faces them to make them appear and catch them. It can be turned off and tried out in Settings → Game, where you can also pick how it looks: an arrow, or chevrons that light up as you turn towards it. Professor Oak explains it with a call, and you can practise right away. Adapted from an idea by Fuzzy on the forum.
 - Held items: Pokémon can now hold an item, shown in the top-left corner in the PC and in their details. Give it from the Bag or from their details, and tap it in their details to take it back. Held items have their own pocket in the Bag.
-- Professor Oak calls a few catches after your Eevee to explain friendship, and gives you Leftovers: the Pokémon holding them grows fonder of you every day.
+- Professor Oak calls a few catches after your Eevee to explain friendship, and gives you Leftovers: the Pokémon holding them grows fonder of you every day, and a little more each time it levels up.
 - Every professor now rewards you for completing their regional Pokédex: the Itemfinder (Oak, more items when catching), the Radio Card (Elm, rare Pokémon come sooner), the Mach Bike (Birch, Eggs hatch twice as fast), the Poké Radar (Rowan, each catch counts twice for the shiny chain) and the Oval Charm (Juniper, more Eggs). Each one can be switched off in the Bag.
 - Japanese (first version: corrections welcome): the whole app, with the official Japanese names and Pokédex entries. You can also pick Glyph Catch's language on its own in Android's app settings.
 - Live weather no longer needs an account or an API key: it now comes from [Open-Meteo](https://open-meteo.com/). Just choose your place in Settings → Weather. Only rough coordinates are sent (about 11 km). Thanks to Timotej979 for the pull request.
@@ -45,6 +45,8 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 - Settings are regrouped into Game (spawn pace, compass, the mine, sleep and weather), Glyph Matrix, Appearance and alerts, Data & privacy (now with reporting a problem) and Community (the forum, and thanks to everyone who helped).
 - The Bag is split into pockets (Consumables, Toggles, Fossils, Held items, Passive) with a fixed order that's the same in every language. Arrows or a sideways swipe flip through them one at a time, or you can see everything at once, as a grid or a list.
 - Reporting a problem now has a button to export the logs and start them over.
+- The PC filters have three states: tap once to see only those Pokémon (✓), again to hide them (✕, in red), and again to turn the filter off. For example, "Team" in red shows everyone outside your team.
+- The anonymous stats, if you turned them on, also count how often you use a few things (catches by button, PC filters, releases, digs in the mine...) and a few more settings. Only totals; everything's in "See what's sent" and in the privacy policy.
 
 ### Fixed
 
@@ -55,6 +57,7 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 - The Espeon/Umbreon hint and the Rare Candy preview now change on their own when day turns into night.
 - With a Repel or Super Repel on and most species registered, almost nothing appeared: Pokémon were picked first and scared off afterwards. Now the repel only lets through the ones it doesn’t scare off, and rare Pokémon stay just as rare.
 - The app could close by itself when the system switched the Glyph Toy off.
+- Two quick taps on the widget's Poké Ball could catch the same Pokémon twice. Now each one is caught once.
 - Importing a save kept the Pokémon waiting on the Glyph Matrix from the old game, so they could be caught again. Now the queue starts empty.
 - A shiny Arceus or sunny Castform looked like a regular one in its summary and the Pokédex: their animated sprites had no shiny colors. Now they come with the app, shiny and animated.
 - A legendary that appeared during your bedtime could get stuck: no compass arrow, and it couldn’t be caught.

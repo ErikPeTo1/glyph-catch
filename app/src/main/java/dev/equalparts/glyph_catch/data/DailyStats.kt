@@ -69,6 +69,9 @@ class DailyStats(private val prefs: SharedPreferences) {
     /** All-time counters that aren't daily stats, like hatched Eggs. */
     fun counter(key: String): Int = lifetime(load())[key] ?: 0
 
+    /** Every all-time counter, for the anonymous stats. */
+    fun totals(): Map<String, Int> = lifetime(load())
+
     fun bump(key: String, amount: Int = 1) {
         synchronized(lock) {
             val totals = lifetime(load())

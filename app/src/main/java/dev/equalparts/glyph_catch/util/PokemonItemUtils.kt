@@ -5,6 +5,7 @@ import dev.equalparts.glyph_catch.data.DayTime
 import dev.equalparts.glyph_catch.data.EvolutionRequirement
 import dev.equalparts.glyph_catch.data.FriendshipRules
 import dev.equalparts.glyph_catch.data.Gender
+import dev.equalparts.glyph_catch.data.HeldItems
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.PokemonSpecies
@@ -142,7 +143,7 @@ fun candyEvolution(pokemon: CaughtPokemon, candies: Int, time: DayTime = DayTime
     var friendship = pokemon.friendship
     for (level in pokemon.level + 1..minOf(pokemon.level + candies, MAX_POKEMON_LEVEL)) {
         // Each candy is a level up, so it brings them a little closer too
-        friendship = FriendshipRules.afterLevelUps(friendship, 1)
+        friendship = FriendshipRules.afterLevelUps(friendship, 1, HeldItems.of(pokemon))
         val targets = species.evolutionTargets(pokemon.genderAs(species.id))
             .filter { it.evolvesOnLevelUp(level, friendship, time) }
         if (targets.isEmpty()) continue

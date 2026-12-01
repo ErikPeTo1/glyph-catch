@@ -105,6 +105,7 @@ fun MiningScreen(db: PokemonDatabase, preferencesManager: PreferencesManager, on
         val items = Mining.collected(done)
         // Cleared before handing out the items, so a dig is never paid twice
         preferencesManager.miningDig = null
+        preferencesManager.dailyStats.bump("mining_digs")
         dig = null
         found = items
         scope.launch { withContext(Dispatchers.IO) { items.forEach { CatchRecorder.grant(db, it) } } }

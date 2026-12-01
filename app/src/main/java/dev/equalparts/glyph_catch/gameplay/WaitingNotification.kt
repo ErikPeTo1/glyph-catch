@@ -110,6 +110,6 @@ object WaitingNotification {
 /** The notification's "Throw a Poké Ball": catches the first one, no unlocking needed. */
 class ThrowPokeBallReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        PokemonGlyphToyService.catchOne(context)
+        PokemonGlyphToyService.catchOne(context, from = "notification")
     }
 }

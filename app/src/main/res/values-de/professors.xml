@@ -498,7 +498,7 @@
     <string name="item_reward_toggle_label">Aktiv</string>
     <string name="item_reward_toggle_subtitle">Schalte es aus, um ohne seine Wirkung zu spielen</string>
     <string name="item_leftovers_name">Überreste</string>
-    <string name="item_leftovers_description">Gib sie einem Pokémon zum Tragen: An jedem Tag, an dem es sie trägt, mag es dich ein bisschen mehr (+2 Freundschaft).</string>
+    <string name="item_leftovers_description">Gib sie einem Pokémon zum Tragen: An jedem Tag, an dem es sie trägt, mag es dich ein bisschen mehr (+2 Freundschaft), und bei jedem Level-Aufstieg noch etwas mehr (+1).</string>
     <string name="item_itemfinder_name">Detektor</string>
     <string name="item_itemfinder_description">Du findest beim Fangen von Pokémon doppelt so oft Items.</string>
     <string name="item_radio_card_name">Radiokarte</string>
