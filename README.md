@@ -57,6 +57,8 @@ Ideas and reports from the [Nothing Community](https://nothing.community/) that 
 - **Fuzzy**: the legendary compass.
 - **RobertMatos**, **Dutch88** and **Fawksey**: support for the Phone (4a) Pro.
 - **Sero86**: helped polish the experience with detailed feedback and testing.
+- **Merrygo**: the PC filters all under one button, and filters that stay on when you open a Pokémon.
+- **Mahoraga**: found that a level 100 Pokémon could never evolve by friendship.
 
 ## Credits
 
