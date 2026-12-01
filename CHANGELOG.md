@@ -2,7 +2,7 @@
 
 All notable changes to Glyph Catch since it was continued from [Equal Parts' original](https://github.com/equalparts/glyph-catch).
 
-## 3.10.0-Beta
+## 4.0.0
 
 ### New
 
@@ -39,13 +39,13 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 ### Changed
 
 - Fossil Pokémon no longer appear in the wild: they only come from the mine.
-- Three sprite styles in Settings → Appearance: color, black and white (the sprite without color, sharper) and Glyph (the Glyph Matrix dots, what black and white was until now).
+- Three sprite styles in Settings → Appearance and alerts: color, black and white (the sprite without color, sharper) and Glyph (the Glyph Matrix dots, what black and white was until now).
 - In black and white, the widgets show each Pokémon's sprite without color, like the rest of the app, instead of the Glyph Matrix dots.
 - The Pokémon Breeder now shows up with your second region, whichever it is, and Oak's Exp. Share comes once every region is open.
-- Settings are regrouped into Game (spawn pace, compass, the mine, sleep and weather), Glyph Matrix, Appearance and alerts, Data & privacy (now with reporting a problem) and Community (the forum, and thanks to everyone who helped).
+- Settings are regrouped into Game (spawn pace, compass, the mine, sleep and weather), Glyph Matrix, Appearance and alerts, Widgets, Data & privacy (now with reporting a problem) and Community (the forum, and thanks to everyone who helped).
 - The Bag is split into pockets (Consumables, Toggles, Fossils, Held items, Passive) with a fixed order that's the same in every language. Arrows or a sideways swipe flip through them one at a time, or you can see everything at once, as a grid or a list.
 - Reporting a problem now has a button to export the logs and start them over.
-- New Widgets section in Settings: add any of the three widgets to your home screen with one tap, and choose their backgrounds (moved from Appearance). On the Phone (4a) Pro, the suggestion on Home now lets you pick which widget to add.
+- Settings → Widgets: add any of the three widgets to your home screen with one tap, and choose their backgrounds (moved from Appearance). On the Phone (4a) Pro, the suggestion on Home now lets you pick which widget to add.
 - Phone (4a) Pro support is no longer in beta: it's now tested on the phone itself before every release.
 - The PC filters have three states: tap once to see only those Pokémon (✓), again to hide them (✕, in red), and again to turn the filter off. For example, "Team" in red shows everyone outside your team.
 - The anonymous stats, if you turned them on, also count how often you use a few things (catches by button, PC filters, releases, digs in the mine...) and a few more settings. Only totals; everything's in "See what's sent" and in the privacy policy.

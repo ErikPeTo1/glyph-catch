@@ -26,6 +26,8 @@ However: if you prefer, you can dim the sprite and background slightly under Set
 
 Make sure you configured Glyph Catch as your Always-on Glyph Toy: open Android settings > Glyph Interface > Glyph Toys > ⚙️ > Always-on Glyph Toys and pick Glyph Catch. It is recommended to set the timeout to 1 minute or less.
 
+On the Phone (4a) Pro it's somewhere else: open Android settings > Glyph, and under Tools tap Always-on Glyph Toys and pick Glyph Catch. If you can't find it, search "Glyph" in Android settings. There, you catch from the app, the Poké Ball widget or the notification, since the button on the back doesn't reach Glyph Toys.
+
 Pokémon can start appearing after about 8 minutes without unlocking your phone, and one is guaranteed after 30.
 
 Note that Essential Notifications may disconnect the Glyph Toy and disrupt the timer. If you are getting too many Essential Notifications, consider scheduling quiet time in apps that support it and/or narrowing the Essential Notification rules.
