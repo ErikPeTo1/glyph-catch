@@ -34,14 +34,13 @@ Free, no ads. Anonymous stats are off unless you turn them on: see the [privacy 
 
 ## Contributors
 
-This project is by and for the community. Thank you <3
-
-- Este proyecto es por y para la comunidad. ¡Gracias! <3
-- Dieses Projekt ist von der Community, für die Community. Danke! <3
-- Ce projet est fait par et pour la communauté. Merci ! <3
-- Questo progetto è della community e per la community. Grazie! <3
-- Este projeto é feito pela comunidade e para a comunidade. Obrigado! <3
-- このプロジェクトはコミュニティによる、コミュニティのためのものです。ありがとう！<3
+This project is by and for the community. Thank you <3\
+Este proyecto es por y para la comunidad. ¡Gracias! <3\
+Dieses Projekt ist von der Community, für die Community. Danke! <3\
+Ce projet est fait par et pour la communauté. Merci ! <3\
+Questo progetto è della community e per la community. Grazie! <3\
+Este projeto é feito pela comunidade e para a comunidade. Obrigado! <3\
+このプロジェクトはコミュニティによる、コミュニティのためのものです。ありがとう！<3
 
 ### Pull requests
 
