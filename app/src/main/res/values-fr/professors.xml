@@ -633,7 +633,7 @@
     <string name="incense_queues">%1$s brûle en ce moment : celui-ci attendra son tour et s’allumera ensuite.</string>
     <string name="incense_in_line">Il attend déjà son tour : ceux-ci ajoutent leurs heures.</string>
     <string name="home_incense_queue">En attente : %1$s</string>
-    <string name="collector_max_repel_ask">Au fait, ces Écailloucœurs… Je te donne un Max Repousse pour %1$d. Marché conclu ?</string>
+    <string name="collector_max_repel_ask">Je te donne un Max Repousse pour %1$d Écailloucœurs. Marché conclu ?</string>
     <string name="collector_max_repel_yes">Marché conclu</string>
     <string name="collector_max_repel_done">Un plaisir de faire affaire ! Voici ton Max Repousse.</string>
     <string name="hidden_weather_title">Météo</string>
@@ -641,4 +641,8 @@
     <string name="hidden_weather_real">Réelle</string>
     <string name="hidden_season_title">Saison</string>
     <string name="hidden_season_subtitle">Force la saison pour essayer ce que chacune apporte (Sulfura en été, le pelage de Vivaldaim…). Réelle revient au calendrier.</string>
+    <string name="collector_menu_trade">Commerce</string>
+    <string name="collector_menu_eggs">Œufs</string>
+    <string name="collector_menu_bye">Au revoir</string>
+    <string name="collector_max_repel_short">Pour un Max Repousse, je demande %1$d Écailloucœurs, et tu n’en as pas assez. Continue à creuser !</string>
 </resources>

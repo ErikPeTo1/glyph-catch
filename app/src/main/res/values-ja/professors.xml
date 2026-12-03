@@ -626,7 +626,7 @@
     <string name="incense_queues">いま%1$sをたいている。これは順番を待ち、終わったらたかれる。</string>
     <string name="incense_in_line">もう順番待ちしている。追加すると時間が加算される。</string>
     <string name="home_incense_queue">順番待ち：%1$s</string>
-    <string name="collector_max_repel_ask">ところで、そのハートのウロコ… %1$d枚でゴールドスプレーと交換しよう。どうだ？</string>
+    <string name="collector_max_repel_ask">ハートのウロコ%1$d枚でゴールドスプレーと交換しよう。どうだ？</string>
     <string name="collector_max_repel_yes">交換する</string>
     <string name="collector_max_repel_done">いい取引だった！ ほら、ゴールドスプレーだ。</string>
     <string name="hidden_weather_title">天気</string>
@@ -634,4 +634,8 @@
     <string name="hidden_weather_real">実際</string>
     <string name="hidden_season_title">季節</string>
     <string name="hidden_season_subtitle">季節を固定して、それぞれで何が出るか試せる（夏のファイヤー、シキジカの毛並み…）。「実際」でカレンダーに戻る。</string>
+    <string name="collector_menu_trade">取引</string>
+    <string name="collector_menu_eggs">タマゴ</string>
+    <string name="collector_menu_bye">さようなら</string>
+    <string name="collector_max_repel_short">ゴールドスプレーにはハートのウロコが%1$d枚必要だが、今は足りないな。掘り続けるんだ！</string>
 </resources>

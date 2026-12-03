@@ -682,7 +682,7 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     <string name="incense_queues">%1$s is burning: this one will wait in line and light when it\'s done.</string>
     <string name="incense_in_line">Already waiting in line: these add their hours to it.</string>
     <string name="home_incense_queue">Waiting in line: %1$s</string>
-    <string name="collector_max_repel_ask">Oh, and those Heart Scales of yours… I\'d give a Max Repel for %1$d of them. Deal?</string>
+    <string name="collector_max_repel_ask">I\'ll give you a Max Repel for %1$d Heart Scales. Deal?</string>
     <string name="collector_max_repel_yes">Deal</string>
     <string name="collector_max_repel_done">A pleasure doing business! Here\'s your Max Repel.</string>
     <string name="hidden_weather_title">Weather</string>
@@ -690,4 +690,8 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     <string name="hidden_weather_real">Real</string>
     <string name="hidden_season_title">Season</string>
     <string name="hidden_season_subtitle">Forces the season, to try what each one brings (Moltres in summer, Deerling\'s coat…). Real goes back to the calendar.</string>
+    <string name="collector_menu_trade">Shop</string>
+    <string name="collector_menu_eggs">Eggs</string>
+    <string name="collector_menu_bye">Goodbye</string>
+    <string name="collector_max_repel_short">For a Max Repel I ask %1$d Heart Scales, and you\'re short right now. Keep digging!</string>
 </resources>

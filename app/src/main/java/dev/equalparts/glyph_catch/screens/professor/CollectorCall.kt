@@ -53,7 +53,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private enum class CollectorStep { TALK, PICK, CHOOSE_BABY, THANKS, MAX_REPEL }
+private enum class CollectorStep { TALK, NO_EGG, PICK, CHOOSE_BABY, THANKS, SHOP, MAX_REPEL }
 
 /**
  * A call to the Collector: he greets you (and explains the deal the first time), then you pick
@@ -88,45 +88,22 @@ fun CollectorCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
     }
 
     when (step) {
+        // One menu: the shop (late game, once the clerk has brought the first Max Repels), the Eggs, goodbye
         CollectorStep.TALK -> {
             val pages = remember {
-                buildList {
-                    add(DialoguePage(context.getString(R.string.collector_hello)))
-                    when {
-                        eggCount >= Eggs.MAX_EGGS -> add(DialoguePage(context.getString(R.string.collector_full)))
-                        // Unova has no babies: with only it on in the Town Map, no Egg can come out
-                        Collector.babies(Collector.Offer.RANDOM, allowed).isEmpty() ->
-                            add(DialoguePage(context.getString(R.string.collector_no_babies)))
-                        accepted < Collector.Offer.RANDOM.price ->
-                            add(DialoguePage(context.getString(R.string.collector_not_enough)))
-                        else -> add(
-                            DialoguePage(
-                                context.getString(R.string.collector_ask),
-                                choices = listOf(
-                                    DialogueChoice(context.getString(R.string.collector_trade)) {
-                                        step = CollectorStep.PICK
-                                    },
-                                    DialogueChoice(context.getString(R.string.collector_not_now)) {}
-                                )
-                            )
-                        )
-                    }
-                    // Late game: Heart Scales for a Max Repel, once the clerk has brought the first ones
-                    if (Item.MAX_REPEL in stock && (stock[Item.HEART_SCALE] ?: 0) >= Collector.MAX_REPEL_PRICE) {
-                        add(
-                            DialoguePage(
-                                context.getString(R.string.collector_max_repel_ask, Collector.MAX_REPEL_PRICE),
-                                choices = listOf(
-                                    DialogueChoice(context.getString(R.string.collector_max_repel_yes)) {
-                                        step = CollectorStep.MAX_REPEL
-                                        scope.launch { withContext(Dispatchers.IO) { Collector.tradeMaxRepel(db) } }
-                                    },
-                                    DialogueChoice(context.getString(R.string.collector_not_now)) {}
-                                )
-                            )
-                        )
-                    }
-                }
+                val choices = listOfNotNull(
+                    DialogueChoice(context.getString(R.string.collector_menu_trade)) {
+                        step = CollectorStep.SHOP
+                    }.takeIf { Item.MAX_REPEL in stock },
+                    DialogueChoice(context.getString(R.string.collector_menu_eggs)) {
+                        val canTrade = eggCount < Eggs.MAX_EGGS &&
+                            Collector.babies(Collector.Offer.RANDOM, allowed).isNotEmpty() &&
+                            accepted >= Collector.Offer.RANDOM.price
+                        step = if (canTrade) CollectorStep.PICK else CollectorStep.NO_EGG
+                    },
+                    DialogueChoice(context.getString(R.string.collector_menu_bye)) {}
+                )
+                listOf(DialoguePage(context.getString(R.string.collector_hello), choices = choices))
             }
             CharacterDialog(
                 sprite = Npc.COLLECTOR.sprite,
@@ -135,6 +112,53 @@ fun CollectorCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
                 onFinish = {
                     if (step == CollectorStep.TALK) onClose()
                 },
+                onDismiss = onClose
+            )
+        }
+        CollectorStep.NO_EGG -> {
+            val pages = remember {
+                val reason = when {
+                    eggCount >= Eggs.MAX_EGGS -> R.string.collector_full
+                    // Unova has no babies: with only it on in the Town Map, no Egg can come out
+                    Collector.babies(Collector.Offer.RANDOM, allowed).isEmpty() -> R.string.collector_no_babies
+                    else -> R.string.collector_not_enough
+                }
+                listOf(DialoguePage(context.getString(reason)))
+            }
+            CharacterDialog(
+                sprite = Npc.COLLECTOR.sprite,
+                name = name,
+                pages = pages,
+                onFinish = { step = CollectorStep.TALK },
+                onDismiss = onClose
+            )
+        }
+        CollectorStep.SHOP -> {
+            val pages = remember {
+                if ((stock[Item.HEART_SCALE] ?: 0) >= Collector.MAX_REPEL_PRICE) {
+                    listOf(
+                        DialoguePage(
+                            context.getString(R.string.collector_max_repel_ask, Collector.MAX_REPEL_PRICE),
+                            choices = listOf(
+                                DialogueChoice(context.getString(R.string.collector_max_repel_yes)) {
+                                    step = CollectorStep.MAX_REPEL
+                                    scope.launch { withContext(Dispatchers.IO) { Collector.tradeMaxRepel(db) } }
+                                },
+                                DialogueChoice(context.getString(R.string.collector_not_now)) {}
+                            )
+                        )
+                    )
+                } else {
+                    listOf(
+                        DialoguePage(context.getString(R.string.collector_max_repel_short, Collector.MAX_REPEL_PRICE))
+                    )
+                }
+            }
+            CharacterDialog(
+                sprite = Npc.COLLECTOR.sprite,
+                name = name,
+                pages = pages,
+                onFinish = { if (step == CollectorStep.SHOP) step = CollectorStep.TALK },
                 onDismiss = onClose
             )
         }

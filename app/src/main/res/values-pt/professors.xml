@@ -633,7 +633,7 @@
     <string name="incense_queues">Agora queima %1$s: este vai esperar na fila e acender depois.</string>
     <string name="incense_in_line">Já está na fila: estes somam as horas.</string>
     <string name="home_incense_queue">Na fila: %1$s</string>
-    <string name="collector_max_repel_ask">Ah, e essas Escamas Coração… Dou um Repelente Máximo por %1$d. Fechado?</string>
+    <string name="collector_max_repel_ask">Dou um Repelente Máximo por %1$d Escamas Coração. Fechado?</string>
     <string name="collector_max_repel_yes">Fechado</string>
     <string name="collector_max_repel_done">Um prazer negociar! Aqui está seu Repelente Máximo.</string>
     <string name="hidden_weather_title">Clima</string>
@@ -641,4 +641,8 @@
     <string name="hidden_weather_real">Real</string>
     <string name="hidden_season_title">Estação</string>
     <string name="hidden_season_subtitle">Força a estação para testar o que cada uma traz (Moltres no verão, a pelagem de Deerling…). Real volta ao calendário.</string>
+    <string name="collector_menu_trade">Comércio</string>
+    <string name="collector_menu_eggs">Ovos</string>
+    <string name="collector_menu_bye">Tchau</string>
+    <string name="collector_max_repel_short">Por um Repelente Máximo peço %1$d Escamas Coração, e agora não dá. Continue escavando!</string>
 </resources>

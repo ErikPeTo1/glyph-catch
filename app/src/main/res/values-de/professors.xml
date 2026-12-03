@@ -633,7 +633,7 @@
     <string name="incense_queues">Gerade brennt %1$s: Dieser wartet in der Schlange und brennt danach.</string>
     <string name="incense_in_line">Wartet schon in der Schlange: Diese addieren ihre Stunden.</string>
     <string name="home_incense_queue">In der Schlange: %1$s</string>
-    <string name="collector_max_repel_ask">Ach, und deine Herzschuppen … Für %1$d gebe ich dir einen Top-Schutz. Abgemacht?</string>
+    <string name="collector_max_repel_ask">Für %1$d Herzschuppen gebe ich dir einen Top-Schutz. Abgemacht?</string>
     <string name="collector_max_repel_yes">Abgemacht</string>
     <string name="collector_max_repel_done">Ein gutes Geschäft! Hier ist dein Top-Schutz.</string>
     <string name="hidden_weather_title">Wetter</string>
@@ -641,4 +641,8 @@
     <string name="hidden_weather_real">Echt</string>
     <string name="hidden_season_title">Jahreszeit</string>
     <string name="hidden_season_subtitle">Erzwingt die Jahreszeit, um auszuprobieren, was jede bringt (Lavados im Sommer, Sesokitz’ Fell …). Echt kehrt zum Kalender zurück.</string>
+    <string name="collector_menu_trade">Handel</string>
+    <string name="collector_menu_eggs">Eier</string>
+    <string name="collector_menu_bye">Tschüss</string>
+    <string name="collector_max_repel_short">Für einen Top-Schutz will ich %1$d Herzschuppen, und so viele hast du gerade nicht. Grab weiter!</string>
 </resources>
