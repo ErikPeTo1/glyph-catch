@@ -63,8 +63,8 @@ import kotlinx.coroutines.withContext
 
 private const val FRIENDSHIP_TIP_AFTER_EEVEE = 5
 
-/** At most one incoming NPC call every half hour: early on Roco, Ada and the clerk used to ring back to back. */
-private const val NPC_CALL_GAP_MILLIS = 30 * 60_000L
+/** A short pause between incoming NPC calls, so Roco, Ada and the clerk don't feel glued together. */
+private const val NPC_CALL_GAP_MILLIS = 30_000L
 
 fun List<InventoryItem>.ownedItems(): Set<Item> =
     filter { it.quantity > 0 }.mapNotNull { Item.entries.getOrNull(it.itemId) }.toSet()
@@ -190,10 +190,10 @@ private fun NpcEventHost(db: PokemonDatabase, preferencesManager: PreferencesMan
             listOf(Forms.GENESECT, Forms.ROTOM).filter { db.pokemonDao().hasPokedexEntry(it) }.toSet()
         }
     }
-    // Ticks every minute so the next call shows up once the gap is over, without leaving Inicio
+    // Ticks so the next call shows up once the gap is over, without leaving Inicio
     val now by produceState(System.currentTimeMillis()) {
         while (true) {
-            delay(60_000)
+            delay(5_000)
             value = System.currentTimeMillis()
         }
     }
