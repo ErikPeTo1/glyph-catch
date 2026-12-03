@@ -56,11 +56,15 @@ import dev.equalparts.glyph_catch.util.GlyphDevice
 import dev.equalparts.glyph_catch.widget.WidgetUpdater
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val FRIENDSHIP_TIP_AFTER_EEVEE = 5
+
+/** At most one incoming NPC call every half hour: early on Roco, Ada and the clerk used to ring back to back. */
+private const val NPC_CALL_GAP_MILLIS = 30 * 60_000L
 
 fun List<InventoryItem>.ownedItems(): Set<Item> =
     filter { it.quantity > 0 }.mapNotNull { Item.entries.getOrNull(it.itemId) }.toSet()
@@ -186,7 +190,15 @@ private fun NpcEventHost(db: PokemonDatabase, preferencesManager: PreferencesMan
             listOf(Forms.GENESECT, Forms.ROTOM).filter { db.pokemonDao().hasPokedexEntry(it) }.toSet()
         }
     }
+    // Ticks every minute so the next call shows up once the gap is over, without leaving Inicio
+    val now by produceState(System.currentTimeMillis()) {
+        while (true) {
+            delay(60_000)
+            value = System.currentTimeMillis()
+        }
+    }
     if (pokedexCount < 0 || totalCaught < 0) return
+    if (now - preferencesManager.lastNpcCallAt < NPC_CALL_GAP_MILLIS) return
     val inBag = inventory.mapNotNull { Item.entries.getOrNull(it.itemId) }.toSet()
     val caughtEver = totalCaught + preferencesManager.releasedCount
     val event = NpcEvents.pending(
@@ -215,6 +227,7 @@ private fun NpcEventHost(db: PokemonDatabase, preferencesManager: PreferencesMan
     val scope = rememberCoroutineScope()
     CharacterDialog(sprite = npc.sprite, name = stringResource(npc.nameRes), pages = pages, onFinish = {
         finished = finished + event
+        preferencesManager.lastNpcCallAt = System.currentTimeMillis()
         scope.launch { withContext(Dispatchers.IO) { NpcEvents.complete(event, db, preferencesManager) } }
     })
 }

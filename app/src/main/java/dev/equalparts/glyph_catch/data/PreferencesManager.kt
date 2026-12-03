@@ -408,6 +408,11 @@ class PreferencesManager(context: Context) {
         get() = prefs.getLong(KEY_LAST_APPLIANCE_DAY, -1L)
         set(value) = prefs.edit { putLong(KEY_LAST_APPLIANCE_DAY, value) }
 
+    /** When the last incoming NPC call ended, so they don't come one after another. */
+    var lastNpcCallAt: Long
+        get() = prefs.getLong(KEY_LAST_NPC_CALL_AT, 0L)
+        set(value) = prefs.edit { putLong(KEY_LAST_NPC_CALL_AT, value) }
+
     var reviveReadyAt: Long
         get() = prefs.getLong(KEY_REVIVE_READY_AT, 0L)
         set(value) = prefs.edit { putLong(KEY_REVIVE_READY_AT, value) }
@@ -943,6 +948,7 @@ class PreferencesManager(context: Context) {
         private const val KEY_REVIVE_STARTED_AT = "revive_started_at"
         private const val KEY_REVIVE_READY_AT = "revive_ready_at"
         private const val KEY_LAST_APPLIANCE_DAY = "last_appliance_day"
+        private const val KEY_LAST_NPC_CALL_AT = "last_npc_call_at"
         private const val KEY_MATRIX_PROGRESS = "matrix_progress"
         private const val KEY_CAUGHT_GRID_VIEW = "caught_grid_view"
         private const val KEY_BAG_GRID_VIEW = "bag_grid_view"

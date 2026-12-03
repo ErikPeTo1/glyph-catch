@@ -74,7 +74,9 @@ data class DialoguePage(
     val egg: Boolean = false,
     val pokemon: Int? = null,
     val choices: List<DialogueChoice> = emptyList(),
-    val ask: DialogueAsk? = null
+    val ask: DialogueAsk? = null,
+    /** Several items handed over at once, shown two by two under the sprite. */
+    val gifts: List<Item> = emptyList()
 )
 
 /** A page that waits for the player to answer about themselves. */
@@ -163,6 +165,7 @@ fun CharacterDialog(
                         modifier = Modifier.weight(1f, fill = false).heightIn(max = 240.dp).aspectRatio(1f)
                     )
                     page.gift?.let { GiftBadge(it) }
+                    if (page.gifts.isNotEmpty()) GiftGrid(page.gifts)
                     if (page.egg) EggBadge()
                     page.pokemon?.let { PokemonBadge(it) }
                 }
@@ -301,6 +304,19 @@ private fun GiftBadge(item: Item) {
             color = MaterialTheme.colorScheme.primary,
             style = MaterialTheme.typography.labelLarge
         )
+    }
+}
+
+@Composable
+private fun GiftGrid(items: List<Item>) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        items.chunked(2).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                row.forEach { item ->
+                    ItemGlyphCircle(item = item, contentDescription = stringResource(item.nameRes()), size = 72.dp)
+                }
+            }
+        }
     }
 }
 
@@ -454,7 +470,7 @@ object NpcScripts {
         )
         NpcEvent.GenesectDrives -> listOf(
             DialoguePage(context.getString(R.string.scientist_drives_1)),
-            DialoguePage(context.getString(R.string.scientist_drives_2), gift = Item.DOUSE_DRIVE),
+            DialoguePage(context.getString(R.string.scientist_drives_2), gifts = Forms.GENESECT_DRIVES.keys.toList()),
             DialoguePage(context.getString(R.string.scientist_drives_3))
         )
         is NpcEvent.RotomAppliance -> {
