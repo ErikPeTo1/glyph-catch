@@ -8,6 +8,7 @@ import android.content.Context.POWER_SERVICE
 import android.os.BatteryManager
 import android.os.PowerManager
 import dev.equalparts.glyph_catch.data.CaughtPokemon
+import dev.equalparts.glyph_catch.data.Incenses
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.LEGENDARY_SPECIES
 import dev.equalparts.glyph_catch.data.PokemonDatabase
@@ -88,29 +89,21 @@ data class GameplayContext(
      * Conditions related to current season.
      */
     inner class SeasonalConditions {
-        val winter: Boolean
-            get() {
-                val month = Calendar.getInstance().get(Calendar.MONTH)
-                return month in listOf(Calendar.DECEMBER, Calendar.JANUARY, Calendar.FEBRUARY)
+        private val preferences = PreferencesManager(applicationContext)
+
+        /** The season by the calendar, unless one is forced in the hidden settings. */
+        private val current: Season
+            get() = preferences.seasonOverride ?: when (Calendar.getInstance().get(Calendar.MONTH)) {
+                Calendar.DECEMBER, Calendar.JANUARY, Calendar.FEBRUARY -> Season.WINTER
+                Calendar.MARCH, Calendar.APRIL, Calendar.MAY -> Season.SPRING
+                Calendar.JUNE, Calendar.JULY, Calendar.AUGUST -> Season.SUMMER
+                else -> Season.AUTUMN
             }
 
-        val spring: Boolean
-            get() {
-                val month = Calendar.getInstance().get(Calendar.MONTH)
-                return month in listOf(Calendar.MARCH, Calendar.APRIL, Calendar.MAY)
-            }
-
-        val summer: Boolean
-            get() {
-                val month = Calendar.getInstance().get(Calendar.MONTH)
-                return month in listOf(Calendar.JUNE, Calendar.JULY, Calendar.AUGUST)
-            }
-
-        val autumn: Boolean
-            get() {
-                val month = Calendar.getInstance().get(Calendar.MONTH)
-                return month in listOf(Calendar.SEPTEMBER, Calendar.OCTOBER, Calendar.NOVEMBER)
-            }
+        val winter: Boolean get() = current == Season.WINTER
+        val spring: Boolean get() = current == Season.SPRING
+        val summer: Boolean get() = current == Season.SUMMER
+        val autumn: Boolean get() = current == Season.AUTUMN
     }
 
     /**
@@ -364,6 +357,9 @@ data class GameplayContext(
         var registeredIds: Set<Int> = emptySet()
         var ownedIds: Set<Int> = emptySet()
 
+        /** The Incense burning now, plain or typed (the rest wait in line), as of the last [refresh]. */
+        var burningIncense: Item? = null
+
         /**
          * Yields `true` if the given Pokémon species is not in the current spawn queue
          * and has not been caught before. Legendary Pokémon only need to be missing from the
@@ -477,6 +473,7 @@ data class GameplayContext(
                 registeredIds = dao.getPokedexSpeciesIds().toSet()
                 ownedIds = dao.countOwnedBySpecies().mapTo(HashSet()) { it.speciesId }
                 hasShiny = dao.getShinyPokedexSpeciesIds().isNotEmpty()
+                burningIncense = Incenses.burning(database.activeItemDao().getAllActiveItems(now), now)
 
                 val activePartner = dao.getActiveTrainingPartner()
                 companion = preferences.companionId?.let { dao.getCaughtPokemon(it) } ?: activePartner
@@ -510,3 +507,5 @@ interface WeatherProvider {
 enum class Weather {
     CLEAR, CLOUDY, RAIN, THUNDERSTORM, SNOW
 }
+
+enum class Season { SPRING, SUMMER, AUTUMN, WINTER }

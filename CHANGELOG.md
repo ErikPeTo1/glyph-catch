@@ -14,6 +14,10 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 - Genesect's Drives: once you catch Genesect, Ada hands over the Douse, Shock, Burn and Chill Drive. Give it one to hold and its cannon changes color.
 - Deoxys's forms: with the Meteorite, Ada can switch your Deoxys between its Normal, Attack, Defense and Speed Forme when you call her.
 - Rotom's forms: after your first Rotom, the clerk calls once a day with an appliance the shop can't sell (Microwave, Washing Machine, Refrigerator, Electric Fan and Lawn Mower). Give one to Rotom to hold and it moves inside.
+- Gems turn up in the mine, a few of one type at a time: one for every type but Electric (charging the phone already brings those).
+- Howard, a Ruin Maniac, calls once you dig up your first Gem. Bring him an Incense and 5 Gems of a type, and he makes that type's incense (Fire Incense, Sea Incense, Rock Incense…). Lit, it works like the Incense, and Pokémon of its type turn up far more often.
+- Only one incense burns at a time: light another and it waits in line, shown on Home, until the first burns out.
+- The Collector gives a Max Repel for 3 Heart Scales, once the clerk has brought you the first ones.
 - A Discord server for players, to share catches and chat: Settings → Community.
 
 ### Changed

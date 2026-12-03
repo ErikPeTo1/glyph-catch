@@ -11,7 +11,7 @@ import org.junit.Test
 class MineTreasuresTest {
     @Test
     fun `every item the wall can hold has a shape and a pocket`() {
-        val possible = MiningConfig.TREASURE_CHANCES.map { it.first } + FOSSILS.keys + EVOLUTION_STONES
+        val possible = MiningConfig.TREASURE_CHANCES.map { it.first } + FOSSILS.keys + EVOLUTION_STONES + Incenses.GEMS
         possible.forEach {
             assertTrue("$it has no shape", it in MiningShapes.ROWS)
             it.pocket
@@ -28,7 +28,18 @@ class MineTreasuresTest {
         assertEquals(0.005, held, 0.001)
         assertEquals(0.15, share.getValue(Item.ODD_KEYSTONE), 0.005)
         assertEquals(0.25, fossils.sumOf { share[it] ?: 0.0 }, 0.005)
-        assertTrue(EVOLUTION_STONES.sumOf { share[it] ?: 0.0 } > 0.2)
+        assertEquals(MiningConfig.GEM_CHANCE, Incenses.GEMS.sumOf { share[it] ?: 0.0 }, 0.005)
+        // Gems took most of the stones' room, but some still turn up
+        assertTrue(EVOLUTION_STONES.sumOf { share[it] ?: 0.0 } > 0.08)
+    }
+
+    @Test
+    fun `gems come in small veins of one type`() {
+        val walls = List(500) { Mining.newDig(Region.entries.toSet(), Random(it), halloween = false) }
+        val gems = walls.flatMap { it.items }.filter { it.item.isGem }
+        assertTrue(gems.isNotEmpty())
+        gems.forEach { assertTrue(it.count in MiningConfig.MIN_GEMS..MiningConfig.MAX_GEMS) }
+        assertTrue(Item.ELECTRIC_FAN !in Incenses.GEMS && Incenses.GEMS.size == 17)
     }
 
     @Test

@@ -217,7 +217,8 @@ private fun NpcEventHost(db: PokemonDatabase, preferencesManager: PreferencesMan
             LocalConfiguration.current.locales[0].language == "ja",
         genesectCaught = Forms.GENESECT in registered,
         rotomCaught = Forms.ROTOM in registered,
-        applianceToday = preferencesManager.lastApplianceDay == LocalDate.now().toEpochDay()
+        applianceToday = preferencesManager.lastApplianceDay == LocalDate.now().toEpochDay(),
+        ruinManiacMet = preferencesManager.ruinManiacMet
     )
         .firstOrNull { it !in finished } ?: return
 
@@ -257,6 +258,7 @@ fun PokegearScreen(
     var calling by remember { mutableStateOf<Professor?>(null) }
     var callingCollector by remember { mutableStateOf(false) }
     var callingScientist by remember { mutableStateOf(false) }
+    var callingRuinManiac by remember { mutableStateOf(false) }
     var giftCall by remember { mutableStateOf(false) }
     var finished by remember { mutableStateOf(emptySet<ProfessorEvent>()) }
     val context = LocalContext.current
@@ -300,6 +302,13 @@ fun PokegearScreen(
                     })
                 }
             }
+            if (preferencesManager.ruinManiacMet) {
+                item {
+                    NpcContactCard(Npc.RUIN_MANIAC, stringResource(R.string.ruin_maniac_subtitle), onCall = {
+                        callingRuinManiac = true
+                    })
+                }
+            }
         }
     }
 
@@ -309,6 +318,10 @@ fun PokegearScreen(
     }
     if (callingScientist) {
         ScientistCall(db, preferencesManager, onClose = { callingScientist = false })
+        return
+    }
+    if (callingRuinManiac) {
+        RuinManiacCall(db, onClose = { callingRuinManiac = false })
         return
     }
 

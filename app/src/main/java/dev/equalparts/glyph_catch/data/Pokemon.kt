@@ -126,7 +126,45 @@ enum class Item {
     WASHING_MACHINE,
     FRIDGE,
     ELECTRIC_FAN,
-    LAWN_MOWER
+    LAWN_MOWER,
+
+    // Gems from the mine, one per type but Electric (see [Incenses])
+    NORMAL_GEM,
+    FIRE_GEM,
+    WATER_GEM,
+    GRASS_GEM,
+    ICE_GEM,
+    FIGHTING_GEM,
+    POISON_GEM,
+    GROUND_GEM,
+    FLYING_GEM,
+    PSYCHIC_GEM,
+    BUG_GEM,
+    ROCK_GEM,
+    GHOST_GEM,
+    DRAGON_GEM,
+    DARK_GEM,
+    STEEL_GEM,
+    FAIRY_GEM,
+
+    // Typed incenses Howard makes from an Incense and five Gems
+    NORMAL_INCENSE,
+    FIRE_INCENSE,
+    SEA_INCENSE,
+    ROSE_INCENSE,
+    ICE_INCENSE,
+    FIGHTING_INCENSE,
+    POISON_INCENSE,
+    GROUND_INCENSE,
+    FLYING_INCENSE,
+    ODD_INCENSE,
+    BUG_INCENSE,
+    ROCK_INCENSE,
+    GHOST_INCENSE,
+    DRAGON_INCENSE,
+    DARK_INCENSE,
+    STEEL_INCENSE,
+    FAIRY_INCENSE
 }
 
 /**

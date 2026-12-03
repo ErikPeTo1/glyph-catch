@@ -29,6 +29,23 @@ internal object MiningShapes {
         Item.PRISM_SCALE to listOf("..#.", ".###", "####", ".##."),
         Item.ODD_KEYSTONE to listOf(".##.", "####", "####", ".##."),
         Item.SOOTHE_BELL to listOf(".#.", "###", "###"),
-        Item.LUCKY_EGG to listOf(".##.", "####", ".##.")
+        Item.LUCKY_EGG to listOf(".##.", "####", ".##."),
+        Item.NORMAL_GEM to listOf("###", ".#."),
+        Item.FIRE_GEM to listOf("###", ".#."),
+        Item.WATER_GEM to listOf("###", ".#."),
+        Item.GRASS_GEM to listOf("###", ".#."),
+        Item.ICE_GEM to listOf("###", ".#."),
+        Item.FIGHTING_GEM to listOf("###", ".#."),
+        Item.POISON_GEM to listOf("###", ".#."),
+        Item.GROUND_GEM to listOf("###", ".#."),
+        Item.FLYING_GEM to listOf("###", ".#."),
+        Item.PSYCHIC_GEM to listOf("###", ".#."),
+        Item.BUG_GEM to listOf("###", ".#."),
+        Item.ROCK_GEM to listOf("###", ".#."),
+        Item.GHOST_GEM to listOf("###", ".#."),
+        Item.DRAGON_GEM to listOf("###", ".#."),
+        Item.DARK_GEM to listOf("###", ".#."),
+        Item.STEEL_GEM to listOf("###", ".#."),
+        Item.FAIRY_GEM to listOf("###", ".#.")
     )
 }

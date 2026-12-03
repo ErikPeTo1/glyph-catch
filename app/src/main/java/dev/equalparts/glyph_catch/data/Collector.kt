@@ -85,4 +85,17 @@ object Collector {
         db.eggDao().insertEgg(egg)
         true
     }
+
+    /** Heart Scales for one Max Repel, once the clerk has explained them (at 400 species). */
+    const val MAX_REPEL_PRICE = 3
+
+    /** Takes [MAX_REPEL_PRICE] Heart Scales and gives a Max Repel, all or nothing. */
+    suspend fun tradeMaxRepel(db: PokemonDatabase): Boolean = db.withTransaction {
+        val dao = db.inventoryDao()
+        if ((dao.getItem(Item.HEART_SCALE.ordinal)?.quantity ?: 0) < MAX_REPEL_PRICE) return@withTransaction false
+        dao.useItems(Item.HEART_SCALE.ordinal, MAX_REPEL_PRICE)
+        dao.insertItem(InventoryItem(itemId = Item.MAX_REPEL.ordinal, quantity = 0))
+        dao.addItems(Item.MAX_REPEL.ordinal, 1)
+        true
+    }
 }

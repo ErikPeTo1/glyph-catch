@@ -53,7 +53,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private enum class CollectorStep { TALK, PICK, CHOOSE_BABY, THANKS }
+private enum class CollectorStep { TALK, PICK, CHOOSE_BABY, THANKS, MAX_REPEL }
 
 /**
  * A call to the Collector: he greets you (and explains the deal the first time), then you pick
@@ -111,6 +111,21 @@ fun CollectorCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
                             )
                         )
                     }
+                    // Late game: Heart Scales for a Max Repel, once the clerk has brought the first ones
+                    if (Item.MAX_REPEL in stock && (stock[Item.HEART_SCALE] ?: 0) >= Collector.MAX_REPEL_PRICE) {
+                        add(
+                            DialoguePage(
+                                context.getString(R.string.collector_max_repel_ask, Collector.MAX_REPEL_PRICE),
+                                choices = listOf(
+                                    DialogueChoice(context.getString(R.string.collector_max_repel_yes)) {
+                                        step = CollectorStep.MAX_REPEL
+                                        scope.launch { withContext(Dispatchers.IO) { Collector.tradeMaxRepel(db) } }
+                                    },
+                                    DialogueChoice(context.getString(R.string.collector_not_now)) {}
+                                )
+                            )
+                        )
+                    }
                 }
             }
             CharacterDialog(
@@ -146,6 +161,12 @@ fun CollectorCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
         )
         CollectorStep.THANKS -> {
             val pages = remember { listOf(DialoguePage(context.getString(R.string.collector_thanks), egg = true)) }
+            CharacterDialog(sprite = Npc.COLLECTOR.sprite, name = name, pages = pages, onFinish = onClose)
+        }
+        CollectorStep.MAX_REPEL -> {
+            val pages = remember {
+                listOf(DialoguePage(context.getString(R.string.collector_max_repel_done), gift = Item.MAX_REPEL))
+            }
             CharacterDialog(sprite = Npc.COLLECTOR.sprite, name = name, pages = pages, onFinish = onClose)
         }
     }

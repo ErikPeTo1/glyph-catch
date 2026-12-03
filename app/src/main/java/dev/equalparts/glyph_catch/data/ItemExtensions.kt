@@ -27,7 +27,7 @@ val EVOLUTION_STONES = listOf(
 )
 
 /** Timed items used up when switched on, unlike the rods and the Honey. */
-val Item.isUsedUp: Boolean get() = this == Item.INCENSE || this == Item.MAX_REPEL
+val Item.isUsedUp: Boolean get() = isIncense || this == Item.MAX_REPEL
 
 @StringRes
 fun Item.nameRes(): Int = when (this) {
@@ -111,6 +111,40 @@ fun Item.nameRes(): Int = when (this) {
     Item.FRIDGE -> R.string.item_fridge_name
     Item.ELECTRIC_FAN -> R.string.item_electric_fan_name
     Item.LAWN_MOWER -> R.string.item_lawn_mower_name
+    Item.NORMAL_GEM -> R.string.item_normal_gem_name
+    Item.FIRE_GEM -> R.string.item_fire_gem_name
+    Item.WATER_GEM -> R.string.item_water_gem_name
+    Item.GRASS_GEM -> R.string.item_grass_gem_name
+    Item.ICE_GEM -> R.string.item_ice_gem_name
+    Item.FIGHTING_GEM -> R.string.item_fighting_gem_name
+    Item.POISON_GEM -> R.string.item_poison_gem_name
+    Item.GROUND_GEM -> R.string.item_ground_gem_name
+    Item.FLYING_GEM -> R.string.item_flying_gem_name
+    Item.PSYCHIC_GEM -> R.string.item_psychic_gem_name
+    Item.BUG_GEM -> R.string.item_bug_gem_name
+    Item.ROCK_GEM -> R.string.item_rock_gem_name
+    Item.GHOST_GEM -> R.string.item_ghost_gem_name
+    Item.DRAGON_GEM -> R.string.item_dragon_gem_name
+    Item.DARK_GEM -> R.string.item_dark_gem_name
+    Item.STEEL_GEM -> R.string.item_steel_gem_name
+    Item.FAIRY_GEM -> R.string.item_fairy_gem_name
+    Item.NORMAL_INCENSE -> R.string.item_normal_incense_name
+    Item.FIRE_INCENSE -> R.string.item_fire_incense_name
+    Item.SEA_INCENSE -> R.string.item_sea_incense_name
+    Item.ROSE_INCENSE -> R.string.item_rose_incense_name
+    Item.ICE_INCENSE -> R.string.item_ice_incense_name
+    Item.FIGHTING_INCENSE -> R.string.item_fighting_incense_name
+    Item.POISON_INCENSE -> R.string.item_poison_incense_name
+    Item.GROUND_INCENSE -> R.string.item_ground_incense_name
+    Item.FLYING_INCENSE -> R.string.item_flying_incense_name
+    Item.ODD_INCENSE -> R.string.item_odd_incense_name
+    Item.BUG_INCENSE -> R.string.item_bug_incense_name
+    Item.ROCK_INCENSE -> R.string.item_rock_incense_name
+    Item.GHOST_INCENSE -> R.string.item_ghost_incense_name
+    Item.DRAGON_INCENSE -> R.string.item_dragon_incense_name
+    Item.DARK_INCENSE -> R.string.item_dark_incense_name
+    Item.STEEL_INCENSE -> R.string.item_steel_incense_name
+    Item.FAIRY_INCENSE -> R.string.item_fairy_incense_name
 }
 
 @StringRes
@@ -179,6 +213,13 @@ fun Item.descriptionRes(): Int = when (this) {
     Item.DOUSE_DRIVE, Item.SHOCK_DRIVE, Item.BURN_DRIVE, Item.CHILL_DRIVE -> R.string.item_drive_description
     Item.MICROWAVE, Item.WASHING_MACHINE, Item.FRIDGE, Item.ELECTRIC_FAN, Item.LAWN_MOWER ->
         R.string.item_appliance_description
+    Item.NORMAL_GEM, Item.FIRE_GEM, Item.WATER_GEM, Item.GRASS_GEM, Item.ICE_GEM, Item.FIGHTING_GEM,
+    Item.POISON_GEM, Item.GROUND_GEM, Item.FLYING_GEM, Item.PSYCHIC_GEM, Item.BUG_GEM, Item.ROCK_GEM,
+    Item.GHOST_GEM, Item.DRAGON_GEM, Item.DARK_GEM, Item.STEEL_GEM, Item.FAIRY_GEM -> R.string.item_gem_description
+    Item.NORMAL_INCENSE, Item.FIRE_INCENSE, Item.SEA_INCENSE, Item.ROSE_INCENSE, Item.ICE_INCENSE,
+    Item.FIGHTING_INCENSE, Item.POISON_INCENSE, Item.GROUND_INCENSE, Item.FLYING_INCENSE, Item.ODD_INCENSE,
+    Item.BUG_INCENSE, Item.ROCK_INCENSE, Item.GHOST_INCENSE, Item.DRAGON_INCENSE, Item.DARK_INCENSE,
+    Item.STEEL_INCENSE, Item.FAIRY_INCENSE -> R.string.item_typed_incense_description
 }
 
 /** The fossil each Pokémon is revived from, by the region it belongs to. */
@@ -220,9 +261,13 @@ val REGION_REWARDS: Map<Region, Item> = linkedMapOf(
     Region.UNOVA to Item.OVAL_CHARM
 )
 
-fun Item.effectDurationMinutes(): Int? = when (this) {
-    Item.OLD_ROD, Item.GOOD_ROD, Item.SUPER_ROD, Item.HONEY, Item.INCENSE, Item.MAX_REPEL ->
-        SUPER_ROD_DURATION_MINUTES
+fun Item.effectDurationMinutes(): Int? = when {
+    this == Item.OLD_ROD ||
+        this == Item.GOOD_ROD ||
+        this == Item.SUPER_ROD ||
+        this == Item.HONEY ||
+        isIncense ||
+        this == Item.MAX_REPEL -> SUPER_ROD_DURATION_MINUTES
     else -> null
 }
 
@@ -241,11 +286,9 @@ enum class BagPocket(@StringRes val label: Int) {
  */
 val BAG_ORDER: List<Pair<BagPocket, List<Item>>> = listOf(
     BagPocket.EVOLUTION to EVOLUTION_STONES +
-        listOf(Item.LINKING_CORD, Item.PRISM_SCALE, Item.HEART_SCALE, Item.RARE_CANDY),
+        listOf(Item.LINKING_CORD, Item.PRISM_SCALE, Item.HEART_SCALE, Item.RARE_CANDY) + Incenses.GEMS,
     // Everything that can be switched on and off; the Town Map picks the regions Pokémon come from
-    BagPocket.ACTIVE to FISHING_RODS + listOf(
-        Item.HONEY,
-        Item.INCENSE,
+    BagPocket.ACTIVE to FISHING_RODS + listOf(Item.HONEY) + Incenses.ALL + listOf(
         Item.REPEL,
         Item.SUPER_REPEL,
         Item.MAX_REPEL,

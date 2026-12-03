@@ -59,6 +59,14 @@ object MiningConfig {
 
     /** Halloween week (25–31 Oct): each vein holds twice as many. */
     const val HALLOWEEN_KEYSTONE_MULTIPLIER = 2
+
+    /**
+     * Gems come in small veins of one type, picked at random among the 17. Tuned so a typed incense
+     * (an Incense and five Gems of a type, at Howard's) comes about once a week for a keen player.
+     */
+    const val GEM_CHANCE = 0.15
+    const val MIN_GEMS = 2
+    const val MAX_GEMS = 4
 }
 
 enum class MiningTool { PICK, HAMMER }
@@ -102,12 +110,14 @@ object Mining {
             val shape = MiningShapes.ROWS.getValue(item)
             val x = random.nextInt(0, MiningConfig.WIDTH - shape[0].length + 1)
             val y = random.nextInt(0, MiningConfig.HEIGHT - shape.size + 1)
-            val count = if (item == Item.ODD_KEYSTONE) {
-                val vein = random.nextInt(MiningConfig.MIN_KEYSTONES, MiningConfig.MAX_KEYSTONES + 1)
-                // The spirits stir in the Halloween week: bigger veins
-                if (halloween) vein * MiningConfig.HALLOWEEN_KEYSTONE_MULTIPLIER else vein
-            } else {
-                1
+            val count = when {
+                item == Item.ODD_KEYSTONE -> {
+                    val vein = random.nextInt(MiningConfig.MIN_KEYSTONES, MiningConfig.MAX_KEYSTONES + 1)
+                    // The spirits stir in the Halloween week: bigger veins
+                    if (halloween) vein * MiningConfig.HALLOWEEN_KEYSTONE_MULTIPLIER else vein
+                }
+                item.isGem -> random.nextInt(MiningConfig.MIN_GEMS, MiningConfig.MAX_GEMS + 1)
+                else -> 1
             }
             val buried = Buried(item, x, y, count)
             val cells = cells(buried)
@@ -165,6 +175,8 @@ object Mining {
             if (roll < chance) return item
             roll -= chance
         }
+        if (roll < MiningConfig.GEM_CHANCE) return Incenses.GEMS.random(random)
+        roll -= MiningConfig.GEM_CHANCE
         return if (roll < MiningConfig.FOSSIL_CHANCE && !hasFossil && fossils.isNotEmpty()) {
             fossils.random(random)
         } else {

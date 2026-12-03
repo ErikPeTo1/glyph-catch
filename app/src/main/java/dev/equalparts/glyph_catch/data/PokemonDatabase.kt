@@ -386,13 +386,17 @@ interface EggDao {
 
 @Dao
 interface ActiveItemDao {
-    @Query("SELECT * FROM active_items WHERE itemId = :itemId AND expiresAt > :now")
+    // An incense waiting in line (see [Incenses.light]) starts in the future: it doesn't count yet
+    @Query("SELECT * FROM active_items WHERE itemId = :itemId AND activatedAt <= :now AND expiresAt > :now")
     suspend fun getActiveItem(itemId: Int, now: Long = System.currentTimeMillis()): ActiveItem?
 
     @Query("SELECT * FROM active_items WHERE itemId = :itemId")
     fun watchActiveItem(itemId: Int): Flow<ActiveItem?>
 
-    @Query("SELECT * FROM active_items WHERE expiresAt > :now")
+    @Query("SELECT * FROM active_items")
+    fun watchAll(): Flow<List<ActiveItem>>
+
+    @Query("SELECT * FROM active_items WHERE activatedAt <= :now AND expiresAt > :now")
     suspend fun getAllActiveItems(now: Long = System.currentTimeMillis()): List<ActiveItem>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

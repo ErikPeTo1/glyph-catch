@@ -350,7 +350,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
             trainerPokedexCount = gameplayContext.trainer.pokedexCount,
             isBedtime = gameplayContext.sleep.isBedtime,
             fastSpawns = preferencesManager.playWhileInUse,
-            incense = gameplayContext.trainer.isUsingItem(Item.INCENSE),
+            incense = gameplayContext.trainer.burningIncense != null,
             pace = preferencesManager.spawnPace.factor
         )
 
@@ -481,7 +481,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         // The hidden "play while in use" setting has its own catch-up for Pokémon
         var spawned = 0
         if (!preferencesManager.playWhileInUse) {
-            val incense = gameplayContext.trainer.isUsingItem(Item.INCENSE)
+            val incense = gameplayContext.trainer.burningIncense != null
             val every = AVERAGE_SPAWN_MINUTES * preferencesManager.spawnPace.factor / (if (incense) 2 else 1)
             repeat((away / every).toInt()) {
                 val spawn = spawnEngine.spawn(minutesOff)

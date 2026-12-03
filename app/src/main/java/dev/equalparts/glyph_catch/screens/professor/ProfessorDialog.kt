@@ -47,6 +47,7 @@ import dev.equalparts.glyph_catch.ItemGlyphCircle
 import dev.equalparts.glyph_catch.PokemonSpriteCircle
 import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.data.Forms
+import dev.equalparts.glyph_catch.data.Incenses
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.LegendaryItems
 import dev.equalparts.glyph_catch.data.NpcEvent
@@ -466,6 +467,12 @@ object NpcScripts {
         NpcEvent.Scientist -> listOf(
             DialoguePage(context.getString(R.string.scientist_call_1)),
             DialoguePage(context.getString(R.string.scientist_call_2)),
+            DialoguePage(context.getString(R.string.professor_number))
+        )
+        NpcEvent.RuinManiac -> listOf(
+            DialoguePage(context.getString(R.string.ruin_maniac_call_1)),
+            DialoguePage(context.getString(R.string.ruin_maniac_call_2)),
+            DialoguePage(context.getString(R.string.ruin_maniac_call_3, Incenses.GEMS_PER_INCENSE)),
             DialoguePage(context.getString(R.string.professor_number))
         )
         NpcEvent.GenesectDrives -> listOf(

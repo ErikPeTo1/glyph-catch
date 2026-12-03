@@ -29,7 +29,10 @@ enum class Npc(@param:DrawableRes val sprite: Int, @param:StringRes val nameRes:
     MINER(R.drawable.npc_miner, R.string.npc_miner),
 
     /** On the Pokégear once you find a fossil: revives it. */
-    SCIENTIST(R.drawable.npc_scientist, R.string.npc_scientist)
+    SCIENTIST(R.drawable.npc_scientist, R.string.npc_scientist),
+
+    /** Howard, a Ruin Maniac, on the Pokégear once you dig up a Gem: turns them into typed incenses. */
+    RUIN_MANIAC(R.drawable.npc_ruin_maniac, R.string.npc_ruin_maniac)
 }
 
 sealed class NpcEvent(val gift: Item?, val giftCount: Int = 1) {
@@ -75,6 +78,9 @@ sealed class NpcEvent(val gift: Item?, val giftCount: Int = 1) {
     /** Once Genesect is caught, the scientist hands over its four Drives (see [Forms.GENESECT_DRIVES]). */
     data object GenesectDrives : NpcEvent(null)
 
+    /** With the first Gem in the Bag, Howard the Ruin Maniac introduces himself. */
+    data object RuinManiac : NpcEvent(null)
+
     /** After the first Rotom, the clerk gives away an appliance a day that the shop can't sell. */
     data class RotomAppliance(val appliance: Item) : NpcEvent(appliance)
 }
@@ -108,7 +114,8 @@ object NpcEvents {
         japaneseThanks: Boolean = false,
         genesectCaught: Boolean = false,
         rotomCaught: Boolean = false,
-        applianceToday: Boolean = false
+        applianceToday: Boolean = false,
+        ruinManiacMet: Boolean = true
     ): List<NpcEvent> = buildList {
         if (!eeveeReceived && caughtEver >= EEVEE_GIFT_CATCHES) add(NpcEvent.EeveeGift)
         ROD_UNLOCK_COUNTS.forEach { (rod, count) ->
@@ -131,6 +138,7 @@ object NpcEvents {
         if (!minerMet && caughtEver >= MiningConfig.MINER_CALL_CATCHES) add(NpcEvent.Miner)
         if (!scientistMet && inBag.any { it.isFossil }) add(NpcEvent.Scientist)
         if (scientistMet && genesectCaught && Item.DOUSE_DRIVE !in inBag) add(NpcEvent.GenesectDrives)
+        if (!ruinManiacMet && inBag.any { it.isGem }) add(NpcEvent.RuinManiac)
         if (rotomCaught && !applianceToday) {
             Forms.ROTOM_APPLIANCES.keys.firstOrNull { it !in inBag }?.let { add(NpcEvent.RotomAppliance(it)) }
         }
@@ -152,6 +160,7 @@ object NpcEvents {
         NpcEvent.EeveeGift -> Npc.DEVELOPER
         NpcEvent.Miner -> Npc.MINER
         NpcEvent.Scientist, NpcEvent.GenesectDrives -> Npc.SCIENTIST
+        NpcEvent.RuinManiac -> Npc.RUIN_MANIAC
     }
 
     suspend fun complete(event: NpcEvent, db: PokemonDatabase, preferences: PreferencesManager) {
@@ -172,6 +181,7 @@ object NpcEvents {
                 preferences.miningFragments += 1
             }
             NpcEvent.Scientist -> preferences.scientistMet = true
+            NpcEvent.RuinManiac -> preferences.ruinManiacMet = true
             NpcEvent.GenesectDrives -> Forms.GENESECT_DRIVES.keys.forEach { drive ->
                 if (db.inventoryDao().getItem(drive.ordinal) == null) {
                     db.inventoryDao().insertItem(InventoryItem(itemId = drive.ordinal, quantity = 1))

@@ -7,6 +7,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import dev.equalparts.glyph_catch.data.Forms
+import dev.equalparts.glyph_catch.data.Incenses
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.LEGENDARY_SPECIES
 import dev.equalparts.glyph_catch.data.PokedexData
@@ -52,7 +53,8 @@ object HiddenCatchUp {
             preferences.lastToyTickAt = now
             return@withContext
         }
-        val incense = PokemonDatabase.getInstance(app).activeItemDao().getActiveItem(Item.INCENSE.ordinal) != null
+        val incense =
+            Incenses.burning(PokemonDatabase.getInstance(app).activeItemDao().getAllActiveItems(now), now) != null
         val missed = ((now - last) / if (incense) INCENSE_SPAWN_EVERY_MILLIS else SPAWN_EVERY_MILLIS).toInt()
         if (missed <= 0) return@withContext
 

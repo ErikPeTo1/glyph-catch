@@ -5,6 +5,8 @@ import android.content.SharedPreferences
 import androidx.core.content.edit
 import dev.equalparts.glyph_catch.gameplay.HiddenCatchUp
 import dev.equalparts.glyph_catch.gameplay.PokemonGlyphToyService
+import dev.equalparts.glyph_catch.gameplay.spawner.Season
+import dev.equalparts.glyph_catch.gameplay.spawner.Weather
 import dev.equalparts.glyph_catch.util.GlyphDevice
 import dev.equalparts.glyph_catch.widget.WidgetBackground
 import dev.equalparts.glyph_catch.widget.WidgetUpdater
@@ -394,6 +396,11 @@ class PreferencesManager(context: Context) {
         get() = prefs.getBoolean(KEY_SCIENTIST_MET, false)
         set(value) = prefs.edit { putBoolean(KEY_SCIENTIST_MET, value) }
 
+    /** Howard, who turns Gems into typed incenses, is in the Pokégear. */
+    var ruinManiacMet: Boolean
+        get() = prefs.getBoolean(KEY_RUIN_MANIAC_MET, false)
+        set(value) = prefs.edit { putBoolean(KEY_RUIN_MANIAC_MET, value) }
+
     /** The fossil being revived (0: none), when it started and when it's ready. */
     var reviveSpecies: Int
         get() = prefs.getInt(KEY_REVIVE_SPECIES, 0)
@@ -447,6 +454,29 @@ class PreferencesManager(context: Context) {
         }
 
     /** Hidden setting: play like on a Phone (4a) Pro (Poké Ball on the matrix, catching from widgets). */
+    /** Hidden setting: the weather forced for testing, or null for the real one. */
+    var weatherOverride: Weather?
+        get() = prefs.getString(KEY_WEATHER_OVERRIDE, null)?.let { name ->
+            Weather.entries.firstOrNull { it.name == name }
+        }
+        set(value) = prefs.edit {
+            if (value == null) remove(KEY_WEATHER_OVERRIDE) else putString(KEY_WEATHER_OVERRIDE, value.name)
+        }
+
+    /** Hidden setting: the season forced for testing, or null for the calendar's. */
+    var seasonOverride: Season?
+        get() = prefs.getString(KEY_SEASON_OVERRIDE, null)?.let { name ->
+            Season.entries.firstOrNull { it.name == name }
+        }
+        set(value) = prefs.edit {
+            if (value == null) remove(KEY_SEASON_OVERRIDE) else putString(KEY_SEASON_OVERRIDE, value.name)
+        }
+
+    fun watchWeatherOverride(): Flow<Weather?> = preferenceFlow(
+        shouldEmit = { key -> key == null || key == KEY_WEATHER_OVERRIDE },
+        currentValue = { weatherOverride }
+    )
+
     var simulatePhone4aPro: Boolean
         get() = prefs.getBoolean(KEY_SIMULATE_4A_PRO, false)
         set(value) {
@@ -897,6 +927,8 @@ class PreferencesManager(context: Context) {
         private const val KEY_REPEL_LEAVES_NOTHING = "repel_leaves_nothing"
         private val REPEL_TOGGLE_KEYS = setOf(KEY_REPEL_ACTIVE, KEY_SUPER_REPEL_ACTIVE)
         private const val KEY_SIMULATE_4A_PRO = "simulate_4a_pro"
+        private const val KEY_WEATHER_OVERRIDE = "weather_override"
+        private const val KEY_SEASON_OVERRIDE = "season_override"
         private const val KEY_CATCH_ALL_BUTTON = "catch_all_button"
         private const val KEY_ENCOUNTER_CARD = "encounter_card"
         private const val KEY_SHINY_CHAIN_STARTS = "shiny_chain_starts"
@@ -944,6 +976,7 @@ class PreferencesManager(context: Context) {
         private const val KEY_MINING_FRAGMENTS = "mining_fragments"
         private const val KEY_MINING_DIG = "mining_dig"
         private const val KEY_SCIENTIST_MET = "scientist_met"
+        private const val KEY_RUIN_MANIAC_MET = "ruin_maniac_met"
         private const val KEY_REVIVE_SPECIES = "revive_species"
         private const val KEY_REVIVE_STARTED_AT = "revive_started_at"
         private const val KEY_REVIVE_READY_AT = "revive_ready_at"

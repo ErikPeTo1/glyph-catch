@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import dev.equalparts.glyph_catch.data.ActiveItem
+import dev.equalparts.glyph_catch.data.Incenses
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.PokemonDatabase
 import dev.equalparts.glyph_catch.data.PreferencesManager
@@ -21,10 +23,12 @@ fun rememberActiveItemStatus(db: PokemonDatabase, item: Item): State<ActiveItemS
     produceState(initialValue = ActiveItemStatus(isActive = false, remainingMinutes = 0), db, item) {
         val dao = db.activeItemDao()
         var currentExpiresAt = 0L
+        var currentActivatedAt = 0L
 
         fun calculateStatus(expiresAt: Long): ActiveItemStatus {
             val now = System.currentTimeMillis()
-            return if (expiresAt > now) {
+            // An incense waiting in line isn't burning yet
+            return if (expiresAt > now && currentActivatedAt <= now) {
                 val remainingMillis = (expiresAt - now).coerceAtLeast(0L)
                 val remainingMinutes = ceil(remainingMillis / 60_000.0).toInt()
                 ActiveItemStatus(isActive = true, remainingMinutes = remainingMinutes)
@@ -39,6 +43,7 @@ fun rememberActiveItemStatus(db: PokemonDatabase, item: Item): State<ActiveItemS
                     dao.cleanupExpiredItems(System.currentTimeMillis())
                 }
                 currentExpiresAt = activeItem?.expiresAt ?: 0L
+                currentActivatedAt = activeItem?.activatedAt ?: 0L
                 value = calculateStatus(currentExpiresAt)
             }
         }
@@ -56,6 +61,24 @@ fun rememberActiveItemStatus(db: PokemonDatabase, item: Item): State<ActiveItemS
             }
         }
     }
+
+/** The incenses lit, in the order they burn (see [Incenses.line]), kept up to date as they burn out. */
+@Composable
+fun rememberIncenseLine(db: PokemonDatabase): State<List<ActiveItem>> = produceState(emptyList(), db) {
+    var rows = emptyList<ActiveItem>()
+    launch {
+        db.activeItemDao().watchAll().collect {
+            rows = it
+            value = Incenses.line(rows, System.currentTimeMillis())
+        }
+    }
+    launch {
+        while (isActive) {
+            delay(15_000L)
+            value = Incenses.line(rows, System.currentTimeMillis())
+        }
+    }
+}
 
 @Composable
 fun rememberSleepBonusStatus(preferencesManager: PreferencesManager): State<Boolean> {

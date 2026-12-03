@@ -27,11 +27,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.room.withTransaction
 import dev.equalparts.glyph_catch.AppCard
 import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.ItemGlyphCircle
 import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.data.ActiveItem
+import dev.equalparts.glyph_catch.data.Incenses
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.LURES
 import dev.equalparts.glyph_catch.data.LegendaryItems
@@ -43,7 +45,9 @@ import dev.equalparts.glyph_catch.data.Region
 import dev.equalparts.glyph_catch.data.descriptionRes
 import dev.equalparts.glyph_catch.data.effectDurationMinutes
 import dev.equalparts.glyph_catch.data.isFossil
+import dev.equalparts.glyph_catch.data.isGem
 import dev.equalparts.glyph_catch.data.isHoldable
+import dev.equalparts.glyph_catch.data.isIncense
 import dev.equalparts.glyph_catch.data.isKeyItem
 import dev.equalparts.glyph_catch.data.isUsedUp
 import dev.equalparts.glyph_catch.data.nameRes
@@ -52,6 +56,7 @@ import dev.equalparts.glyph_catch.ndotFontFamily
 import dev.equalparts.glyph_catch.screens.professor.ownedItems
 import dev.equalparts.glyph_catch.util.EventHelpers
 import dev.equalparts.glyph_catch.util.rememberActiveItemStatus
+import dev.equalparts.glyph_catch.util.rememberIncenseLine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -105,8 +110,8 @@ fun InventoryItemContent(
         item.isKeyItem -> Unit
         // Fossils and the Max Revive are taken to Ada in the Pokégear, not used on a Pokémon
         item.isFossil || item == Item.MAX_REVIVE || item == Item.REVIVE -> Unit
-        // Heart Scales pay the Collector, in the Pokégear
-        item == Item.HEART_SCALE -> Unit
+        // Heart Scales pay the Collector, and Howard takes the Gems, both in the Pokégear
+        item == Item.HEART_SCALE || item.isGem -> Unit
         item == Item.ODD_KEYSTONE -> OddKeystoneActions(db, preferencesManager, quantity)
         else -> UseOnPokemonButton(
             stringResource(
@@ -186,9 +191,21 @@ private fun TimedItemActions(db: PokemonDatabase, item: Item, itemName: String, 
             }
         }
     }
-    if (stacks && status.isActive && quantity > 0) {
+    // Only one incense burns at a time: another one waits in line
+    val incenseLine by rememberIncenseLine(db)
+    val ownInLine = incenseLine.firstOrNull { it.itemId == item.ordinal }
+    val burning = incenseLine.firstOrNull()?.let { Item.entries[it.itemId] }
+    val note = when {
+        !stacks || quantity <= 0 -> null
+        !item.isIncense -> if (status.isActive) stringResource(R.string.max_repel_adds_up) else null
+        status.isActive -> stringResource(R.string.incense_adds_up)
+        ownInLine != null -> stringResource(R.string.incense_in_line)
+        burning != null -> stringResource(R.string.incense_queues, stringResource(burning.nameRes()))
+        else -> null
+    }
+    if (note != null) {
         Text(
-            text = stringResource(if (item == Item.INCENSE) R.string.incense_adds_up else R.string.max_repel_adds_up),
+            text = note,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -213,7 +230,7 @@ private fun TimedItemActions(db: PokemonDatabase, item: Item, itemName: String, 
         Text(
             text = when {
                 stacks && quantity > 0 -> stringResource(
-                    if (item == Item.INCENSE) R.string.incense_count else R.string.max_repel_count,
+                    if (item.isIncense) R.string.incense_count else R.string.max_repel_count,
                     count,
                     count * durationMinutes / 60
                 )
@@ -328,6 +345,14 @@ private suspend fun activateItem(db: PokemonDatabase, item: Item, durationMinute
     withContext(Dispatchers.IO) {
         if (item in LURES) {
             LURES.filter { it != item }.forEach { db.activeItemDao().deactivateItem(it.ordinal) }
+        }
+        if (item.isIncense) {
+            db.withTransaction {
+                val rows = Incenses.light(db.activeItemDao().getAllRaw(), item, now, durationMinutes, count)
+                db.inventoryDao().useItems(item.ordinal, count)
+                db.activeItemDao().insertAll(rows)
+            }
+            return@withContext
         }
         // Used-up items add their time to what's already burning; the rest start over
         val burning = if (item.isUsedUp) db.activeItemDao().getActiveItem(item.ordinal, now) else null

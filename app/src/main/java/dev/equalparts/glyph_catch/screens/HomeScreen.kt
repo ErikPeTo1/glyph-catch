@@ -101,12 +101,14 @@ import dev.equalparts.glyph_catch.util.GlyphDevice
 import dev.equalparts.glyph_catch.util.TrainerTipsProvider
 import dev.equalparts.glyph_catch.util.UpdateChecker
 import dev.equalparts.glyph_catch.util.rememberActiveItemStatus
+import dev.equalparts.glyph_catch.util.rememberIncenseLine
 import dev.equalparts.glyph_catch.util.rememberSleepBonusStatus
 import dev.equalparts.glyph_catch.widget.Achievements
 import dev.equalparts.glyph_catch.widget.WidgetUpdater
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.ceil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -146,15 +148,24 @@ fun HomeScreen(
     val goodRodStatus by rememberActiveItemStatus(db, Item.GOOD_ROD)
     val superRodStatus by rememberActiveItemStatus(db, Item.SUPER_ROD)
     val honeyStatus by rememberActiveItemStatus(db, Item.HONEY)
-    val incenseStatus by rememberActiveItemStatus(db, Item.INCENSE)
     val maxRepelStatus by rememberActiveItemStatus(db, Item.MAX_REPEL)
+    // One incense burns at a time; the others wait in line behind it
+    val incenseLine by rememberIncenseLine(db)
+    val incenseNow = System.currentTimeMillis()
+    val burningIncense = incenseLine.firstOrNull()?.takeIf { it.activatedAt <= incenseNow }
+    val queuedIncenses = incenseLine.filter { it.activatedAt > incenseNow }.map { Item.entries[it.itemId] }
     // A rod or the Honey, plus an Incense, can be going at once
-    val activeItems = listOf(
+    val activeItems = listOfNotNull(
         Item.OLD_ROD to oldRodStatus,
         Item.GOOD_ROD to goodRodStatus,
         Item.SUPER_ROD to superRodStatus,
         Item.HONEY to honeyStatus,
-        Item.INCENSE to incenseStatus,
+        burningIncense?.let {
+            Item.entries[it.itemId] to ActiveItemStatus(
+                isActive = true,
+                remainingMinutes = ceil((it.expiresAt - incenseNow) / 60_000.0).toInt()
+            )
+        },
         Item.MAX_REPEL to maxRepelStatus
     ).filter { it.second.isActive }
     var lurePool by remember { mutableStateOf<Item?>(null) }
@@ -212,6 +223,7 @@ fun HomeScreen(
                     showRepelIndicator = showRepelIndicator,
                     repelLeavesNothing = repelLeavesNothing,
                     activeItems = activeItems,
+                    queuedIncenses = queuedIncenses,
                     isSleepBonusActive = isSleepBonusActive,
                     isHalloween = EventHelpers.isHalloween(),
                     isChristmas = EventHelpers.isChristmas(),
@@ -810,6 +822,7 @@ private fun StatusBanners(
     showRepelIndicator: Boolean,
     repelLeavesNothing: Boolean,
     activeItems: List<Pair<Item, ActiveItemStatus>>,
+    queuedIncenses: List<Item>,
     isSleepBonusActive: Boolean,
     isHalloween: Boolean,
     isChristmas: Boolean,
@@ -880,6 +893,15 @@ private fun StatusBanners(
                         R.string.home_super_rod_active_badge,
                         formatTimeLeft(status.remainingMinutes)
                     )
+                )
+            }
+            if (queuedIncenses.isNotEmpty()) {
+                HomeStatusBanner(
+                    text = stringResource(
+                        R.string.home_incense_queue,
+                        queuedIncenses.map { stringResource(it.nameRes()) }.joinToString(", ")
+                    ),
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
             if (hasActiveEvent) {

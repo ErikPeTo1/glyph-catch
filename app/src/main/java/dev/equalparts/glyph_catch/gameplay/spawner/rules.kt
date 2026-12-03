@@ -2,6 +2,7 @@ package dev.equalparts.glyph_catch.gameplay.spawner
 
 import dev.equalparts.glyph_catch.data.Eggs
 import dev.equalparts.glyph_catch.data.FOSSILS
+import dev.equalparts.glyph_catch.data.Incenses
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.Mining
 import dev.equalparts.glyph_catch.data.Pokemon
@@ -76,6 +77,13 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
 
             during(time::night) {
                 suppress(Type.NORMAL) by 0.5f
+            }
+
+            // A typed incense draws its type, like the rain does with Water
+            Incenses.TYPES.forEach { type ->
+                during({ trainer.burningIncense?.let(Incenses::typeOf) == type }) {
+                    boost(type) by Incenses.TYPE_BOOST
+                }
             }
         }
 
