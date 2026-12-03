@@ -69,18 +69,19 @@ fun SettingsSectionList(modifier: Modifier, onSectionSelected: (SettingsDestinat
         SettingsSectionCard(
             icon = R.drawable.ic_settings_palette,
             title = stringResource(R.string.settings_appearance_title),
-            description = if (hasNewWallpaper) {
-                stringResource(R.string.settings_summary_new_wallpaper)
-            } else {
-                stringResource(R.string.settings_section_appearance_description)
-            },
+            description = stringResource(R.string.settings_section_appearance_description),
             onClick = { onSectionSelected(SettingsDestination.Appearance) }
         )
 
+        // The wallpapers are picked in Widgets, so that's where a new one is announced
         SettingsSectionCard(
             icon = R.drawable.ic_settings_widgets,
             title = stringResource(R.string.settings_widgets_title),
-            description = stringResource(R.string.settings_section_widgets_description),
+            description = if (hasNewWallpaper) {
+                stringResource(R.string.settings_summary_new_wallpaper)
+            } else {
+                stringResource(R.string.settings_section_widgets_description)
+            },
             onClick = { onSectionSelected(SettingsDestination.Widgets) }
         )
 
@@ -148,6 +149,9 @@ private const val HIDDEN_SETTINGS_TAPS = 7
 /** The Glyph Catch thread in the Nothing Community, where players already talk to the developer. */
 private const val FORUM_URL = "https://nothing.community/d/64460"
 
+/** The players' Discord server, to share catches and chat. The invite never expires. */
+private const val DISCORD_URL = "https://discord.gg/MXMttXBfeF"
+
 /** The README's thanks to everyone who helped with code, ideas or reports. */
 private const val THANKS_URL = "https://github.com/ErikPeTo1/glyph-catch#contributors"
 
@@ -164,6 +168,12 @@ fun CommunitySettingsScreen(modifier: Modifier) {
             title = stringResource(R.string.settings_forum_title),
             description = stringResource(R.string.settings_forum_description),
             onClick = { uriHandler.openUri(FORUM_URL) }
+        )
+        SettingsSectionCard(
+            icon = R.drawable.ic_settings_groups,
+            title = stringResource(R.string.settings_discord_title),
+            description = stringResource(R.string.settings_discord_description),
+            onClick = { uriHandler.openUri(DISCORD_URL) }
         )
         SettingsSectionCard(
             icon = R.drawable.ic_settings_favorite,

@@ -1,6 +1,7 @@
 package dev.equalparts.glyph_catch.data
 
 import androidx.room.withTransaction
+import dev.equalparts.glyph_catch.gameplay.LevelCalculator
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -51,6 +52,18 @@ object KyuremFusion {
             dao.insertForm(PokedexForm(KYUREM, form))
         }
         preferences.forgetMissingPokemon(db)
+    }
+
+    /**
+     * A Kyurem at level 100 has no use for Exp., so while fused the absorbed one takes it and comes
+     * out stronger. Returns the updated fusion, or `null` when Kyurem keeps the Exp. itself.
+     */
+    fun withPartnerExp(kyurem: CaughtPokemon, exp: Int): String? {
+        if (kyurem.level < LevelCalculator.MAX_LEVEL) return null
+        val fusion = decode(kyurem) ?: return null
+        val partner = fusion.partner
+        val result = LevelCalculator.expResult(partner.level, partner.exp, exp) ?: return null
+        return encode(fusion.copy(partner = partner.copy(level = result.level, exp = result.exp)))
     }
 
     /** Gives the absorbed Pokémon back, untouched, and Kyurem its own look and shininess. */

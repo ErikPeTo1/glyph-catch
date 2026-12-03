@@ -27,7 +27,7 @@ val EVOLUTION_STONES = listOf(
 )
 
 /** Timed items used up when switched on, unlike the rods and the Honey. */
-val Item.isUsedUp: Boolean get() = this == Item.INCENSE
+val Item.isUsedUp: Boolean get() = this == Item.INCENSE || this == Item.MAX_REPEL
 
 @StringRes
 fun Item.nameRes(): Int = when (this) {
@@ -96,6 +96,21 @@ fun Item.nameRes(): Int = when (this) {
     Item.MACH_BIKE -> R.string.item_mach_bike_name
     Item.POKE_RADAR -> R.string.item_poke_radar_name
     Item.OVAL_CHARM -> R.string.item_oval_charm_name
+    Item.HEART_SCALE -> R.string.item_heart_scale_name
+    Item.PRISM_SCALE -> R.string.item_prism_scale_name
+    Item.ODD_KEYSTONE -> R.string.item_odd_keystone_name
+    Item.SOOTHE_BELL -> R.string.item_soothe_bell_name
+    Item.LUCKY_EGG -> R.string.item_lucky_egg_name
+    Item.MAX_REPEL -> R.string.item_max_repel_name
+    Item.DOUSE_DRIVE -> R.string.item_douse_drive_name
+    Item.SHOCK_DRIVE -> R.string.item_shock_drive_name
+    Item.BURN_DRIVE -> R.string.item_burn_drive_name
+    Item.CHILL_DRIVE -> R.string.item_chill_drive_name
+    Item.MICROWAVE -> R.string.item_microwave_name
+    Item.WASHING_MACHINE -> R.string.item_washing_machine_name
+    Item.FRIDGE -> R.string.item_fridge_name
+    Item.ELECTRIC_FAN -> R.string.item_electric_fan_name
+    Item.LAWN_MOWER -> R.string.item_lawn_mower_name
 }
 
 @StringRes
@@ -155,6 +170,15 @@ fun Item.descriptionRes(): Int = when (this) {
     Item.MACH_BIKE -> R.string.item_mach_bike_description
     Item.POKE_RADAR -> R.string.item_poke_radar_description
     Item.OVAL_CHARM -> R.string.item_oval_charm_description
+    Item.HEART_SCALE -> R.string.item_heart_scale_description
+    Item.PRISM_SCALE -> R.string.item_prism_scale_description
+    Item.ODD_KEYSTONE -> R.string.item_odd_keystone_description
+    Item.SOOTHE_BELL -> R.string.item_soothe_bell_description
+    Item.LUCKY_EGG -> R.string.item_lucky_egg_description
+    Item.MAX_REPEL -> R.string.item_max_repel_description
+    Item.DOUSE_DRIVE, Item.SHOCK_DRIVE, Item.BURN_DRIVE, Item.CHILL_DRIVE -> R.string.item_drive_description
+    Item.MICROWAVE, Item.WASHING_MACHINE, Item.FRIDGE, Item.ELECTRIC_FAN, Item.LAWN_MOWER ->
+        R.string.item_appliance_description
 }
 
 /** The fossil each Pokémon is revived from, by the region it belongs to. */
@@ -173,7 +197,17 @@ val FOSSILS: Map<Item, Int> = mapOf(
 val Item.isFossil: Boolean get() = this in FOSSILS
 
 /** Items a Pokémon can hold, one at a time: given like any item, taken back from its details. */
-val HOLDABLE_ITEMS = listOf(Item.LEFTOVERS)
+val HOLDABLE_ITEMS = listOf(Item.LEFTOVERS, Item.SOOTHE_BELL, Item.LUCKY_EGG) +
+    Forms.GENESECT_DRIVES.keys + Forms.ROTOM_APPLIANCES.keys
+
+/** Soothe Bell: friendship grows by half again. Lucky Egg: half again as much experience. */
+const val HELD_BONUS_PERCENT = 50
+
+fun withHeldBonus(amount: Int, held: Item?, bonusItem: Item): Int =
+    if (held == bonusItem) amount + (amount * HELD_BONUS_PERCENT + 99) / 100 else amount
+
+/** Laid together, this many Odd Keystones call Spiritomb, like the 108 spirits in the Underground. */
+const val ODD_KEYSTONES_FOR_SPIRITOMB = 108
 
 val Item.isHoldable: Boolean get() = this in HOLDABLE_ITEMS
 
@@ -187,7 +221,8 @@ val REGION_REWARDS: Map<Region, Item> = linkedMapOf(
 )
 
 fun Item.effectDurationMinutes(): Int? = when (this) {
-    Item.OLD_ROD, Item.GOOD_ROD, Item.SUPER_ROD, Item.HONEY, Item.INCENSE -> SUPER_ROD_DURATION_MINUTES
+    Item.OLD_ROD, Item.GOOD_ROD, Item.SUPER_ROD, Item.HONEY, Item.INCENSE, Item.MAX_REPEL ->
+        SUPER_ROD_DURATION_MINUTES
     else -> null
 }
 
@@ -205,20 +240,23 @@ enum class BagPocket(@StringRes val label: Int) {
  * games introduced them, rods from worst to best, fossils and legendary items by Pokédex number.
  */
 val BAG_ORDER: List<Pair<BagPocket, List<Item>>> = listOf(
-    BagPocket.EVOLUTION to EVOLUTION_STONES + listOf(Item.LINKING_CORD, Item.RARE_CANDY),
+    BagPocket.EVOLUTION to EVOLUTION_STONES +
+        listOf(Item.LINKING_CORD, Item.PRISM_SCALE, Item.HEART_SCALE, Item.RARE_CANDY),
     // Everything that can be switched on and off; the Town Map picks the regions Pokémon come from
     BagPocket.ACTIVE to FISHING_RODS + listOf(
         Item.HONEY,
         Item.INCENSE,
         Item.REPEL,
         Item.SUPER_REPEL,
+        Item.MAX_REPEL,
         Item.TOWN_MAP,
         Item.SHINY_CHARM,
         Item.EXP_SHARE
     ) + REGION_REWARDS.values,
     BagPocket.FOSSILS to listOf(
         Item.HELIX_FOSSIL, Item.DOME_FOSSIL, Item.OLD_AMBER, Item.ROOT_FOSSIL, Item.CLAW_FOSSIL,
-        Item.SKULL_FOSSIL, Item.ARMOR_FOSSIL, Item.COVER_FOSSIL, Item.PLUME_FOSSIL, Item.REVIVE, Item.MAX_REVIVE
+        Item.SKULL_FOSSIL, Item.ARMOR_FOSSIL, Item.COVER_FOSSIL, Item.PLUME_FOSSIL, Item.REVIVE, Item.MAX_REVIVE,
+        Item.ODD_KEYSTONE
     ),
     BagPocket.HELD to HOLDABLE_ITEMS,
     // Unlock something for good and can't be switched off: the Pokédexes and the legendaries' items

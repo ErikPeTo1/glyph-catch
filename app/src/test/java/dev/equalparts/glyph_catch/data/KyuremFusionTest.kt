@@ -43,6 +43,14 @@ class KyuremFusionTest {
     }
 
     @Test
+    fun `a level 100 Kyurem passes its Exp to the absorbed one`() {
+        val fused = CaughtPokemon(speciesId = 646, level = 100, fusedWith = KyuremFusion.encode(Fusion(zekrom, false)))
+        val partner = KyuremFusion.decode(fused.copy(fusedWith = KyuremFusion.withPartnerExp(fused, 300)))!!.partner
+        assertEquals(43, partner.level)
+        assertEquals(null, KyuremFusion.withPartnerExp(fused.copy(level = 99), 300))
+    }
+
+    @Test
     fun `wild Kyurem is never fused`() {
         repeat(20) { assertEquals("normal", Forms.formFor(646, Forms.Conditions())) }
     }

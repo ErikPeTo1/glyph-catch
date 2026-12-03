@@ -19,15 +19,19 @@ import dev.equalparts.glyph_catch.data.FriendshipDaily
 import dev.equalparts.glyph_catch.data.FriendshipRules
 import dev.equalparts.glyph_catch.data.HeldItems
 import dev.equalparts.glyph_catch.data.Item
+import dev.equalparts.glyph_catch.data.KyuremFusion
 import dev.equalparts.glyph_catch.data.LEGENDARY_SPECIES
 import dev.equalparts.glyph_catch.data.Mining
 import dev.equalparts.glyph_catch.data.PokedexData
 import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.PokemonDatabase
+import dev.equalparts.glyph_catch.data.PokemonSpecies
 import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.Revival
 import dev.equalparts.glyph_catch.data.Stat
+import dev.equalparts.glyph_catch.data.WrappedLog
 import dev.equalparts.glyph_catch.data.creditTeamFriendship
+import dev.equalparts.glyph_catch.data.withHeldBonus
 import dev.equalparts.glyph_catch.debug.DebugCaptureManager
 import dev.equalparts.glyph_catch.debug.DebugExceptionTracker
 import dev.equalparts.glyph_catch.debug.DebugSnapshot
@@ -37,6 +41,7 @@ import dev.equalparts.glyph_catch.gameplay.animation.ProgressRing
 import dev.equalparts.glyph_catch.gameplay.animation.SmallClock
 import dev.equalparts.glyph_catch.gameplay.spawner.BIRCH_POOL
 import dev.equalparts.glyph_catch.gameplay.spawner.GameplayContext
+import dev.equalparts.glyph_catch.gameplay.spawner.SPIRITOMB_POOL
 import dev.equalparts.glyph_catch.gameplay.spawner.SpawnCadenceController
 import dev.equalparts.glyph_catch.gameplay.spawner.SpawnContext
 import dev.equalparts.glyph_catch.gameplay.spawner.SpawnHistoryTracker
@@ -166,7 +171,8 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
                 val trainer = gameplayContext.trainer
                 EventHelpers.shinyMultiplier(it.id, trainer.catchCounts[it.id] ?: 0, firstShiny = !trainer.hasShiny)
             },
-            repelled = gameplayContext.repels(preferencesManager)
+            repelled = gameplayContext.repels(preferencesManager),
+            skipsPool = gameplayContext.skipsPool()
         )
         spawnHistory = SpawnHistoryTracker(preferences = preferencesManager, pokemonDao = db.pokemonDao())
         cadenceController = SpawnCadenceController(spawnEngine = spawnEngine, history = spawnHistory)
@@ -308,6 +314,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         // Stats only count real time without unlocking, even with "play while in use" on
         if (!gameplayContext.phone.isInteractive) {
             preferencesManager.dailyStats.add(Stat.MINUTES)
+            coroutineScope?.launch { WrappedLog.recordMinutes(db, preferencesManager, 1) }
         }
         // Eggs are timers: they hatch on time whether the phone is in use or not
         coroutineScope?.launch { advanceEggs() }
@@ -315,6 +322,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         coroutineScope?.launch { reviveFossil() }
         followRevival()
         coroutineScope?.launch { birchPoochyena() }
+        coroutineScope?.launch { oddKeystoneSpiritomb() }
         if (!gameplayContext.phone.countsAsAway) spawnHistory.resetAfterScreenOn()
 
         if (gameplayContext.sleep.hasSleepBonus) {
@@ -429,7 +437,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         active?.let {
             giveExp(it, gainedExp, time)
             val points = friendshipDaily.trainMinutes(it.id, minutes)
-            if (points > 0) dao.addFriendship(it.id, points)
+            if (points > 0) dao.addFriendship(it.id, withHeldBonus(points, HeldItems.of(it), Item.SOOTHE_BELL))
         }
         creditTeamFriendship(applicationContext, db)
 
@@ -464,6 +472,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         val isBedtime = gameplayContext.sleep.isBedtime
         preferencesManager.lastToyMinutesOff = minutesOff
         preferencesManager.dailyStats.add(Stat.MINUTES, away)
+        coroutineScope?.launch { WrappedLog.recordMinutes(db, preferencesManager, away) }
         gameplayContext.trainer.refresh()
         // Evolutions by time of day go by the middle of the time away, not by when the toy is back
         val middle = DayTime.at(LocalTime.now().minusMinutes(away / 2L))
@@ -496,7 +505,15 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
     }
 
     private suspend fun giveExp(pokemon: CaughtPokemon, amount: Int, time: DayTime) {
-        val exp = FriendshipRules.withExpBonus(pokemon.friendship, amount)
+        val exp = withHeldBonus(
+            FriendshipRules.withExpBonus(pokemon.friendship, amount),
+            HeldItems.of(pokemon),
+            Item.LUCKY_EGG
+        )
+        KyuremFusion.withPartnerExp(pokemon, exp)?.let {
+            db.pokemonDao().updateFusion(pokemon.id, pokemon.form, it, pokemon.isShiny)
+            return
+        }
         val result = LevelCalculator.expResult(pokemon.level, pokemon.exp, exp) ?: return
         db.pokemonDao().updateTrainingProgress(pokemon.id, result.exp, result.level)
         if (result.leveledUp) {
@@ -592,13 +609,24 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
     private suspend fun birchPoochyena() {
         if (!preferencesManager.birchPoochyenaPending) return
         preferencesManager.birchPoochyenaPending = false
+        joinQueue(Pokemon.POOCHYENA, BIRCH_POOL)
+    }
+
+    private suspend fun oddKeystoneSpiritomb() {
+        if (!preferencesManager.spiritombPending) return
+        preferencesManager.spiritombPending = false
+        joinQueue(Pokemon.SPIRITOMB, SPIRITOMB_POOL)
+    }
+
+    /** A Pokémon someone sent your way joins the queue, shiny odds included. */
+    private suspend fun joinQueue(pokemon: PokemonSpecies, poolName: String) {
         addToQueue(
             SpawnResult(
-                pokemon = Pokemon.POOCHYENA,
-                pool = spawnEngine.rules.pools.first { it.name == BIRCH_POOL },
+                pokemon = pokemon,
+                pool = spawnEngine.rules.pools.first { it.name == poolName },
                 screenOffDurationMinutes = gameplayContext.phone.minutesOff,
                 spawnedAtMillis = System.currentTimeMillis(),
-                isShiny = Revival.rollShiny(db, preferencesManager, Pokemon.POOCHYENA.id)
+                isShiny = Revival.rollShiny(db, preferencesManager, pokemon.id)
             )
         )
         withContext(Dispatchers.Main) { updateGlyphMatrix() }
@@ -1203,7 +1231,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         private const val HIDDEN_MAX_QUEUE_SIZE = 15
 
         /** Already taken out of the incubator, the lab or Birch's call: they join even a full queue, or they're lost. */
-        private val ALWAYS_JOIN_POOLS = setOf(Eggs.POOL_NAME, Mining.FOSSIL_POOL, BIRCH_POOL)
+        private val ALWAYS_JOIN_POOLS = setOf(Eggs.POOL_NAME, Mining.FOSSIL_POOL, BIRCH_POOL, SPIRITOMB_POOL)
 
         /** The hidden "play while in use" setting brings more Pokémon, so more can wait. */
         fun maxQueueSize(preferences: PreferencesManager): Int =

@@ -56,7 +56,8 @@ object Missions {
         Item.LEAF_STONE to 1,
         Item.MOON_STONE to 1,
         Item.SUN_STONE to 1,
-        Item.INCENSE to 1
+        Item.INCENSE to 1,
+        Item.MAX_REPEL to 2
     )
 
     private val weeklyRewards = listOf(
@@ -75,13 +76,19 @@ object Missions {
      * Today's missions: three daily ones, then the weekly one. Rod missions only show up once
      * the player owns a rod.
      */
-    fun current(date: LocalDate = LocalDate.now(), hasRod: Boolean, pokedexComplete: Boolean = false): List<Mission> {
+    fun current(
+        date: LocalDate = LocalDate.now(),
+        hasRod: Boolean,
+        pokedexComplete: Boolean = false,
+        hasMaxRepel: Boolean = false
+    ): List<Mission> {
         fun possible(stat: Stat) =
             (hasRod || stat != Stat.ROD_CATCHES) && !(pokedexComplete && stat == Stat.NEW_SPECIES)
         val dailyRandom = Random(date.toEpochDay())
         val dailyStats = dailyTargets.keys.filter(::possible).shuffled(dailyRandom).take(3)
         val daily = dailyStats.mapIndexed { index, stat ->
-            val (reward, amount) = dailyRewards.random(dailyRandom)
+            // The Max Repel only once the clerk has explained it (late game)
+            val (reward, amount) = dailyRewards.filter { hasMaxRepel || it.first != Item.MAX_REPEL }.random(dailyRandom)
             Mission("d:$date:$index", stat, dailyTargets.getValue(stat).random(dailyRandom), false, reward, amount)
         }
 

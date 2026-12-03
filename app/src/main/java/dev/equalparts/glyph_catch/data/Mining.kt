@@ -28,22 +28,44 @@ object MiningConfig {
     /** Fragments you can hold, counting the one being dug. */
     const val MAX_FRAGMENTS = 3
 
+    /** Halloween week (25–31 Oct): Roark keeps more for you. */
+    const val HALLOWEEN_MAX_FRAGMENTS = 5
+
     const val REVIVE_MILLIS = 60 * 60 * 1000L
 
     /** A Max Revive leaves two minutes of the wait; a Revive takes half an hour off. */
     const val MAX_REVIVE_MILLIS = 2 * 60 * 1000L
     const val REVIVE_CUT_MILLIS = 30 * 60 * 1000L
 
-    /** Chance for each item on the wall; everything else is an evolution stone. At most one fossil per wall. */
+    /**
+     * Chance for each item on the wall; what's left is an evolution stone. At most one fossil per wall
+     * (without one, that chance goes to a stone too). Held items stay a rare treat.
+     */
     const val FOSSIL_CHANCE = 0.25
-    const val MAX_REVIVE_CHANCE = 0.01
-    const val REVIVE_CHANCE = 0.08
+    val TREASURE_CHANCES: List<Pair<Item, Double>> = listOf(
+        Item.LUCKY_EGG to 0.0025,
+        Item.SOOTHE_BELL to 0.0025,
+        Item.MAX_REVIVE to 0.01,
+        Item.PRISM_SCALE to 0.02,
+        Item.REVIVE to 0.08,
+        Item.INCENSE to 0.08,
+        Item.HEART_SCALE to 0.15,
+        Item.ODD_KEYSTONE to 0.15
+    )
+
+    /** Odd Keystones come in a vein of a few at once, so the 108 for Spiritomb take weeks, not months. */
+    const val MIN_KEYSTONES = 3
+    const val MAX_KEYSTONES = 6
+
+    /** Halloween week (25–31 Oct): each vein holds twice as many. */
+    const val HALLOWEEN_KEYSTONE_MULTIPLIER = 2
 }
 
 enum class MiningTool { PICK, HAMMER }
 
+/** An item under the rock; [count] is how many you get for it (a vein of Odd Keystones). */
 @Serializable
-data class Buried(val item: Item, val x: Int, val y: Int)
+data class Buried(val item: Item, val x: Int, val y: Int, val count: Int = 1)
 
 /** A rock fragment being dug: rock left on each cell (row by row), what's buried and the cracks so far. */
 @Serializable
@@ -65,7 +87,11 @@ object Mining {
     fun lootPool(activeRegions: Set<Region>): List<Item> =
         FOSSILS.filterValues { Region.of(it) in activeRegions }.keys.toList()
 
-    fun newDig(activeRegions: Set<Region>, random: Random = Random): Dig {
+    fun newDig(
+        activeRegions: Set<Region>,
+        random: Random = Random,
+        halloween: Boolean = EventHelpers.isHalloween()
+    ): Dig {
         val fossils = lootPool(activeRegions)
         val items = mutableListOf<Buried>()
         val taken = mutableSetOf<Pair<Int, Int>>()
@@ -76,7 +102,14 @@ object Mining {
             val shape = MiningShapes.ROWS.getValue(item)
             val x = random.nextInt(0, MiningConfig.WIDTH - shape[0].length + 1)
             val y = random.nextInt(0, MiningConfig.HEIGHT - shape.size + 1)
-            val buried = Buried(item, x, y)
+            val count = if (item == Item.ODD_KEYSTONE) {
+                val vein = random.nextInt(MiningConfig.MIN_KEYSTONES, MiningConfig.MAX_KEYSTONES + 1)
+                // The spirits stir in the Halloween week: bigger veins
+                if (halloween) vein * MiningConfig.HALLOWEEN_KEYSTONE_MULTIPLIER else vein
+            } else {
+                1
+            }
+            val buried = Buried(item, x, y, count)
             val cells = cells(buried)
             if (cells.none { it in taken }) {
                 items += buried
@@ -113,27 +146,29 @@ object Mining {
     fun isUncovered(dig: Dig, buried: Buried): Boolean =
         cells(buried).all { (x, y) -> dig.layers[y * MiningConfig.WIDTH + x] == 0 }
 
-    /** You only keep what's fully uncovered. */
-    fun collected(dig: Dig): List<Item> = dig.items.filter { isUncovered(dig, it) }.map { it.item }
+    /** You only keep what's fully uncovered: each item as many times as it's worth. */
+    fun collected(dig: Dig): List<Item> =
+        dig.items.filter { isUncovered(dig, it) }.flatMap { buried -> List(buried.count) { buried.item } }
 
     fun isFinished(dig: Dig, maxCracks: Int = MiningConfig.MAX_CRACKS): Boolean = dig.cracks >= maxCracks ||
         (dig.items.isNotEmpty() && dig.items.all { isUncovered(dig, it) })
 
     /** A new fragment fits if fewer than the maximum are waiting, counting the one being dug. */
-    fun canReceiveFragment(waiting: Int, digging: Boolean): Boolean =
-        waiting + (if (digging) 1 else 0) < MiningConfig.MAX_FRAGMENTS
+    fun canReceiveFragment(waiting: Int, digging: Boolean, halloween: Boolean = EventHelpers.isHalloween()): Boolean =
+        waiting + (if (digging) 1 else 0) <
+            if (halloween) MiningConfig.HALLOWEEN_MAX_FRAGMENTS else MiningConfig.MAX_FRAGMENTS
 
     /** Fossils as one group (so more active regions don't mean more fossils), at most one per wall. */
-    private fun pick(fossils: List<Item>, hasFossil: Boolean, random: Random): Item {
-        val roll = random.nextDouble()
-        return when {
-            roll < MiningConfig.MAX_REVIVE_CHANCE -> Item.MAX_REVIVE
-            roll < MiningConfig.MAX_REVIVE_CHANCE + MiningConfig.REVIVE_CHANCE -> Item.REVIVE
-            roll < MiningConfig.MAX_REVIVE_CHANCE + MiningConfig.REVIVE_CHANCE + MiningConfig.FOSSIL_CHANCE &&
-                !hasFossil &&
-                fossils.isNotEmpty() ->
-                fossils.random(random)
-            else -> EVOLUTION_STONES.random(random)
+    internal fun pick(fossils: List<Item>, hasFossil: Boolean, random: Random): Item {
+        var roll = random.nextDouble()
+        for ((item, chance) in MiningConfig.TREASURE_CHANCES) {
+            if (roll < chance) return item
+            roll -= chance
+        }
+        return if (roll < MiningConfig.FOSSIL_CHANCE && !hasFossil && fossils.isNotEmpty()) {
+            fossils.random(random)
+        } else {
+            EVOLUTION_STONES.random(random)
         }
     }
 }

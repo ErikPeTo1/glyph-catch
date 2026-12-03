@@ -96,8 +96,10 @@ class MiningTest {
 
     @Test
     fun `you hold three fragments at most, counting the one being dug`() {
-        assertTrue(Mining.canReceiveFragment(waiting = 2, digging = false))
-        assertFalse(Mining.canReceiveFragment(waiting = 2, digging = true))
-        assertFalse(Mining.canReceiveFragment(waiting = 3, digging = false))
+        assertTrue(Mining.canReceiveFragment(waiting = 2, digging = false, halloween = false))
+        assertFalse(Mining.canReceiveFragment(waiting = 2, digging = true, halloween = false))
+        assertFalse(Mining.canReceiveFragment(waiting = 3, digging = false, halloween = false))
+        assertTrue(Mining.canReceiveFragment(waiting = 4, digging = false, halloween = true))
+        assertFalse(Mining.canReceiveFragment(waiting = 4, digging = true, halloween = true))
     }
 }

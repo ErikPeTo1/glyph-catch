@@ -62,6 +62,50 @@ class NpcEventsTest {
     }
 
     @Test
+    fun `the clerk brings two Max Repels at 400 species, once`() {
+        fun max(count: Int, inBag: Set<Item> = emptySet()) =
+            NpcEvent.MaxRepel in NpcEvents.pending(0, count, inBag, breederMet = true)
+        assertFalse(max(NpcEvents.MAX_REPEL_UNLOCK_SPECIES_COUNT - 1))
+        assertTrue(max(NpcEvents.MAX_REPEL_UNLOCK_SPECIES_COUNT))
+        assertFalse(max(500, inBag = setOf(Item.MAX_REPEL)))
+        assertEquals(2, NpcEvent.MaxRepel.giftCount)
+    }
+
+    @Test
+    fun `Ada brings the Drives once, after you meet her and catch Genesect`() {
+        fun drives(scientistMet: Boolean = true, genesect: Boolean = true, inBag: Set<Item> = emptySet()) =
+            NpcEvent.GenesectDrives in NpcEvents.pending(
+                0,
+                0,
+                inBag,
+                breederMet = true,
+                scientistMet = scientistMet,
+                genesectCaught = genesect
+            )
+        assertTrue(drives())
+        assertFalse(drives(genesect = false))
+        assertFalse(drives(scientistMet = false))
+        assertFalse(drives(inBag = setOf(Item.DOUSE_DRIVE)))
+    }
+
+    @Test
+    fun `the clerk brings an appliance for Rotom each day, in order`() {
+        fun next(inBag: Set<Item> = emptySet(), today: Boolean = false) = NpcEvents.pending(
+            0,
+            0,
+            inBag,
+            breederMet = true,
+            rotomCaught = true,
+            applianceToday = today
+        ).filterIsInstance<NpcEvent.RotomAppliance>().map { it.appliance }
+        assertEquals(listOf(Item.MICROWAVE), next())
+        assertEquals(listOf(Item.WASHING_MACHINE), next(setOf(Item.MICROWAVE)))
+        assertEquals(emptyList<Item>(), next(setOf(Item.MICROWAVE), today = true))
+        assertEquals(emptyList<Item>(), next(Forms.ROTOM_APPLIANCES.keys))
+        assertTrue(NpcEvents.pending(0, 0, emptySet(), breederMet = true).none { it is NpcEvent.RotomAppliance })
+    }
+
+    @Test
     fun `the scientist shows up with the first fossil`() {
         assertFalse(NpcEvent.Scientist in mine(caughtEver = 30, inBag = setOf(Item.FIRE_STONE)))
         assertTrue(NpcEvent.Scientist in mine(caughtEver = 30, inBag = setOf(Item.OLD_AMBER)))

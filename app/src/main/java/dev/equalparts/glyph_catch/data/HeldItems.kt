@@ -18,6 +18,7 @@ object HeldItems {
         inventory.useItem(item.ordinal)
         pokemon.heldItem?.let { returnToBag(db, listOf(it)) }
         db.pokemonDao().updateHeldItem(pokemonId, item.ordinal)
+        matchForm(db, pokemon, item)
         true
     }
 
@@ -26,6 +27,14 @@ object HeldItems {
         val held = db.pokemonDao().getCaughtPokemon(pokemonId)?.heldItem ?: return@withTransaction
         db.pokemonDao().updateHeldItem(pokemonId, null)
         returnToBag(db, listOf(held))
+        db.pokemonDao().getCaughtPokemon(pokemonId)?.let { matchForm(db, it, null) }
+    }
+
+    /** Genesect takes the color of the Drive it holds, and Rotom the shape of its appliance. */
+    private suspend fun matchForm(db: PokemonDatabase, pokemon: CaughtPokemon, held: Item?) {
+        val form = Forms.heldForm(pokemon.speciesId, held) ?: return
+        db.pokemonDao().updateForm(pokemon.id, form)
+        db.pokemonDao().insertForm(PokedexForm(pokemon.speciesId, form))
     }
 
     /** Puts these items (by ordinal) back in the Bag, for Pokémon that are leaving. */

@@ -71,7 +71,8 @@ fun canUseItemOn(item: Item, pokemon: CaughtPokemon): Boolean = when (item) {
     Item.SHINY_STONE,
     Item.DUSK_STONE,
     Item.DAWN_STONE,
-    Item.ICE_STONE -> findStoneEvolutionTarget(pokemon, item) != null
+    Item.ICE_STONE,
+    Item.PRISM_SCALE -> findStoneEvolutionTarget(pokemon, item) != null
     else -> item.isHoldable && pokemon.heldItem != item.ordinal
 }
 

@@ -2,6 +2,32 @@
 
 All notable changes to Glyph Catch since it was continued from [Equal Parts' original](https://github.com/equalparts/glyph-catch).
 
+## 4.1.0
+
+### New
+
+- More treasures in the mine: Heart Scales (the Collector takes them as payment), Incense, the rare Prism Scale, and, once in a long while, a Soothe Bell or a Lucky Egg to hold.
+- Odd Keystones turn up in the mine a few at a time. Lay 108 of them, one for each spirit, and Spiritomb comes to your Glyph Matrix. You can do it again and again. During Halloween week (25–31 October), the veins hold twice as many and Roark keeps up to 5 rock fragments for you instead of 3.
+- Soothe Bell (held): friendship grows by half as much again. Lucky Egg (held): half as much experience again when training.
+- Max Repel: for an hour, only rare Pokémon appear (legendaries aren't affected). The clerk brings you two at 400 species, and after that daily missions can give more. Several add up their hours, like the Incense.
+- Tap the banner of the rod or the Honey you are using on Home to see what can bite: the ones you have registered, and a "?" for the rest.
+- Genesect's Drives: once you catch Genesect, Ada hands over the Douse, Shock, Burn and Chill Drive. Give it one to hold and its cannon changes color.
+- Deoxys's forms: with the Meteorite, Ada can switch your Deoxys between its Normal, Attack, Defense and Speed Forme when you call her.
+- Rotom's forms: after your first Rotom, the clerk calls once a day with an appliance the shop can't sell (Microwave, Washing Machine, Refrigerator, Electric Fan and Lawn Mower). Give one to Rotom to hold and it moves inside.
+- A Discord server for players, to share catches and chat: Settings → Community.
+
+### Changed
+
+- Feebas now evolves into Milotic with the Prism Scale, like in Black and White, instead of the Linking Cord.
+- Spiritomb no longer appears in the wild: it only comes with the Odd Keystones.
+- A fused Kyurem at level 100 now passes its Exp. to the Reshiram or Zekrom inside, which comes out stronger when you split them.
+
+### Fixed
+
+- A Reshiram or Zekrom fused into Kyurem could appear in the wild again, as if you didn't have it. Now it counts as yours, also for the Super Repel.
+- With a tall keyboard or a larger display size, "Prof. Oak" could end up drawn over the text box when he asks your name. Now his sprite shrinks to make room. Thanks to Toothless-H for the fix.
+- "New wallpaper for your widgets!" showed on Appearance, but the wallpapers are picked in Widgets. Now it shows there.
+
 ## 4.0.0
 
 ### New

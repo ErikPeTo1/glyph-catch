@@ -59,6 +59,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.equalparts.glyph_catch.AppBadge
 import dev.equalparts.glyph_catch.AppCard
 import dev.equalparts.glyph_catch.AppSizes
+import dev.equalparts.glyph_catch.CatchColors
 import dev.equalparts.glyph_catch.PokemonExpChip
 import dev.equalparts.glyph_catch.PokemonLevelChip
 import dev.equalparts.glyph_catch.PokemonSpriteCircle
@@ -70,15 +71,20 @@ import dev.equalparts.glyph_catch.data.InventoryItem
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.PokemonDatabase
+import dev.equalparts.glyph_catch.data.PokemonSpecies
 import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.Stat
 import dev.equalparts.glyph_catch.data.displayName
 import dev.equalparts.glyph_catch.data.nameRes
+import dev.equalparts.glyph_catch.data.spawnFilter
 import dev.equalparts.glyph_catch.data.usesFemaleSprite
 import dev.equalparts.glyph_catch.gameplay.LevelCalculator
 import dev.equalparts.glyph_catch.gameplay.PokemonGlyphToyService
+import dev.equalparts.glyph_catch.gameplay.spawner.GameplayContext
+import dev.equalparts.glyph_catch.gameplay.spawner.LURE_POOLS
 import dev.equalparts.glyph_catch.gameplay.spawner.Weather
 import dev.equalparts.glyph_catch.gameplay.spawner.WeatherProvider
+import dev.equalparts.glyph_catch.gameplay.spawner.lurePoolSpecies
 import dev.equalparts.glyph_catch.ndotFontFamily
 import dev.equalparts.glyph_catch.rememberFemaleSprite
 import dev.equalparts.glyph_catch.screens.formatDuration
@@ -119,7 +125,8 @@ fun HomeScreen(
     onWeatherSettingsClick: () -> Unit,
     onStatsClick: () -> Unit = {},
     onMissionsClick: () -> Unit = {},
-    onPokegearClick: () -> Unit = {}
+    onPokegearClick: () -> Unit = {},
+    onSpeciesClick: (Int) -> Unit = {}
 ) {
     val recentCatches by db.pokemonDao().watchRecentCatches(5).collectAsStateWithLifecycle(emptyList())
     val uniqueSpecies by db.pokemonDao().watchPokedexProgress().collectAsStateWithLifecycle(0)
@@ -140,14 +147,17 @@ fun HomeScreen(
     val superRodStatus by rememberActiveItemStatus(db, Item.SUPER_ROD)
     val honeyStatus by rememberActiveItemStatus(db, Item.HONEY)
     val incenseStatus by rememberActiveItemStatus(db, Item.INCENSE)
+    val maxRepelStatus by rememberActiveItemStatus(db, Item.MAX_REPEL)
     // A rod or the Honey, plus an Incense, can be going at once
     val activeItems = listOf(
         Item.OLD_ROD to oldRodStatus,
         Item.GOOD_ROD to goodRodStatus,
         Item.SUPER_ROD to superRodStatus,
         Item.HONEY to honeyStatus,
-        Item.INCENSE to incenseStatus
+        Item.INCENSE to incenseStatus,
+        Item.MAX_REPEL to maxRepelStatus
     ).filter { it.second.isActive }
+    var lurePool by remember { mutableStateOf<Item?>(null) }
     val isSleepBonusActive by rememberSleepBonusStatus(preferencesManager)
     val repelLeavesNothingFlow = remember(preferencesManager) { preferencesManager.watchRepelLeavesNothing() }
     val repelLeavesNothing by repelLeavesNothingFlow.collectAsStateWithLifecycle(false)
@@ -174,6 +184,7 @@ fun HomeScreen(
     val scrollState = rememberScrollState()
 
     ProfessorEventHost(db = db, preferencesManager = preferencesManager)
+    lurePool?.let { LurePoolDialog(it, db, preferencesManager, weatherProvider, onSpeciesClick) { lurePool = null } }
     ToyOffHint(preferencesManager)
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -213,7 +224,8 @@ fun HomeScreen(
                         preferencesManager.markRepelIndicatorSeen()
                         onBagClick()
                     },
-                    onRepelLeavesNothingClick = onBagClick
+                    onRepelLeavesNothingClick = onBagClick,
+                    onLureClick = { lurePool = it }
                 )
                 Tiles(
                     progressPercentage = progressPercentage,
@@ -804,7 +816,8 @@ private fun StatusBanners(
     isFullMoon: Boolean,
     onSuperRodIndicatorClick: () -> Unit,
     onRepelIndicatorClick: () -> Unit,
-    onRepelLeavesNothingClick: () -> Unit
+    onRepelLeavesNothingClick: () -> Unit,
+    onLureClick: (Item) -> Unit
 ) {
     val activeEvents = buildList {
         if (isHalloween) add(stringResource(R.string.home_event_halloween))
@@ -861,6 +874,7 @@ private fun StatusBanners(
                 HomeStatusBanner(
                     text = stringResource(R.string.home_super_rod_active_banner, stringResource(item.nameRes())),
                     modifier = Modifier.fillMaxWidth(),
+                    onClick = { onLureClick(item) }.takeIf { item in LURE_POOLS },
                     highlight = true,
                     badge = stringResource(
                         R.string.home_super_rod_active_badge,
@@ -883,6 +897,75 @@ private fun StatusBanners(
         }
         Spacer(modifier = Modifier.height(AppSizes.spacingMedium))
     }
+}
+
+/** What the rod (or the Honey) in use can hook: registered ones with their sprite, the rest as "?". */
+@Composable
+private fun LurePoolDialog(
+    item: Item,
+    db: PokemonDatabase,
+    preferences: PreferencesManager,
+    weatherProvider: WeatherProvider,
+    onSpeciesClick: (Int) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    val pool by produceState<List<Pair<PokemonSpecies, Boolean>>>(emptyList(), item) {
+        value = withContext(Dispatchers.IO) {
+            val canSpawn = spawnFilter(db, preferences)
+            val registered = db.pokemonDao().getPokedexSpeciesIds().toSet()
+            val gameplay = GameplayContext(context.applicationContext, weatherProvider, emptyList())
+            lurePoolSpecies(gameplay, item).filter { canSpawn(it.id) }.map { it to (it.id in registered) }
+        }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(item.nameRes())) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)
+            ) {
+                pool.chunked(3).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)) {
+                        row.forEach { (species, known) ->
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clickable(enabled = known) {
+                                        onDismiss()
+                                        onSpeciesClick(species.id)
+                                    },
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    PokemonSpriteCircle(
+                                        pokemonId = species.id,
+                                        pokemonName = species.displayName,
+                                        showSprite = known
+                                    )
+                                    if (!known) {
+                                        Text(
+                                            "?",
+                                            style = MaterialTheme.typography.titleLarge,
+                                            color = CatchColors.White
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = if (known) species.displayName else "???",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.ok)) } }
+    )
 }
 
 @Composable

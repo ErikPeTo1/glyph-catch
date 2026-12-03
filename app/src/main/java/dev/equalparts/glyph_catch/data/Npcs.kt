@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.gameplay.CatchRecorder
 import dev.equalparts.glyph_catch.gameplay.PersistentSpawn
+import java.time.LocalDate
 
 /**
  * People who show up once to hand over an item. The clerk and the breeder are a man or a woman
@@ -31,7 +32,7 @@ enum class Npc(@param:DrawableRes val sprite: Int, @param:StringRes val nameRes:
     SCIENTIST(R.drawable.npc_scientist, R.string.npc_scientist)
 }
 
-sealed class NpcEvent(val gift: Item?) {
+sealed class NpcEvent(val gift: Item?, val giftCount: Int = 1) {
     /** The Fisherman's rods, at 15, 45 and 100 catches. */
     data class Rod(val rod: Item) : NpcEvent(rod)
 
@@ -40,6 +41,9 @@ sealed class NpcEvent(val gift: Item?) {
 
     /** The same clerk comes back with the Super Repel at 150 entries. */
     data object SuperRepel : NpcEvent(Item.SUPER_REPEL)
+
+    /** Late in the game (400 entries), the clerk explains the Max Repel and gives the first two. */
+    data object MaxRepel : NpcEvent(Item.MAX_REPEL, giftCount = 2)
 
     /** A Bug Catcher shares his Honey a few species after the Sinnoh Pokédex. */
     data object Honey : NpcEvent(Item.HONEY)
@@ -67,12 +71,19 @@ sealed class NpcEvent(val gift: Item?) {
 
     /** With the first fossil in the Bag, the scientist who revives them introduces herself. */
     data object Scientist : NpcEvent(null)
+
+    /** Once Genesect is caught, the scientist hands over its four Drives (see [Forms.GENESECT_DRIVES]). */
+    data object GenesectDrives : NpcEvent(null)
+
+    /** After the first Rotom, the clerk gives away an appliance a day that the shop can't sell. */
+    data class RotomAppliance(val appliance: Item) : NpcEvent(appliance)
 }
 
 object NpcEvents {
     val ROD_UNLOCK_COUNTS = listOf(Item.OLD_ROD to 15, Item.GOOD_ROD to 45, Item.SUPER_ROD to 100)
     const val REPEL_UNLOCK_SPECIES_COUNT = 50
     const val SUPER_REPEL_UNLOCK_SPECIES_COUNT = 150
+    const val MAX_REPEL_UNLOCK_SPECIES_COUNT = 400
 
     /** Five species after Sinnoh opens, on Sinnoh's own scale (see [RegionPath.progress]). */
     val HONEY_UNLOCK_SPECIES_COUNT = Region.SINNOH.baseline + 5
@@ -94,7 +105,10 @@ object NpcEvents {
         minerMet: Boolean = true,
         scientistMet: Boolean = true,
         regionPath: RegionPath? = null,
-        japaneseThanks: Boolean = false
+        japaneseThanks: Boolean = false,
+        genesectCaught: Boolean = false,
+        rotomCaught: Boolean = false,
+        applianceToday: Boolean = false
     ): List<NpcEvent> = buildList {
         if (!eeveeReceived && caughtEver >= EEVEE_GIFT_CATCHES) add(NpcEvent.EeveeGift)
         ROD_UNLOCK_COUNTS.forEach { (rod, count) ->
@@ -102,6 +116,7 @@ object NpcEvents {
         }
         if (Item.REPEL !in inBag && pokedexCount >= REPEL_UNLOCK_SPECIES_COUNT) add(NpcEvent.Repel)
         if (Item.SUPER_REPEL !in inBag && pokedexCount >= SUPER_REPEL_UNLOCK_SPECIES_COUNT) add(NpcEvent.SuperRepel)
+        if (Item.MAX_REPEL !in inBag && pokedexCount >= MAX_REPEL_UNLOCK_SPECIES_COUNT) add(NpcEvent.MaxRepel)
         val sinnoh = regionPath?.progress(Region.SINNOH, pokedexCount) ?: pokedexCount
         if (Item.HONEY !in inBag && Item.POKEDEX_SINNOH in inBag && sinnoh >= HONEY_UNLOCK_SPECIES_COUNT) {
             add(NpcEvent.Honey)
@@ -115,30 +130,40 @@ object NpcEvents {
         if (japaneseThanks && eeveeReceived) add(NpcEvent.JapaneseThanks)
         if (!minerMet && caughtEver >= MiningConfig.MINER_CALL_CATCHES) add(NpcEvent.Miner)
         if (!scientistMet && inBag.any { it.isFossil }) add(NpcEvent.Scientist)
+        if (scientistMet && genesectCaught && Item.DOUSE_DRIVE !in inBag) add(NpcEvent.GenesectDrives)
+        if (rotomCaught && !applianceToday) {
+            Forms.ROTOM_APPLIANCES.keys.firstOrNull { it !in inBag }?.let { add(NpcEvent.RotomAppliance(it)) }
+        }
     }
 
     fun npcFor(event: NpcEvent, preferences: PreferencesManager): Npc = when (event) {
         is NpcEvent.Rod -> Npc.FISHERMAN
-        NpcEvent.Repel, NpcEvent.SuperRepel -> if (preferences.npcVariantFemale(CLERK)) Npc.CLERK_F else Npc.CLERK_M
+        NpcEvent.Repel, NpcEvent.SuperRepel, NpcEvent.MaxRepel, is NpcEvent.RotomAppliance -> if (
+            preferences.npcVariantFemale(CLERK)
+        ) {
+            Npc.CLERK_F
+        } else {
+            Npc.CLERK_M
+        }
         NpcEvent.Breeder -> if (preferences.npcVariantFemale(BREEDER)) Npc.BREEDER_F else Npc.BREEDER_M
         NpcEvent.Honey -> Npc.BUG_CATCHER
         NpcEvent.Collector -> Npc.COLLECTOR
         NpcEvent.Developer, NpcEvent.JapaneseThanks -> Npc.DEVELOPER
         NpcEvent.EeveeGift -> Npc.DEVELOPER
         NpcEvent.Miner -> Npc.MINER
-        NpcEvent.Scientist -> Npc.SCIENTIST
+        NpcEvent.Scientist, NpcEvent.GenesectDrives -> Npc.SCIENTIST
     }
 
     suspend fun complete(event: NpcEvent, db: PokemonDatabase, preferences: PreferencesManager) {
         event.gift?.let { item ->
             if (db.inventoryDao().getItem(item.ordinal) == null) {
-                db.inventoryDao().insertItem(InventoryItem(itemId = item.ordinal, quantity = 1))
+                db.inventoryDao().insertItem(InventoryItem(itemId = item.ordinal, quantity = event.giftCount))
             }
         }
         when (event) {
             is NpcEvent.Rod -> preferences.markSuperRodDiscovered()
             NpcEvent.Repel -> preferences.markRepelDiscovered()
-            NpcEvent.SuperRepel, NpcEvent.Honey -> Unit
+            NpcEvent.SuperRepel, NpcEvent.MaxRepel, NpcEvent.Honey -> Unit
             NpcEvent.Collector -> preferences.collectorMet = true
             NpcEvent.Developer -> preferences.developerCalled = true
             NpcEvent.JapaneseThanks -> preferences.japaneseThanked = true
@@ -147,6 +172,12 @@ object NpcEvents {
                 preferences.miningFragments += 1
             }
             NpcEvent.Scientist -> preferences.scientistMet = true
+            NpcEvent.GenesectDrives -> Forms.GENESECT_DRIVES.keys.forEach { drive ->
+                if (db.inventoryDao().getItem(drive.ordinal) == null) {
+                    db.inventoryDao().insertItem(InventoryItem(itemId = drive.ordinal, quantity = 1))
+                }
+            }
+            is NpcEvent.RotomAppliance -> preferences.lastApplianceDay = LocalDate.now().toEpochDay()
             NpcEvent.EeveeGift -> {
                 // The same call asks about the stats, so there's no second one
                 preferences.developerCalled = true

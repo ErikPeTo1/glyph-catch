@@ -14,9 +14,11 @@ import dev.equalparts.glyph_catch.data.PokemonDatabase
 import dev.equalparts.glyph_catch.data.PokemonSpecies
 import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.gameplay.spawner.GameplayContext
+import dev.equalparts.glyph_catch.gameplay.spawner.MAX_REPEL_POOLS
 import dev.equalparts.glyph_catch.gameplay.spawner.SpawnResult
 import dev.equalparts.glyph_catch.gameplay.spawner.SpawnRulesEngine
 import dev.equalparts.glyph_catch.gameplay.spawner.createSpawnRules
+import dev.equalparts.glyph_catch.gameplay.spawner.models.SpawnPool
 import dev.equalparts.glyph_catch.util.EventHelpers
 import dev.equalparts.glyph_catch.widget.WidgetUpdater
 import java.util.concurrent.TimeUnit
@@ -66,7 +68,8 @@ object HiddenCatchUp {
                     val trainer = gameplay.trainer
                     EventHelpers.shinyMultiplier(it.id, trainer.catchCounts[it.id] ?: 0, firstShiny = !trainer.hasShiny)
                 },
-                repelled = gameplay.repels(preferences)
+                repelled = gameplay.repels(preferences),
+                skipsPool = gameplay.skipsPool()
             )
             val db = PokemonDatabase.getInstance(app)
             repeat(minOf(missed, room)) {
@@ -130,6 +133,11 @@ internal suspend fun isRepelled(spawn: SpawnResult, preferences: PreferencesMana
 }
 
 /** [isRepelled] for the draw itself, from the species the trainer already loaded. */
+/** While a Max Repel lasts, the common and uncommon pools stay away. */
+internal fun GameplayContext.skipsPool(): (SpawnPool) -> Boolean = {
+    it.name in MAX_REPEL_POOLS && trainer.isUsingItem(Item.MAX_REPEL)
+}
+
 internal fun GameplayContext.repels(preferences: PreferencesManager): (PokemonSpecies) -> Boolean = { species ->
     when {
         species.id in LEGENDARY_SPECIES -> false

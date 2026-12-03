@@ -19,6 +19,8 @@ import androidx.compose.ui.res.stringResource
 import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.data.PreferencesManager
+import dev.equalparts.glyph_catch.data.Wrapped
+import dev.equalparts.glyph_catch.screens.WrappedDialog
 
 /**
  * The settings revealed by tapping the version seven times.
@@ -64,6 +66,12 @@ fun HiddenSettingsScreen(modifier: Modifier, onHide: () -> Unit = {}) {
                 prefs.simulatePhone4aPro = it
             }
         )
+
+        var showWrapped by remember { mutableStateOf(false) }
+        OutlinedButton(onClick = { showWrapped = true }, modifier = Modifier.fillMaxWidth()) {
+            Text("Wrapped ${Wrapped.currentYear()}")
+        }
+        if (showWrapped) WrappedDialog(onDismiss = { showWrapped = false })
 
         // What's switched on here keeps working; seven taps on the version bring the section back
         OutlinedButton(

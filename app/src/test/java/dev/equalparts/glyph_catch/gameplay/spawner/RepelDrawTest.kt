@@ -20,6 +20,13 @@ class RepelDrawTest {
     private val common = rules.pools.first { it.name == "common" }
 
     @Test
+    fun `a max repel keeps the common pool away`() {
+        val engine = SpawnRulesEngine(rules, skipsPool = { it.name == "common" })
+        assertEquals(setOf("rare"), engine.getCurrentPoolProbabilities().keys)
+        repeat(200) { assertEquals(Pokemon.DRATINI, engine.spawn(0).pokemon) }
+    }
+
+    @Test
     fun `the repel lets through only what it doesn't scare off`() {
         val engine = SpawnRulesEngine(rules, repelled = { it == Pokemon.PIDGEY })
         repeat(200) { assertEquals(Pokemon.RATTATA, engine.selectRandomPokemon(common)) }

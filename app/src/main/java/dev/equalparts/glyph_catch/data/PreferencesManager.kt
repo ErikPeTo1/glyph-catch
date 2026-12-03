@@ -144,6 +144,11 @@ class PreferencesManager(context: Context) {
         get() = SpawnPace.entries.getOrNull(prefs.getInt(KEY_SPAWN_PACE, 0)) ?: SpawnPace.FAST
         set(value) = prefs.edit { putInt(KEY_SPAWN_PACE, value.ordinal) }
 
+    /** The Spiritomb called with the Odd Keystones is waiting to join the Glyph Matrix queue. */
+    var spiritombPending: Boolean
+        get() = prefs.getBoolean(KEY_SPIRITOMB_PENDING, false)
+        set(value) = prefs.edit { putBoolean(KEY_SPIRITOMB_PENDING, value) }
+
     /** Birch's Poochyena is waiting to join the Glyph Matrix queue. */
     var birchPoochyenaPending: Boolean
         get() = prefs.getBoolean(KEY_BIRCH_POOCHYENA, false)
@@ -243,6 +248,11 @@ class PreferencesManager(context: Context) {
         get() = prefs.getInt(KEY_RELEASED_COUNT, 0)
         set(value) = prefs.edit { putInt(KEY_RELEASED_COUNT, value) }
 
+    /** The yearly log behind the Wrapped (see [WrappedLog]). */
+    var wrappedLog: String?
+        get() = prefs.getString(KEY_WRAPPED_LOG, null)
+        set(value) = prefs.edit { putString(KEY_WRAPPED_LOG, value) }
+
     var hasReceivedStarterStoneGift: Boolean
         get() = prefs.getBoolean(KEY_STARTER_STONE_GIFT, false)
         set(value) = prefs.edit { putBoolean(KEY_STARTER_STONE_GIFT, value) }
@@ -283,6 +293,7 @@ class PreferencesManager(context: Context) {
         val counts = catchCounts.toMutableMap()
         counts[speciesId] = (counts[speciesId] ?: 0) + 1
         prefs.edit { putString(KEY_CATCH_COUNTS, json.encodeToString(counts)) }
+        WrappedLog.edit(this) { WrappedLog.withCatch(it, speciesId) }
     }
 
     /**
@@ -392,6 +403,11 @@ class PreferencesManager(context: Context) {
         get() = prefs.getLong(KEY_REVIVE_STARTED_AT, 0L)
         set(value) = prefs.edit { putLong(KEY_REVIVE_STARTED_AT, value) }
 
+    /** The day (epoch day) the clerk last brought one of Rotom's appliances: one a day at most. */
+    var lastApplianceDay: Long
+        get() = prefs.getLong(KEY_LAST_APPLIANCE_DAY, -1L)
+        set(value) = prefs.edit { putLong(KEY_LAST_APPLIANCE_DAY, value) }
+
     var reviveReadyAt: Long
         get() = prefs.getLong(KEY_REVIVE_READY_AT, 0L)
         set(value) = prefs.edit { putLong(KEY_REVIVE_READY_AT, value) }
@@ -464,7 +480,7 @@ class PreferencesManager(context: Context) {
         set(value) = prefs.edit { putBoolean(KEY_ENCOUNTER_CARD, value) }
 
     var catchAllButton: Boolean
-        get() = prefs.getBoolean(KEY_CATCH_ALL_BUTTON, true)
+        get() = prefs.getBoolean(KEY_CATCH_ALL_BUTTON, false)
         set(value) {
             prefs.edit { putBoolean(KEY_CATCH_ALL_BUTTON, value) }
             WidgetUpdater.refresh(appContext)
@@ -890,6 +906,7 @@ class PreferencesManager(context: Context) {
         private const val KEY_UNLOCKED_WALLPAPERS = "unlocked_wallpapers"
         private const val KEY_SEEN_WALLPAPERS = "seen_wallpapers"
         private const val KEY_RELEASED_COUNT = "released_count"
+        private const val KEY_WRAPPED_LOG = "wrapped_log"
         private const val KEY_COLOR_SPRITES = "color_sprites"
         private const val KEY_RARITY_BOOST_UNTIL = "rarity_boost_until"
         private const val KEY_CLAIMED_MISSIONS = "claimed_missions"
@@ -925,6 +942,7 @@ class PreferencesManager(context: Context) {
         private const val KEY_REVIVE_SPECIES = "revive_species"
         private const val KEY_REVIVE_STARTED_AT = "revive_started_at"
         private const val KEY_REVIVE_READY_AT = "revive_ready_at"
+        private const val KEY_LAST_APPLIANCE_DAY = "last_appliance_day"
         private const val KEY_MATRIX_PROGRESS = "matrix_progress"
         private const val KEY_CAUGHT_GRID_VIEW = "caught_grid_view"
         private const val KEY_BAG_GRID_VIEW = "bag_grid_view"
@@ -939,6 +957,7 @@ class PreferencesManager(context: Context) {
         private const val KEY_LEGENDARY_COMPASS = "legendary_compass"
         private const val KEY_COMPASS_TIP_SEEN = "compass_tip_seen"
         private const val KEY_BIRCH_POOCHYENA = "birch_poochyena"
+        private const val KEY_SPIRITOMB_PENDING = "spiritomb_pending"
         private const val KEY_BIRCH_THANKS = "birch_thanks"
         private const val KEY_CATCH_COUNTS = "catch_counts"
         private const val KEY_NPC_VARIANT_PREFIX = "npc_variant_female_"

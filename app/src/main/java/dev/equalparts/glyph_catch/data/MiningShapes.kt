@@ -23,6 +23,12 @@ internal object MiningShapes {
         Item.COVER_FOSSIL to listOf("..#.", ".###", "####", "..#."),
         Item.PLUME_FOSSIL to listOf("..#.", "####", "####", ".#.."),
         Item.MAX_REVIVE to listOf("###", "###", "###"),
-        Item.REVIVE to listOf("##", "##")
+        Item.REVIVE to listOf("##", "##"),
+        Item.INCENSE to listOf("##", "##"),
+        Item.HEART_SCALE to listOf("#.", "##"),
+        Item.PRISM_SCALE to listOf("..#.", ".###", "####", ".##."),
+        Item.ODD_KEYSTONE to listOf(".##.", "####", "####", ".##."),
+        Item.SOOTHE_BELL to listOf(".#.", "###", "###"),
+        Item.LUCKY_EGG to listOf(".##.", "####", ".##.")
     )
 }

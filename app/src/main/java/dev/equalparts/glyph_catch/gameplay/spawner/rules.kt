@@ -5,6 +5,7 @@ import dev.equalparts.glyph_catch.data.FOSSILS
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.Mining
 import dev.equalparts.glyph_catch.data.Pokemon
+import dev.equalparts.glyph_catch.data.PokemonSpecies
 import dev.equalparts.glyph_catch.data.Type
 import dev.equalparts.glyph_catch.gameplay.spawner.models.SpawnRules
 import dev.equalparts.glyph_catch.gameplay.spawner.models.SpawnScaling
@@ -14,6 +15,25 @@ import kotlin.time.Duration.Companion.minutes
 
 /** The pool of the Poochyena that chases Professor Birch. */
 const val BIRCH_POOL = "Birch"
+
+/** The pool of the Spiritomb called with the Odd Keystones. */
+const val SPIRITOMB_POOL = "Spiritomb"
+
+/** The pools a Max Repel keeps away while it lasts: only rare Pokémon (and legendaries) get through. */
+val MAX_REPEL_POOLS = setOf("Common", "Uncommon")
+
+/** The pool each rod (or the Honey) fishes from. */
+val LURE_POOLS = mapOf(
+    Item.OLD_ROD to "Old Rod",
+    Item.GOOD_ROD to "Good Rod",
+    Item.SUPER_ROD to "Super Rod",
+    Item.HONEY to "Honey"
+)
+
+/** What a lure can hook, most common first, for the Home banner. Special spawns stay a surprise. */
+fun lurePoolSpecies(context: GameplayContext, item: Item): List<PokemonSpecies> =
+    createSpawnRules(context).pools.firstOrNull { it.name == LURE_POOLS[item] }
+        ?.inhabitants?.sortedByDescending { it.baseWeight }?.map { it.pokemon }.orEmpty()
 
 /**
  * This defines the spawn rules for the game using a custom DSL.
@@ -255,6 +275,11 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
             Pokemon.POOCHYENA at 1.0f
         }
 
+        // Spiritomb never shows up on its own: it comes when you lay 108 Odd Keystones from the mine
+        pool(SPIRITOMB_POOL) {
+            Pokemon.SPIRITOMB at 1.0f
+        }
+
         pool(Mining.FOSSIL_POOL) {
             FOSSILS.values.mapNotNull { Pokemon[it] }.forEach { it at 1.0f }
         }
@@ -265,7 +290,7 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
         // Water-bound Pokémon only appear while a fishing rod is in use. Each rod
         // hooks its own set of species, and only one rod can be used at a time.
 
-        pool("Old Rod") {
+        pool(LURE_POOLS.getValue(Item.OLD_ROD)) {
             activate(70.percent) given { trainer.isUsingItem(Item.OLD_ROD) }
 
             Pokemon.MAGIKARP at 4.0f
@@ -277,7 +302,7 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
             Pokemon.FEEBAS at 0.5f
         }
 
-        pool("Good Rod") {
+        pool(LURE_POOLS.getValue(Item.GOOD_ROD)) {
             activate(70.percent) given { trainer.isUsingItem(Item.GOOD_ROD) }
 
             Pokemon.SHELLDER at 1.0f
@@ -291,7 +316,7 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
             Pokemon.CORSOLA at 0.7f
         }
 
-        pool("Honey") {
+        pool(LURE_POOLS.getValue(Item.HONEY)) {
             activate(70.percent) given { trainer.isUsingItem(Item.HONEY) }
 
             Pokemon.COMBEE at 2.0f
@@ -305,7 +330,7 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
             Pokemon.MUNCHLAX at 0.15f
         }
 
-        pool("Super Rod") {
+        pool(LURE_POOLS.getValue(Item.SUPER_ROD)) {
             activate(70.percent) given { trainer.isUsingItem(Item.SUPER_ROD) }
 
             Pokemon.STARYU at 1.0f
@@ -467,7 +492,6 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
             Pokemon.PORYGON at 1.0f
             Pokemon.ABSOL at 1.0f
             Pokemon.ROTOM at 1.0f
-            Pokemon.SPIRITOMB at 1.0f
         }
 
         // Halloween event
@@ -779,7 +803,6 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
             Pokemon.DUSKULL at 1.0f
             Pokemon.DRIFLOON at 1.0f
             Pokemon.LITWICK at 1.0f
-            Pokemon.SPIRITOMB at 0.2f during time::night
         }
 
         pool("Thunderstorm (Johto-Unova)") {

@@ -21,9 +21,38 @@ object Forms {
         423 to SEAS,
         585 to SEASONS,
         586 to SEASONS,
+        DEOXYS to listOf("normal", "attack", "defense", "speed"),
+        // Rotom follows the appliance it holds, Genesect its Drive (HeldItems)
+        ROTOM to listOf("normal", "heat", "wash", "frost", "fan", "mow"),
         // Kyurem fused with Reshiram or Zekrom (KyuremFusion); never like this in the wild
-        646 to listOf("normal", "white", "black")
+        646 to listOf("normal", "white", "black"),
+        GENESECT to listOf("normal", "douse", "shock", "burn", "chill")
     )
+
+    const val DEOXYS = 386
+    const val ROTOM = 479
+    const val GENESECT = 649
+
+    val GENESECT_DRIVES: Map<Item, String> = linkedMapOf(
+        Item.DOUSE_DRIVE to "douse",
+        Item.SHOCK_DRIVE to "shock",
+        Item.BURN_DRIVE to "burn",
+        Item.CHILL_DRIVE to "chill"
+    )
+
+    /** In the order the clerk hands them over. */
+    val ROTOM_APPLIANCES: Map<Item, String> = linkedMapOf(
+        Item.MICROWAVE to "heat",
+        Item.WASHING_MACHINE to "wash",
+        Item.FRIDGE to "frost",
+        Item.ELECTRIC_FAN to "fan",
+        Item.LAWN_MOWER to "mow"
+    )
+
+    private val HELD_FORMS = mapOf(GENESECT to GENESECT_DRIVES, ROTOM to ROTOM_APPLIANCES)
+
+    /** The look of a Pokémon whose form follows what it holds, or `null` if it has no such forms. */
+    fun heldForm(speciesId: Int, held: Item?): String? = HELD_FORMS[speciesId]?.let { it[held] ?: "normal" }
 
     /**
      * Conditions at the moment a Pokémon appears.
@@ -51,7 +80,8 @@ object Forms {
             else -> "normal"
         }
         585, 586 -> conditions.season
-        646 -> "normal"
+        // Deoxys changes with the Meteorite, Rotom and Genesect with what they hold, Kyurem by fusing
+        DEOXYS, ROTOM, 646, GENESECT -> "normal"
         else -> forms[speciesId]?.random(random)
     }
 

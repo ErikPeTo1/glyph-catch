@@ -35,6 +35,7 @@ import dev.equalparts.glyph_catch.data.ActiveItem
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.LURES
 import dev.equalparts.glyph_catch.data.LegendaryItems
+import dev.equalparts.glyph_catch.data.ODD_KEYSTONES_FOR_SPIRITOMB
 import dev.equalparts.glyph_catch.data.PokemonDatabase
 import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.REGION_REWARDS
@@ -104,6 +105,9 @@ fun InventoryItemContent(
         item.isKeyItem -> Unit
         // Fossils and the Max Revive are taken to Ada in the Pokégear, not used on a Pokémon
         item.isFossil || item == Item.MAX_REVIVE || item == Item.REVIVE -> Unit
+        // Heart Scales pay the Collector, in the Pokégear
+        item == Item.HEART_SCALE -> Unit
+        item == Item.ODD_KEYSTONE -> OddKeystoneActions(db, preferencesManager, quantity)
         else -> UseOnPokemonButton(
             stringResource(
                 if (item.isHoldable) R.string.held_give_bag_button else R.string.inventory_item_use_on_pokemon_button,
@@ -184,7 +188,7 @@ private fun TimedItemActions(db: PokemonDatabase, item: Item, itemName: String, 
     }
     if (stacks && status.isActive && quantity > 0) {
         Text(
-            text = stringResource(R.string.incense_adds_up),
+            text = stringResource(if (item == Item.INCENSE) R.string.incense_adds_up else R.string.max_repel_adds_up),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -208,7 +212,11 @@ private fun TimedItemActions(db: PokemonDatabase, item: Item, itemName: String, 
     ) {
         Text(
             text = when {
-                stacks && quantity > 0 -> stringResource(R.string.incense_count, count, count * durationMinutes / 60)
+                stacks && quantity > 0 -> stringResource(
+                    if (item == Item.INCENSE) R.string.incense_count else R.string.max_repel_count,
+                    count,
+                    count * durationMinutes / 60
+                )
                 status.isActive -> stringResource(R.string.inventory_item_using_button, itemName)
                 else -> stringResource(R.string.inventory_item_use_button, itemName)
             }
@@ -265,6 +273,42 @@ private fun RepelToggleCard(preferencesManager: PreferencesManager) {
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun OddKeystoneActions(db: PokemonDatabase, preferences: PreferencesManager, quantity: Int) {
+    val scope = rememberCoroutineScope()
+    var pending by remember { mutableStateOf(preferences.spiritombPending) }
+    Text(
+        text = if (pending) {
+            stringResource(R.string.odd_keystone_pending)
+        } else {
+            stringResource(
+                R.string.odd_keystone_progress,
+                minOf(quantity, ODD_KEYSTONES_FOR_SPIRITOMB),
+                ODD_KEYSTONES_FOR_SPIRITOMB
+            )
+        },
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.fillMaxWidth()
+    )
+    Button(
+        onClick = {
+            // Marked first: if the app closes halfway, Spiritomb still comes
+            preferences.spiritombPending = true
+            pending = true
+            scope.launch {
+                withContext(Dispatchers.IO) {
+                    db.inventoryDao().useItems(Item.ODD_KEYSTONE.ordinal, ODD_KEYSTONES_FOR_SPIRITOMB)
+                }
+            }
+        },
+        enabled = !pending && quantity >= ODD_KEYSTONES_FOR_SPIRITOMB,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(stringResource(R.string.odd_keystone_summon, ODD_KEYSTONES_FOR_SPIRITOMB))
     }
 }
 

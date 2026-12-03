@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -59,12 +60,14 @@ import dev.equalparts.glyph_catch.LocalGlyphSprites
 import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.data.CaughtPokemon
 import dev.equalparts.glyph_catch.data.Dig
+import dev.equalparts.glyph_catch.data.Forms
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.Mining
 import dev.equalparts.glyph_catch.data.MiningConfig
 import dev.equalparts.glyph_catch.data.MiningShapes
 import dev.equalparts.glyph_catch.data.MiningTool
 import dev.equalparts.glyph_catch.data.Npc
+import dev.equalparts.glyph_catch.data.PokedexForm
 import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.PokemonDatabase
 import dev.equalparts.glyph_catch.data.PreferencesManager
@@ -177,7 +180,9 @@ fun MiningScreen(db: PokemonDatabase, preferencesManager: PreferencesManager, on
                     if (items.isEmpty()) {
                         stringResource(R.string.mine_nothing)
                     } else {
-                        items.joinToString("\n") { context.getString(it.nameRes()) }
+                        items.groupingBy { it }.eachCount().entries.joinToString("\n") { (item, count) ->
+                            context.getString(item.nameRes()) + if (count > 1) " ×$count" else ""
+                        }
                     }
                 )
             },
@@ -322,6 +327,14 @@ private fun BoxWithCell(x: Int, y: Int, width: Int, height: Int, content: @Compo
     }
 }
 
+/** Deoxys's forms, with the names Ada offers them by. */
+private val DEOXYS_FORMS = listOf(
+    "normal" to R.string.deoxys_form_normal,
+    "attack" to R.string.deoxys_form_attack,
+    "defense" to R.string.deoxys_form_defense,
+    "speed" to R.string.deoxys_form_speed
+)
+
 /**
  * The scientist who revives fossils: one at a time, ready in two hours, then it shows up on the
  * Glyph Matrix like a wild Pokémon. With no Glyph Toy running, she hands it over here.
@@ -333,10 +346,33 @@ fun ScientistCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
     val scope = rememberCoroutineScope()
     var revived by remember { mutableStateOf<CaughtPokemon?>(null) }
     val now = System.currentTimeMillis()
+    val deoxys by produceState<List<CaughtPokemon>?>(null) {
+        value = withContext(Dispatchers.IO) { db.pokemonDao().getCaughtOfSpecies(Forms.DEOXYS) }
+    }
+    // Waits for the Deoxys check, so the call doesn't change under the player's finger
+    val found = deoxys ?: return
     val pages = remember(inventory) {
         val owned = inventory.filter { it.quantity > 0 }.mapNotNull { Item.entries.getOrNull(it.itemId) }.toSet()
         val fossils = owned.filter { it.isFossil }
-        when {
+        // With the Meteorite, she can also change Deoxys's form, like the meteorite in Emerald
+        val deoxysPages = if (Item.METEORITE in owned && found.isNotEmpty()) {
+            listOf(
+                DialoguePage(
+                    context.getString(R.string.scientist_deoxys_ask),
+                    choices = DEOXYS_FORMS.map { (form, label) ->
+                        DialogueChoice(context.getString(label)) {
+                            CatchRecorder.scope.launch {
+                                found.forEach { db.pokemonDao().updateForm(it.id, form) }
+                                db.pokemonDao().insertForm(PokedexForm(Forms.DEOXYS, form))
+                            }
+                        }
+                    } + DialogueChoice(context.getString(R.string.scientist_deoxys_skip)) {}
+                )
+            )
+        } else {
+            emptyList()
+        }
+        val fossilPages = when {
             Revival.isReady(preferencesManager, now) -> listOf(
                 DialoguePage(
                     context.getString(R.string.scientist_ready),
@@ -420,8 +456,10 @@ fun ScientistCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
                 DialoguePage(context.getString(R.string.scientist_started)),
                 DialoguePage(context.getString(R.string.scientist_bye))
             )
+            deoxysPages.isNotEmpty() -> listOf(DialoguePage(context.getString(R.string.scientist_deoxys_bye)))
             else -> listOf(DialoguePage(context.getString(R.string.scientist_no_fossil)))
         }
+        deoxysPages + fossilPages
     }
     CharacterDialog(
         sprite = Npc.SCIENTIST.sprite,

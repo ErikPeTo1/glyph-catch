@@ -22,6 +22,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -37,6 +38,7 @@ import dev.equalparts.glyph_catch.AppCard
 import dev.equalparts.glyph_catch.AppScaffoldWithTopBar
 import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.R
+import dev.equalparts.glyph_catch.data.Forms
 import dev.equalparts.glyph_catch.data.InventoryItem
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.Npc
@@ -52,6 +54,7 @@ import dev.equalparts.glyph_catch.gameplay.WaitingNotification
 import dev.equalparts.glyph_catch.util.EventHelpers
 import dev.equalparts.glyph_catch.util.GlyphDevice
 import dev.equalparts.glyph_catch.widget.WidgetUpdater
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -177,6 +180,12 @@ private fun NpcEventHost(db: PokemonDatabase, preferencesManager: PreferencesMan
     val pokedexCount by db.pokemonDao().watchPokedexProgress().collectAsStateWithLifecycle(-1)
     val totalCaught by db.pokemonDao().watchTotalCaughtCount().collectAsStateWithLifecycle(-1)
     var finished by remember { mutableStateOf(emptySet<NpcEvent>()) }
+    // The Pokémon some calls wait for: Genesect (its Drives) and Rotom (the appliances)
+    val registered by produceState(emptySet<Int>(), pokedexCount) {
+        value = withContext(Dispatchers.IO) {
+            listOf(Forms.GENESECT, Forms.ROTOM).filter { db.pokemonDao().hasPokedexEntry(it) }.toSet()
+        }
+    }
     if (pokedexCount < 0 || totalCaught < 0) return
     val inBag = inventory.mapNotNull { Item.entries.getOrNull(it.itemId) }.toSet()
     val caughtEver = totalCaught + preferencesManager.releasedCount
@@ -193,7 +202,10 @@ private fun NpcEventHost(db: PokemonDatabase, preferencesManager: PreferencesMan
         preferencesManager.scientistMet,
         preferencesManager.regionPath(inBag),
         japaneseThanks = !preferencesManager.japaneseThanked &&
-            LocalConfiguration.current.locales[0].language == "ja"
+            LocalConfiguration.current.locales[0].language == "ja",
+        genesectCaught = Forms.GENESECT in registered,
+        rotomCaught = Forms.ROTOM in registered,
+        applianceToday = preferencesManager.lastApplianceDay == LocalDate.now().toEpochDay()
     )
         .firstOrNull { it !in finished } ?: return
 

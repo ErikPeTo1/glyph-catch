@@ -18,7 +18,9 @@ class SpawnRulesEngine(
     private val random: Random = Random.Default,
     private val speciesFilter: (PokemonSpecies) -> Boolean = { true },
     private val shinyMultiplier: (PokemonSpecies) -> Int = { 1 },
-    private val repelled: (PokemonSpecies) -> Boolean = { false }
+    private val repelled: (PokemonSpecies) -> Boolean = { false },
+    /** Pools kept away for now (a Max Repel scares off the common ones). */
+    private val skipsPool: (SpawnPool) -> Boolean = { false }
 ) {
     /** Whether anything at all could appear right now that a repel doesn't scare off. */
     fun hasUnrepelledSpawns(): Boolean = getCurrentPoolProbabilities().keys.any { pool ->
@@ -29,7 +31,9 @@ class SpawnRulesEngine(
      * Gets a map of pool names to effective percentages.
      */
     fun getCurrentPoolProbabilities(): Map<String, Float> {
-        val available = rules.pools.filter { it.isActive() && getPokemonProbabilities(it).isNotEmpty() }
+        val available = rules.pools.filter {
+            it.isActive() && !skipsPool(it) && getPokemonProbabilities(it).isNotEmpty()
+        }
         val activePools = available.filter { it.isExclusive }.ifEmpty { available }
             .map { pool -> PoolToDistribute(pool, pool.getDesiredProbability()) }
 

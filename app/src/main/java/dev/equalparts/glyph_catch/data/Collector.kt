@@ -8,7 +8,7 @@ import androidx.room.withTransaction
  */
 object Collector {
     /** What he takes: the things that pile up and have no other way out. */
-    val ACCEPTS: List<Item> = EVOLUTION_STONES + Item.LINKING_CORD
+    val ACCEPTS: List<Item> = EVOLUTION_STONES + Item.LINKING_CORD + Item.HEART_SCALE
 
     /** Babies that take this long to hatch count as rare ones. */
     const val RARE_HOURS = 5

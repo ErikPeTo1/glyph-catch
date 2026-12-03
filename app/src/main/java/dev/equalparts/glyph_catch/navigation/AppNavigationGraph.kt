@@ -77,7 +77,8 @@ fun AppNavigationGraph(navController: NavHostController, db: PokemonDatabase) {
                 },
                 onStatsClick = { navController.navigate("home/stats") },
                 onMissionsClick = { navController.navigate("home/missions") },
-                onPokegearClick = { navController.navigate("home/pokegear") }
+                onPokegearClick = { navController.navigate("home/pokegear") },
+                onSpeciesClick = { navController.navigate("pokedex/entry/$it") }
             )
         }
         composable("home/pokegear") {

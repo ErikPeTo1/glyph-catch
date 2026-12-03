@@ -3,8 +3,11 @@ package dev.equalparts.glyph_catch.gameplay.spawner
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.BatteryManager
+import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.gameplay.spawner.models.ModifierEffect
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import org.mockito.Mockito.mock
@@ -76,6 +79,22 @@ class SpawnCoverageTest {
                     missingNames.joinToString("\n")
             )
         }
+    }
+
+    @Test
+    fun `each lure shows its own pool, most common first`() {
+        val context = createMockContext()
+        val oldRod = lurePoolSpecies(context, Item.OLD_ROD)
+        assertEquals(Pokemon.MAGIKARP, oldRod.first())
+        assertTrue(Pokemon.FEEBAS in oldRod)
+        assertTrue(Pokemon.MUNCHLAX in lurePoolSpecies(context, Item.HONEY))
+        assertTrue(lurePoolSpecies(context, Item.INCENSE).isEmpty())
+    }
+
+    @Test
+    fun `the max repel names real pools`() {
+        val names = createSpawnRules(createMockContext()).pools.map { it.name }
+        assertTrue(MAX_REPEL_POOLS.all { it in names })
     }
 
     private class InMemoryPreferences : SharedPreferences {

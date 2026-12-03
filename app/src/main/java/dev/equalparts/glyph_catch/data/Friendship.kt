@@ -35,10 +35,12 @@ object FriendshipRules {
     /** Like in the games, each level counts a little less once a Pokémon already loves you. */
     fun levelUpGain(friendship: Int): Int = if (friendship >= EXP_BONUS_FROM) 2 else 3
 
-    /** Holding Leftovers, each level counts one more. */
+    /** Holding Leftovers, each level counts one more; holding a Soothe Bell, half again. */
     fun afterLevelUps(friendship: Int, levels: Int, held: Item? = null): Int {
         val extra = if (held == Item.LEFTOVERS) LEFTOVERS_PER_LEVEL else 0
-        return (0 until levels.coerceAtLeast(0)).fold(friendship) { value, _ -> add(value, levelUpGain(value) + extra) }
+        return (0 until levels.coerceAtLeast(0)).fold(friendship) { value, _ ->
+            add(value, withHeldBonus(levelUpGain(value) + extra, held, Item.SOOTHE_BELL))
+        }
     }
 
     fun add(friendship: Int, amount: Int): Int = (friendship + amount).coerceIn(0, MAX)
@@ -170,7 +172,10 @@ suspend fun creditTeamFriendship(context: Context, db: PokemonDatabase) {
     val dao = db.pokemonDao()
     val team = preferences.team.filter { dao.getCaughtPokemon(it) != null }
     val daily = FriendshipDaily(context)
-    daily.takeTeamBonus(team).forEach { dao.addFriendship(it, FriendshipRules.TEAM_PER_DAY) }
+    daily.takeTeamBonus(team).forEach { id ->
+        val held = dao.getCaughtPokemon(id)?.let { HeldItems.of(it) }
+        dao.addFriendship(id, withHeldBonus(FriendshipRules.TEAM_PER_DAY, held, Item.SOOTHE_BELL))
+    }
     // Leftovers work wherever the Pokémon is, team or not
     daily.takeHeldBonus(dao.getHolderIds(Item.LEFTOVERS.ordinal))
         .forEach { dao.addFriendship(it, FriendshipRules.LEFTOVERS_PER_DAY) }

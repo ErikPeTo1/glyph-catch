@@ -109,7 +109,24 @@ enum class Item {
     MACH_BIKE,
     POKE_RADAR,
     OVAL_CHARM,
-    REVIVE
+    REVIVE,
+
+    // More treasures from the mine
+    HEART_SCALE,
+    PRISM_SCALE,
+    ODD_KEYSTONE,
+    SOOTHE_BELL,
+    LUCKY_EGG,
+    MAX_REPEL,
+    DOUSE_DRIVE,
+    SHOCK_DRIVE,
+    BURN_DRIVE,
+    CHILL_DRIVE,
+    MICROWAVE,
+    WASHING_MACHINE,
+    FRIDGE,
+    ELECTRIC_FAN,
+    LAWN_MOWER
 }
 
 /**
@@ -499,7 +516,7 @@ object Pokemon {
     val ANORITH = add(347, "Anorith", Type.ROCK, Type.BUG)
     val ARMALDO = add(348, "Armaldo", Type.ROCK, Type.BUG, from = ANORITH at 40)
     val FEEBAS = add(349, "Feebas", Type.WATER)
-    val MILOTIC = add(350, "Milotic", Type.WATER, from = FEEBAS.byTrade)
+    val MILOTIC = add(350, "Milotic", Type.WATER, from = FEEBAS with Item.PRISM_SCALE)
     val CASTFORM = add(351, "Castform", Type.NORMAL)
     val KECLEON = add(352, "Kecleon", Type.NORMAL)
     val SHUPPET = add(353, "Shuppet", Type.GHOST)

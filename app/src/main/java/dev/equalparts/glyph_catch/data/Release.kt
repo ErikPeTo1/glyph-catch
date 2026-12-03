@@ -14,6 +14,7 @@ suspend fun releasePokemon(db: PokemonDatabase, preferences: PreferencesManager,
     db.pokemonDao().deleteCaught(ids)
     preferences.forgetMissingPokemon(db)
     preferences.releasedCount += ids.size
+    WrappedLog.edit(preferences) { WrappedLog.withReleased(it, ids.size) }
     val inventoryDao = db.inventoryDao()
     if (inventoryDao.getItem(Item.RARE_CANDY.ordinal) == null) {
         inventoryDao.insertItem(InventoryItem(itemId = Item.RARE_CANDY.ordinal, quantity = ids.size))

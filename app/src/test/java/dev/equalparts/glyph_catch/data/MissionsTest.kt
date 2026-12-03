@@ -25,6 +25,18 @@ class MissionsTest {
     }
 
     @Test
+    fun `no Max Repel rewards before the clerk gives one`() {
+        val days = (0L until 120L).map { LocalDate.of(2026, 1, 1).plusDays(it) }
+        assertTrue(days.flatMap { Missions.current(it, hasRod = true) }.none { it.reward == Item.MAX_REPEL })
+        assertTrue(
+            days.flatMap { Missions.current(it, hasRod = true, hasMaxRepel = true) }.any {
+                it.reward ==
+                    Item.MAX_REPEL
+            }
+        )
+    }
+
+    @Test
     fun `no fishing missions without a rod`() {
         (0L until 60L).map { LocalDate.of(2026, 1, 1).plusDays(it) }.forEach { date ->
             assertTrue(Missions.current(date, hasRod = false).none { it.stat == Stat.ROD_CATCHES })
