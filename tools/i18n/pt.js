@@ -201,6 +201,7 @@ module.exports = {
     caught_detail_info_encounter: 'Encontro',
     caught_detail_encounter_special: 'Especial',
     caught_detail_encounter_christmas: "Natal de %1$d",
+    caught_detail_encounter_winter: "Inverno de %1$d",
     pool_common: 'Comum',
     pool_uncommon: 'Incomum',
     pool_rare: 'Raro',

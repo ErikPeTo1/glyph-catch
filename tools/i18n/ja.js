@@ -199,6 +199,7 @@ module.exports = {
     caught_detail_info_encounter: "出会い",
     caught_detail_encounter_special: "特別",
     caught_detail_encounter_christmas: "%1$d年のクリスマス",
+    caught_detail_encounter_winter: "%1$d年の冬",
     pool_common: "よく見かける",
     pool_uncommon: "ときどき見かける",
     pool_rare: "珍しい",

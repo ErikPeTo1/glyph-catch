@@ -17,6 +17,9 @@ import kotlin.time.Duration.Companion.minutes
 /** The pool of the Poochyena that chases Professor Birch. */
 const val BIRCH_POOL = "Birch"
 
+/** Delibird and Stantler in the cold, outside Christmas; their summary says which winter. */
+const val WINTER_POOL = "Winter"
+
 /** The pool of the Spiritomb called with the Odd Keystones. */
 const val SPIRITOMB_POOL = "Spiritomb"
 
@@ -541,6 +544,15 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
 
         special(Pokemon.STANTLER) {
             activate(10.percent) during events::christmas given { trainer.hasNotFound(it) }
+        }
+
+        // Outside Christmas they still come in the cold, rarely, so nobody waits a year for the
+        // Pokédex: all winter, and three times as often when it snows.
+        pool(WINTER_POOL) {
+            activate(2.percent increaseBy { if (weather.snow) 4f else 0f }) given { season.winter || weather.snow }
+
+            Pokemon.DELIBIRD at 1.0f
+            Pokemon.STANTLER at 1.0f
         }
 
         // Valentine's Day

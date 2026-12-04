@@ -64,6 +64,7 @@ import dev.equalparts.glyph_catch.data.Stat
 import dev.equalparts.glyph_catch.data.displayName
 import dev.equalparts.glyph_catch.data.nameRes
 import dev.equalparts.glyph_catch.data.releasePokemon
+import dev.equalparts.glyph_catch.gameplay.spawner.WINTER_POOL
 import dev.equalparts.glyph_catch.screens.inventory.UseItemDialog
 import dev.equalparts.glyph_catch.util.EventHelpers
 import dev.equalparts.glyph_catch.util.GlyphDevice
@@ -86,7 +87,10 @@ private data class CaughtPokemonDetailInfo(
     val isSpecialSpawn: Boolean,
     val isConditionalSpawn: Boolean,
     /** Delibird and Stantler only come at Christmas: the year they came, to show in the summary. */
-    val christmasYear: Int? = null
+    val christmasYear: Int? = null,
+
+    /** The same for those met in the cold outside Christmas: the winter they came, by its first year. */
+    val winterYear: Int? = null
 )
 
 @Composable
@@ -602,6 +606,16 @@ private fun CaptureDetails(pokemon: CaughtPokemon, pokemonDao: PokemonDao) {
                 }.get(java.util.Calendar.YEAR)
             } else {
                 null
+            },
+            winterYear = if (pokemon.spawnPoolName == WINTER_POOL && pokemon.speciesId in CHRISTMAS_SPECIES) {
+                // A winter goes by the year it starts in: January and February belong to the December before
+                val appeared = java.util.Calendar.getInstance().apply {
+                    timeInMillis = pokemon.spawnedAt.takeIf { it > 0L } ?: pokemon.caughtAt
+                }
+                appeared.get(java.util.Calendar.YEAR) -
+                    if (appeared.get(java.util.Calendar.MONTH) <= java.util.Calendar.FEBRUARY) 1 else 0
+            } else {
+                null
             }
         )
     )
@@ -639,6 +653,11 @@ private fun CaughtPokemonInfoList(info: CaughtPokemonDetailInfo) {
             info.christmasYear != null -> InfoRow(
                 label = stringResource(R.string.caught_detail_info_spawn_pool),
                 value = stringResource(R.string.caught_detail_encounter_christmas, info.christmasYear)
+            )
+
+            info.winterYear != null -> InfoRow(
+                label = stringResource(R.string.caught_detail_info_spawn_pool),
+                value = stringResource(R.string.caught_detail_encounter_winter, info.winterYear)
             )
 
             info.isSpecialSpawn -> InfoRow(

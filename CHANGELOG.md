@@ -24,6 +24,7 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 
 - Feebas now evolves into Milotic with the Prism Scale, like in Black and White, instead of the Linking Cord.
 - Spiritomb no longer appears in the wild: it only comes with the Odd Keystones.
+- Delibird and Stantler no longer wait a whole year: outside Christmas they can turn up, rarely, all winter (three times as often when it snows), and their summary says which winter, like "Winter 2026".
 - A fused Kyurem at level 100 now passes its Exp. to the Reshiram or Zekrom inside, which comes out stronger when you split them.
 - Calls no longer come one right after another: after Roark, Ada, the clerk or anyone else calls, there's a short pause before the next one.
 

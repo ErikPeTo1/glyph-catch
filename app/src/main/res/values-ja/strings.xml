@@ -205,6 +205,7 @@
     <string name="caught_detail_info_encounter">出会い</string>
     <string name="caught_detail_encounter_special">特別</string>
     <string name="caught_detail_encounter_christmas">%1$d年のクリスマス</string>
+    <string name="caught_detail_encounter_winter">%1$d年の冬</string>
     <string name="caught_detail_encounter_event">イベント</string>
     <string name="pool_common">よく見かける</string>
     <string name="pool_uncommon">ときどき見かける</string>

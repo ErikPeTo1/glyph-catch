@@ -203,6 +203,7 @@
     <string name="caught_detail_info_encounter">Encontro</string>
     <string name="caught_detail_encounter_special">Especial</string>
     <string name="caught_detail_encounter_christmas">Natal de %1$d</string>
+    <string name="caught_detail_encounter_winter">Inverno de %1$d</string>
     <string name="caught_detail_encounter_event">Evento</string>
     <string name="pool_common">Comum</string>
     <string name="pool_uncommon">Incomum</string>
