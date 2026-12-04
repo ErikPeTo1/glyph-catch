@@ -33,6 +33,7 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 - A Reshiram or Zekrom fused into Kyurem could appear in the wild again, as if you didn't have it. Now it counts as yours, also for the Super Repel.
 - With a tall keyboard or a larger display size, "Prof. Oak" could end up drawn over the text box when he asks your name. Now his sprite shrinks to make room. Thanks to Toothless-H for the fix.
 - "New wallpaper for your widgets!" showed on Appearance, but the wallpapers are picked in Widgets. Now it shows there.
+- With a Repel on, a species you hadn't registered yet could fill the whole queue (eight Nidoran♀ in a row): the Repel only knew about the ones already caught. Now one waiting to be caught counts too. Thanks to Roronoa for spotting it.
 - Turning the phone restarted what you were doing, like Professor Oak's welcome. Now nothing restarts.
 - Tapping Home at the bottom from a screen opened from Home, like Settings, didn't take you back. Now it does.
 

@@ -171,7 +171,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
                 val trainer = gameplayContext.trainer
                 EventHelpers.shinyMultiplier(it.id, trainer.catchCounts[it.id] ?: 0, firstShiny = !trainer.hasShiny)
             },
-            repelled = gameplayContext.repels(preferencesManager),
+            repelled = gameplayContext.repels(preferencesManager, ::waitingIds),
             skipsPool = gameplayContext.skipsPool()
         )
         spawnHistory = SpawnHistoryTracker(preferences = preferencesManager, pokemonDao = db.pokemonDao())
@@ -371,7 +371,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
 
         val decision = cadenceController.maybeSpawn(now, spawnContext)
         var spawned = decision.spawn
-        if (spawned != null && runBlocking { isRepelled(spawned, preferencesManager, db) }) {
+        if (spawned != null && runBlocking { isRepelled(spawned, preferencesManager, db, waitingIds()) }) {
             spawned = null
         }
 
@@ -485,7 +485,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
             val every = AVERAGE_SPAWN_MINUTES * preferencesManager.spawnPace.factor / (if (incense) 2 else 1)
             repeat((away / every).toInt()) {
                 val spawn = spawnEngine.spawn(minutesOff)
-                if (runBlocking { isRepelled(spawn, preferencesManager, db) }) return@repeat
+                if (runBlocking { isRepelled(spawn, preferencesManager, db, waitingIds()) }) return@repeat
                 addToQueue(spawn.copy(form = Forms.formFor(spawn.pokemon.id, gameplayContext.formConditions())))
                 spawned++
             }
@@ -635,6 +635,9 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
     /**
      * Adds a spawn to the queue, removing oldest non-special spawns if needed.
      */
+    /** Species waiting to be caught: for a repel they count as found already. */
+    private fun waitingIds(): List<Int> = synchronized(spawnQueue) { spawnQueue.map { it.pokemon.id } }
+
     private fun addToQueue(spawn: SpawnResult) {
         var removed: SpawnResult? = null
 
