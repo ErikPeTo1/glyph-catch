@@ -624,6 +624,8 @@ module.exports = {
     collector_menu_eggs: "Huevos",
     collector_menu_bye: "Adiós",
     collector_max_repel_short: "Por un Máximo Repelente te pido %1$d Escamas Corazón, y ahora no te llegan. ¡Sigue excavando!",
+    home_fossil_title: "Fósil en el laboratorio",
+    home_fossil_ready: "¡Listo! Llama a Ada",
   },
   de: {
     settings_stats_privacy: "Datenschutz",
@@ -1249,6 +1251,8 @@ module.exports = {
     collector_menu_eggs: "Eier",
     collector_menu_bye: "Tschüss",
     collector_max_repel_short: "Für einen Top-Schutz will ich %1$d Herzschuppen, und so viele hast du gerade nicht. Grab weiter!",
+    home_fossil_title: "Fossil im Labor",
+    home_fossil_ready: "Fertig! Ruf Ada an",
   },
   fr: {
     settings_stats_privacy: "Confidentialité",
@@ -1874,6 +1878,8 @@ module.exports = {
     collector_menu_eggs: "Œufs",
     collector_menu_bye: "Au revoir",
     collector_max_repel_short: "Pour un Max Repousse, je demande %1$d Écailloucœurs, et tu n’en as pas assez. Continue à creuser !",
+    home_fossil_title: "Fossile au labo",
+    home_fossil_ready: "Prêt ! Appelle Ada",
   },
   it: {
     settings_stats_privacy: "Privacy",
@@ -2499,6 +2505,8 @@ module.exports = {
     collector_menu_eggs: "Uova",
     collector_menu_bye: "Ciao",
     collector_max_repel_short: "Per un Repellente Max chiedo %1$d Squame Cuore, e ora non ti bastano. Continua a scavare!",
+    home_fossil_title: "Fossile in laboratorio",
+    home_fossil_ready: "Pronto! Chiama Ada",
   },
   pt: {
     settings_stats_privacy: "Privacidade",
@@ -3124,6 +3132,8 @@ module.exports = {
     collector_menu_eggs: "Ovos",
     collector_menu_bye: "Tchau",
     collector_max_repel_short: "Por um Repelente Máximo peço %1$d Escamas Coração, e agora não dá. Continue escavando!",
+    home_fossil_title: "Fóssil no laboratório",
+    home_fossil_ready: "Pronto! Ligue para Ada",
   },
   ja: {
     settings_stats_privacy: "プライバシーポリシー",
@@ -3749,5 +3759,7 @@ module.exports = {
     collector_menu_eggs: "タマゴ",
     collector_menu_bye: "さようなら",
     collector_max_repel_short: "ゴールドスプレーにはハートのウロコが%1$d枚必要だが、今は足りないな。掘り続けるんだ！",
+    home_fossil_title: "研究所の化石",
+    home_fossil_ready: "完成！ エイダに電話しよう",
   },
 };

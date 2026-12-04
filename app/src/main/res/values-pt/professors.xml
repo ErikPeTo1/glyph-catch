@@ -645,4 +645,6 @@
     <string name="collector_menu_eggs">Ovos</string>
     <string name="collector_menu_bye">Tchau</string>
     <string name="collector_max_repel_short">Por um Repelente Máximo peço %1$d Escamas Coração, e agora não dá. Continue escavando!</string>
+    <string name="home_fossil_title">Fóssil no laboratório</string>
+    <string name="home_fossil_ready">Pronto! Ligue para Ada</string>
 </resources>

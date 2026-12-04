@@ -645,4 +645,6 @@
     <string name="collector_menu_eggs">Eier</string>
     <string name="collector_menu_bye">Tschüss</string>
     <string name="collector_max_repel_short">Für einen Top-Schutz will ich %1$d Herzschuppen, und so viele hast du gerade nicht. Grab weiter!</string>
+    <string name="home_fossil_title">Fossil im Labor</string>
+    <string name="home_fossil_ready">Fertig! Ruf Ada an</string>
 </resources>

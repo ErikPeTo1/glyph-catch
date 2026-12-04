@@ -645,4 +645,6 @@
     <string name="collector_menu_eggs">Uova</string>
     <string name="collector_menu_bye">Ciao</string>
     <string name="collector_max_repel_short">Per un Repellente Max chiedo %1$d Squame Cuore, e ora non ti bastano. Continua a scavare!</string>
+    <string name="home_fossil_title">Fossile in laboratorio</string>
+    <string name="home_fossil_ready">Pronto! Chiama Ada</string>
 </resources>

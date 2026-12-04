@@ -694,4 +694,6 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     <string name="collector_menu_eggs">Eggs</string>
     <string name="collector_menu_bye">Goodbye</string>
     <string name="collector_max_repel_short">For a Max Repel I ask %1$d Heart Scales, and you\'re short right now. Keep digging!</string>
+    <string name="home_fossil_title">Fossil at the lab</string>
+    <string name="home_fossil_ready">Ready! Call Ada</string>
 </resources>

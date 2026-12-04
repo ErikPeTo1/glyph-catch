@@ -645,4 +645,6 @@
     <string name="collector_menu_eggs">Œufs</string>
     <string name="collector_menu_bye">Au revoir</string>
     <string name="collector_max_repel_short">Pour un Max Repousse, je demande %1$d Écailloucœurs, et tu n’en as pas assez. Continue à creuser !</string>
+    <string name="home_fossil_title">Fossile au labo</string>
+    <string name="home_fossil_ready">Prêt ! Appelle Ada</string>
 </resources>

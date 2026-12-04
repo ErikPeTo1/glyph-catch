@@ -60,6 +60,7 @@ import dev.equalparts.glyph_catch.AppBadge
 import dev.equalparts.glyph_catch.AppCard
 import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.CatchColors
+import dev.equalparts.glyph_catch.ItemGlyphCircle
 import dev.equalparts.glyph_catch.PokemonExpChip
 import dev.equalparts.glyph_catch.PokemonLevelChip
 import dev.equalparts.glyph_catch.PokemonSpriteCircle
@@ -67,12 +68,14 @@ import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.data.CaughtPokemon
 import dev.equalparts.glyph_catch.data.Eggs
 import dev.equalparts.glyph_catch.data.EvolutionNotification
+import dev.equalparts.glyph_catch.data.FOSSILS
 import dev.equalparts.glyph_catch.data.InventoryItem
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.PokemonDatabase
 import dev.equalparts.glyph_catch.data.PokemonSpecies
 import dev.equalparts.glyph_catch.data.PreferencesManager
+import dev.equalparts.glyph_catch.data.Revival
 import dev.equalparts.glyph_catch.data.Stat
 import dev.equalparts.glyph_catch.data.displayName
 import dev.equalparts.glyph_catch.data.nameRes
@@ -260,6 +263,7 @@ fun HomeScreen(
                     onMissionsClick = onMissionsClick
                 )
                 EggsCard(db = db)
+                FossilCard(preferencesManager)
                 Spacer(modifier = Modifier.height(AppSizes.spacingMedium))
                 TrainerTipCard(dailyTip = dailyTip)
                 Spacer(modifier = Modifier.height(AppSizes.spacingMedium))
@@ -331,6 +335,58 @@ private fun EggsCard(db: PokemonDatabase) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+            }
+        }
+    }
+}
+
+/**
+ * The fossil Ada is reviving, with a bar like the Eggs'. Only while there's one; once ready it joins
+ * the Glyph Matrix queue (or waits for a call to Ada if the Glyph Toy is off).
+ */
+@Composable
+private fun FossilCard(preferences: PreferencesManager) {
+    // The revival lives in the preferences, which don't notify: read again every half minute
+    val now by produceState(System.currentTimeMillis()) {
+        while (true) {
+            delay(30_000L)
+            value = System.currentTimeMillis()
+        }
+    }
+    if (!Revival.isReviving(preferences)) return
+    val species = preferences.reviveSpecies
+    val fossil = FOSSILS.entries.firstOrNull { it.value == species }?.key ?: return
+    val startedAt = preferences.reviveStartedAt
+    val readyAt = preferences.reviveReadyAt
+    val total = ((readyAt - startedAt) / 60_000L).toInt().coerceAtLeast(1)
+    val elapsed = ((now - startedAt) / 60_000L).toInt().coerceIn(0, total)
+    Spacer(modifier = Modifier.height(AppSizes.spacingMedium))
+    AppCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(AppSizes.spacingLarge),
+            verticalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)
+        ) {
+            Text(text = stringResource(R.string.home_fossil_title), style = MaterialTheme.typography.titleMedium)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AppSizes.spacingMedium)
+            ) {
+                ItemGlyphCircle(item = fossil, contentDescription = stringResource(fossil.nameRes()), size = 28.dp)
+                LinearProgressIndicator(
+                    progress = { Revival.progress(startedAt, readyAt, now) },
+                    modifier = Modifier.weight(1f),
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    drawStopIndicator = { }
+                )
+                Text(
+                    text = if (now >= readyAt) {
+                        stringResource(R.string.home_fossil_ready)
+                    } else {
+                        formatDuration(elapsed) + " / " + formatDuration(total)
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }

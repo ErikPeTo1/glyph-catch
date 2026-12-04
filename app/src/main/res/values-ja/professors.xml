@@ -638,4 +638,6 @@
     <string name="collector_menu_eggs">タマゴ</string>
     <string name="collector_menu_bye">さようなら</string>
     <string name="collector_max_repel_short">ゴールドスプレーにはハートのウロコが%1$d枚必要だが、今は足りないな。掘り続けるんだ！</string>
+    <string name="home_fossil_title">研究所の化石</string>
+    <string name="home_fossil_ready">完成！ エイダに電話しよう</string>
 </resources>
