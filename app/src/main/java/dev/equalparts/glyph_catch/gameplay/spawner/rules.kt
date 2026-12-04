@@ -19,12 +19,16 @@ const val BIRCH_POOL = "Birch"
 
 /** Delibird and Stantler in the cold, outside Christmas; their summary says which winter. */
 const val WINTER_POOL = "Winter"
+private val WINTER_POOLS = listOf(
+    "$WINTER_POOL Delibird" to Pokemon.DELIBIRD,
+    "$WINTER_POOL Stantler" to Pokemon.STANTLER
+)
 
 /** The pool of the Spiritomb called with the Odd Keystones. */
 const val SPIRITOMB_POOL = "Spiritomb"
 
 /** The pools a Max Repel keeps away while it lasts: only rare Pokémon (and legendaries) get through. */
-val MAX_REPEL_POOLS = setOf("Common", "Uncommon", WINTER_POOL)
+val MAX_REPEL_POOLS = setOf("Common", "Uncommon", "$WINTER_POOL Delibird", "$WINTER_POOL Stantler")
 
 /** The pool each rod (or the Honey) fishes from. */
 val LURE_POOLS = mapOf(
@@ -548,11 +552,13 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
 
         // Outside Christmas they still come in the cold, rarely, so nobody waits a year for the
         // Pokédex: all winter, and three times as often when it snows.
-        pool(WINTER_POOL) {
-            activate(2.percent increaseBy { if (weather.snow) 4f else 0f }) given { season.winter || weather.snow }
+        // One pool each: in a shared one, snow (Ice ×5) and night (Normal ×½) left Stantler with no chance
+        WINTER_POOLS.forEach { (name, species) ->
+            pool(name) {
+                activate(1.percent increaseBy { if (weather.snow) 2f else 0f }) given { season.winter || weather.snow }
 
-            Pokemon.DELIBIRD at 1.0f
-            Pokemon.STANTLER at 1.0f
+                species at 1.0f
+            }
         }
 
         // Valentine's Day

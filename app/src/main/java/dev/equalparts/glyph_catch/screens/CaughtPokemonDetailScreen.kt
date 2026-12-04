@@ -607,7 +607,9 @@ private fun CaptureDetails(pokemon: CaughtPokemon, pokemonDao: PokemonDao) {
             } else {
                 null
             },
-            winterYear = if (pokemon.spawnPoolName == WINTER_POOL && pokemon.speciesId in CHRISTMAS_SPECIES) {
+            winterYear = if (pokemon.spawnPoolName?.startsWith(WINTER_POOL) == true &&
+                pokemon.speciesId in CHRISTMAS_SPECIES
+            ) {
                 // A winter goes by the year it starts in: January and February belong to the December before
                 val appeared = java.util.Calendar.getInstance().apply {
                     timeInMillis = pokemon.spawnedAt.takeIf { it > 0L } ?: pokemon.caughtAt
