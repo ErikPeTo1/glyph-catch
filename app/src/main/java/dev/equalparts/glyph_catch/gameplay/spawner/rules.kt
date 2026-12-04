@@ -24,7 +24,7 @@ const val WINTER_POOL = "Winter"
 const val SPIRITOMB_POOL = "Spiritomb"
 
 /** The pools a Max Repel keeps away while it lasts: only rare Pokémon (and legendaries) get through. */
-val MAX_REPEL_POOLS = setOf("Common", "Uncommon")
+val MAX_REPEL_POOLS = setOf("Common", "Uncommon", WINTER_POOL)
 
 /** The pool each rod (or the Honey) fishes from. */
 val LURE_POOLS = mapOf(
