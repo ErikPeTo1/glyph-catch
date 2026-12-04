@@ -643,9 +643,10 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
 
         synchronized(spawnQueue) {
             if (spawnQueue.size >= maxQueueSize(preferencesManager)) {
-                // Legendaries, shinies and hatched eggs are never pushed out
+                // Legendaries, shinies and what was earned (hatched Eggs, revived fossils, Birch's Poochyena,
+                // Spiritomb) are never pushed out: a revived fossil used to be the first to go
                 val indexToRemove = spawnQueue.indexOfFirst {
-                    !it.pool.isSpecial && !it.isShiny && it.pool.name != Eggs.POOL_NAME
+                    !it.pool.isSpecial && !it.isShiny && it.pool.name !in ALWAYS_JOIN_POOLS
                 }
                 if (indexToRemove != -1) {
                     removed = spawnQueue.removeAt(indexToRemove)
