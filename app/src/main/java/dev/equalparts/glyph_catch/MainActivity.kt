@@ -120,6 +120,12 @@ fun MainScreen(db: PokemonDatabase) {
                     val doubleTap = lastTap.first == targetRoute && now - lastTap.second < DOUBLE_TAP_MILLIS
                     lastTap = targetRoute to now
                     val startId = navController.graph.findStartDestination().id
+                    if (targetRoute == AppScreen.Home.route && !doubleTap) {
+                        // Home is the start destination: navigate() to it keeps whatever sits on top (Settings, a detail…)
+                        val leavingOtherTab = !currentDestination.isRouteSelected(AppScreen.Home)
+                        navController.popBackStack(startId, inclusive = false, saveState = leavingOtherTab)
+                        return@MainBottomBar
+                    }
                     navController.navigate(targetRoute) {
                         if (doubleTap) {
                             // Double tap: back to the top of the section, forgetting where you were

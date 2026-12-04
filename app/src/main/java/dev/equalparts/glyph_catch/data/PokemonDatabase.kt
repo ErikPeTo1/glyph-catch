@@ -178,7 +178,12 @@ interface PokemonDao {
     @Query("SELECT EXISTS(SELECT 1 FROM pokedex_records WHERE speciesId = :speciesId)")
     suspend fun hasPokedexEntry(speciesId: Int): Boolean
 
-    @Query("SELECT EXISTS(SELECT 1 FROM caught_pokemon WHERE speciesId = :speciesId)")
+    // A Reshiram or Zekrom fused into Kyurem (KyuremFusion.PARTNER_FORM) is still owned
+    @Query(
+        """SELECT EXISTS(SELECT 1 FROM caught_pokemon WHERE speciesId = :speciesId
+        OR (speciesId = 646 AND fusedWith IS NOT NULL
+            AND form = CASE :speciesId WHEN 643 THEN 'white' WHEN 644 THEN 'black' END))"""
+    )
     suspend fun isSpeciesOwned(speciesId: Int): Boolean
 
     @Query("SELECT speciesId, COUNT(*) AS count FROM caught_pokemon GROUP BY speciesId")

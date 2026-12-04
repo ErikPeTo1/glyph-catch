@@ -66,12 +66,12 @@ object HiddenCatchUp {
                     val trainer = gameplay.trainer
                     EventHelpers.shinyMultiplier(it.id, trainer.catchCounts[it.id] ?: 0, firstShiny = !trainer.hasShiny)
                 },
-                repelled = gameplay.repels(preferences)
+                repelled = gameplay.repels(preferences) { queue.map { it.pokemonId } }
             )
             val db = PokemonDatabase.getInstance(app)
             repeat(minOf(missed, room)) {
                 val spawn = engine.spawn(SPAWN_MINUTES)
-                if (isRepelled(spawn, preferences, db)) return@repeat
+                if (isRepelled(spawn, preferences, db, queue.map { it.pokemonId })) return@repeat
                 // Special Pokémon like Mew are one of a kind: never a second one while one waits
                 if (spawn.pool.isSpecial && queue.any { it.pokemonId == spawn.pokemon.id }) return@repeat
                 queue += PersistentSpawn(
@@ -119,22 +119,31 @@ object HiddenCatchUp {
  * The Repel keeps away species already registered; the Super Repel, those still in the PC.
  * Legendaries aren't scared off; shinies are, or a repel would be a free shiny hunt.
  */
-internal suspend fun isRepelled(spawn: SpawnResult, preferences: PreferencesManager, db: PokemonDatabase): Boolean {
+internal suspend fun isRepelled(
+    spawn: SpawnResult,
+    preferences: PreferencesManager,
+    db: PokemonDatabase,
+    waiting: Collection<Int> = emptyList()
+): Boolean {
     val id = spawn.pokemon.id
     if (id in LEGENDARY_SPECIES) return false
     return when {
-        preferences.isRepelActive -> db.pokemonDao().hasPokedexEntry(id)
-        preferences.isSuperRepelActive -> db.pokemonDao().isSpeciesOwned(id)
+        // One already waiting counts as found: without it, a new species filled the whole queue
+        preferences.isRepelActive -> id in waiting || db.pokemonDao().hasPokedexEntry(id)
+        preferences.isSuperRepelActive -> id in waiting || db.pokemonDao().isSpeciesOwned(id)
         else -> false
     }
 }
 
 /** [isRepelled] for the draw itself, from the species the trainer already loaded. */
-internal fun GameplayContext.repels(preferences: PreferencesManager): (PokemonSpecies) -> Boolean = { species ->
+internal fun GameplayContext.repels(
+    preferences: PreferencesManager,
+    waiting: () -> Collection<Int> = { emptyList() }
+): (PokemonSpecies) -> Boolean = { species ->
     when {
         species.id in LEGENDARY_SPECIES -> false
-        preferences.isRepelActive -> species.id in trainer.registeredIds
-        preferences.isSuperRepelActive -> species.id in trainer.ownedIds
+        preferences.isRepelActive -> species.id in trainer.registeredIds || species.id in waiting()
+        preferences.isSuperRepelActive -> species.id in trainer.ownedIds || species.id in waiting()
         else -> false
     }
 }

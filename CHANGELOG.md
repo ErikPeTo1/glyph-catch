@@ -2,6 +2,16 @@
 
 All notable changes to Glyph Catch since it was continued from [Equal Parts' original](https://github.com/equalparts/glyph-catch).
 
+## 4.0.1
+
+### Fixed
+
+- A revived fossil waiting on the Glyph Matrix could be pushed out by new wild Pokémon when the queue was full, and was lost. Now it stays, like hatched Eggs (and so does Birch's Poochyena). Thanks to Amar for reporting it.
+- With a Repel or Super Repel on, a species you hadn't registered yet could fill the whole queue (eight Nidoran♀ in a row): the repels only knew about the ones already caught. Now one waiting to be caught counts too. Thanks to Roronoa for spotting it.
+- A Reshiram or Zekrom fused into Kyurem could appear in the wild again, as if you didn't have it. Now it counts as yours, also for the Super Repel.
+- Turning the phone restarted what you were doing, like Professor Oak's welcome. Now nothing restarts.
+- Tapping Home at the bottom from a screen opened from Home, like Settings, didn't take you back. Now it does.
+- With a tall keyboard or a larger display size, "Prof. Oak" could end up drawn over the text box when he asks your name. Now his sprite shrinks to make room. Thanks to Toothless-H for the fix.
 ## 4.0.0
 
 ### New

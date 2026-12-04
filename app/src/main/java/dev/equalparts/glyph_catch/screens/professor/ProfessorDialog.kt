@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -150,12 +150,21 @@ fun CharacterDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Spacer(modifier = Modifier.weight(1f))
-                CharacterSprite(sprite, name, modifier = Modifier.size(240.dp))
-                page.gift?.let { GiftBadge(it) }
-                if (page.egg) EggBadge()
-                page.pokemon?.let { PokemonBadge(it) }
-                Spacer(modifier = Modifier.weight(1f))
+                // What's left above the text, so the sprite shrinks when the keyboard is up
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
+                ) {
+                    CharacterSprite(
+                        sprite,
+                        name,
+                        modifier = Modifier.weight(1f, fill = false).heightIn(max = 240.dp).aspectRatio(1f)
+                    )
+                    page.gift?.let { GiftBadge(it) }
+                    if (page.egg) EggBadge()
+                    page.pokemon?.let { PokemonBadge(it) }
+                }
                 if (page.choices.isNotEmpty() && shown >= page.text.length) {
                     ChoiceBox(page.choices) { choice ->
                         choice.onPick()
