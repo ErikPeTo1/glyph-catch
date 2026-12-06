@@ -102,6 +102,7 @@ fun GameSettingsScreen(modifier: Modifier, onOpen: (SettingsDestination) -> Unit
         val ownPace = !prefs.playWhileInUse
         SpawnPaceCard(prefs, enabled = ownPace)
         MaxWaitingCard(prefs, enabled = ownPace)
+        AutoReleaseCard(prefs)
 
         // The Phone (4a) Pro catches from the app, where pointing the phone makes no sense
         if (!GlyphDevice.isPhone4aPro) CompassCard(prefs)
@@ -283,6 +284,24 @@ private fun MaxWaitingCard(prefs: PreferencesManager, enabled: Boolean) {
         onChange = {
             max = it + 1
             prefs.maxWaiting = max
+        }
+    )
+}
+
+/** Lets a new copy go at once when there are already this many; never shinies, legendaries or events. */
+@Composable
+private fun AutoReleaseCard(prefs: PreferencesManager) {
+    var keep by remember { mutableIntStateOf(prefs.autoReleaseAbove) }
+    SettingsSliderCard(
+        title = stringResource(R.string.settings_auto_release_title),
+        subtitle = stringResource(R.string.settings_auto_release_subtitle),
+        value = if (keep == 0) stringResource(R.string.settings_auto_release_off) else keep.toString(),
+        position = keep,
+        positions = PreferencesManager.MAX_AUTO_RELEASE + 1,
+        enabled = true,
+        onChange = {
+            keep = it
+            prefs.autoReleaseAbove = keep
         }
     )
 }

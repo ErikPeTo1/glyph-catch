@@ -647,4 +647,8 @@
     <string name="collector_max_repel_short">Per un Repellente Max chiedo %1$d Squame Cuore, e ora non ti bastano. Continua a scavare!</string>
     <string name="home_fossil_title">Fossile in laboratorio</string>
     <string name="home_fossil_ready">Pronto! Chiama Ada</string>
+    <string name="home_flee">Fuga</string>
+    <string name="settings_auto_release_title">Libera i doppioni</string>
+    <string name="settings_auto_release_subtitle">Se hai già tanti esemplari di un Pokémon, il nuovo viene liberato subito e lascia una Caramella Rara. I cromatici, i leggendari e quelli degli eventi restano sempre.</string>
+    <string name="settings_auto_release_off">No</string>
 </resources>

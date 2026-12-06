@@ -201,6 +201,11 @@ class PreferencesManager(context: Context) {
         get() = prefs.getInt(KEY_MAX_WAITING, MAX_WAITING).coerceIn(1, MAX_WAITING)
         set(value) = prefs.edit { putInt(KEY_MAX_WAITING, value.coerceIn(1, MAX_WAITING)) }
 
+    /** Keep at most this many of each Pokémon: a new copy over it is let go at once. 0 keeps them all. */
+    var autoReleaseAbove: Int
+        get() = prefs.getInt(KEY_AUTO_RELEASE_ABOVE, 0).coerceIn(0, MAX_AUTO_RELEASE)
+        set(value) = prefs.edit { putInt(KEY_AUTO_RELEASE_ABOVE, value.coerceIn(0, MAX_AUTO_RELEASE)) }
+
     var glyphToyLowerBrightness: Boolean
         get() = prefs.getBoolean(KEY_GLYPH_TOY_LOWER_BRIGHTNESS, false)
         set(value) = prefs.edit { putBoolean(KEY_GLYPH_TOY_LOWER_BRIGHTNESS, value) }
@@ -272,6 +277,18 @@ class PreferencesManager(context: Context) {
         get() = prefs.getString(KEY_CATCH_COUNTS, null)
             ?.let { runCatching { json.decodeFromString<Map<Int, Int>>(it) }.getOrNull() }
             .orEmpty()
+
+    /** How many times each species fled, for the stats' top 3. */
+    val fleeCounts: Map<Int, Int>
+        get() = prefs.getString(KEY_FLEE_COUNTS, null)
+            ?.let { runCatching { json.decodeFromString<Map<Int, Int>>(it) }.getOrNull() }
+            .orEmpty()
+
+    fun addFlee(speciesId: Int) {
+        val counts = fleeCounts.toMutableMap()
+        counts[speciesId] = (counts[speciesId] ?: 0) + 1
+        prefs.edit { putString(KEY_FLEE_COUNTS, json.encodeToString(counts)) }
+    }
 
     /** The Pokédex size when each region opened (by name), for [RegionPath]. */
     var regionOpenedAt: Map<Region, Int>
@@ -918,6 +935,8 @@ class PreferencesManager(context: Context) {
         private const val KEY_STATS_SENT_AT = "stats_sent_at"
         private const val KEY_MAX_WAITING = "max_waiting"
         const val MAX_WAITING = 9
+        private const val KEY_AUTO_RELEASE_ABOVE = "auto_release_above"
+        const val MAX_AUTO_RELEASE = 5
         private const val KEY_COMPANION_ID = "companion_id"
         private const val KEY_IDLE_BEFORE_COMPANION = "glyph_idle_before_companion"
         private const val PREFS_NAME = "glyph_catch_prefs"
@@ -999,6 +1018,7 @@ class PreferencesManager(context: Context) {
         private const val KEY_SPIRITOMB_PENDING = "spiritomb_pending"
         private const val KEY_BIRCH_THANKS = "birch_thanks"
         private const val KEY_CATCH_COUNTS = "catch_counts"
+        private const val KEY_FLEE_COUNTS = "flee_counts"
         private const val KEY_NPC_VARIANT_PREFIX = "npc_variant_female_"
         private const val KEY_HIDDEN_SETTINGS_UNLOCKED = "hidden_settings_unlocked"
         private const val KEY_PLAY_WHILE_IN_USE = "play_while_in_use"

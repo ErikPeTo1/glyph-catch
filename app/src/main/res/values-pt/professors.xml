@@ -647,4 +647,8 @@
     <string name="collector_max_repel_short">Por um Repelente Máximo peço %1$d Escamas Coração, e agora não dá. Continue escavando!</string>
     <string name="home_fossil_title">Fóssil no laboratório</string>
     <string name="home_fossil_ready">Pronto! Ligue para Ada</string>
+    <string name="home_flee">Fugir</string>
+    <string name="settings_auto_release_title">Soltar repetidos</string>
+    <string name="settings_auto_release_subtitle">Se você já tem tantos de um Pokémon, o novo é solto na hora e deixa um Doce Raro. Brilhantes, lendários e de evento ficam sempre.</string>
+    <string name="settings_auto_release_off">Não</string>
 </resources>

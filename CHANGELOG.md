@@ -20,6 +20,8 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 - While Ada revives a fossil, Home shows it with a progress bar, like the Eggs. Thanks to Amar for the idea.
 - The Collector gives a Max Repel for 3 Heart Scales, once the clerk has brought you the first ones.
 - A Discord server for players, to share catches and chat: Settings → Community.
+- Flee: pass on the Pokémon waiting without catching it, from Home or the notification. Shinies, legendaries, event Pokémon, Eggs and fossils can't flee. Thanks to the forum for the idea.
+- Let go of repeats (Settings): keep at most 1 to 5 of each Pokémon, and a new copy over that is let go at once, leaving its Rare Candy. Shinies, legendaries and event Pokémon always stay.
 
 ### Changed
 

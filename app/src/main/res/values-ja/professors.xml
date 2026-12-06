@@ -640,4 +640,8 @@
     <string name="collector_max_repel_short">ゴールドスプレーにはハートのウロコが%1$d枚必要だが、今は足りないな。掘り続けるんだ！</string>
     <string name="home_fossil_title">研究所の化石</string>
     <string name="home_fossil_ready">完成！ エイダに電話しよう</string>
+    <string name="home_flee">にげる</string>
+    <string name="settings_auto_release_title">ダブりをにがす</string>
+    <string name="settings_auto_release_subtitle">同じポケモンがこの数だけいると、新しく捕まえたポケモンはすぐに逃がされ、ふしぎなアメを残します。色違い、伝説、イベントのポケモンはいつも残ります。</string>
+    <string name="settings_auto_release_off">オフ</string>
 </resources>

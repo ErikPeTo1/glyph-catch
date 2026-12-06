@@ -647,4 +647,8 @@
     <string name="collector_max_repel_short">Pour un Max Repousse, je demande %1$d Écailloucœurs, et tu n’en as pas assez. Continue à creuser !</string>
     <string name="home_fossil_title">Fossile au labo</string>
     <string name="home_fossil_ready">Prêt ! Appelle Ada</string>
+    <string name="home_flee">Fuite</string>
+    <string name="settings_auto_release_title">Relâcher les doublons</string>
+    <string name="settings_auto_release_subtitle">Si vous avez déjà autant d’un Pokémon, le nouveau est relâché aussitôt et laisse un Super Bonbon. Les chromatiques, les légendaires et ceux d’évènement restent toujours.</string>
+    <string name="settings_auto_release_off">Non</string>
 </resources>

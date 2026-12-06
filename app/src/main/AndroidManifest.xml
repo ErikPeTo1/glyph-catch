@@ -69,6 +69,9 @@
             android:name="dev.equalparts.glyph_catch.gameplay.ThrowPokeBallReceiver"
             android:exported="false" />
         <receiver
+            android:name="dev.equalparts.glyph_catch.gameplay.FleeReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".widget.TeamWidgetReceiver"
             android:exported="true"
             android:label="@string/widget_team_name">

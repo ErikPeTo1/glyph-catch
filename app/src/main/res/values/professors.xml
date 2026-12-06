@@ -696,4 +696,8 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     <string name="collector_max_repel_short">For a Max Repel I ask %1$d Heart Scales, and you\'re short right now. Keep digging!</string>
     <string name="home_fossil_title">Fossil at the lab</string>
     <string name="home_fossil_ready">Ready! Call Ada</string>
+    <string name="home_flee">Flee</string>
+    <string name="settings_auto_release_title">Let go of repeats</string>
+    <string name="settings_auto_release_subtitle">When you already have this many of a Pokémon, a new one is let go right away and leaves a Rare Candy. Shinies, legendaries and event Pokémon always stay.</string>
+    <string name="settings_auto_release_off">Off</string>
 </resources>

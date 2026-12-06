@@ -83,6 +83,7 @@ import dev.equalparts.glyph_catch.data.spawnFilter
 import dev.equalparts.glyph_catch.data.usesFemaleSprite
 import dev.equalparts.glyph_catch.gameplay.LevelCalculator
 import dev.equalparts.glyph_catch.gameplay.PokemonGlyphToyService
+import dev.equalparts.glyph_catch.gameplay.isKeeper
 import dev.equalparts.glyph_catch.gameplay.spawner.GameplayContext
 import dev.equalparts.glyph_catch.gameplay.spawner.LURE_POOLS
 import dev.equalparts.glyph_catch.gameplay.spawner.Weather
@@ -1291,6 +1292,11 @@ private fun WaitingPokemonCard() {
                         modifier = Modifier.weight(1f)
                     ) {
                         Text(stringResource(R.string.home_throw_ball))
+                    }
+                    if (!next.isKeeper) {
+                        OutlinedButton(onClick = { PokemonGlyphToyService.fleeOne(context, from = "home") }) {
+                            Text(stringResource(R.string.home_flee))
+                        }
                     }
                     if (catchAll && queue.size > 1) {
                         OutlinedButton(

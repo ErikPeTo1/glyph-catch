@@ -647,4 +647,8 @@
     <string name="collector_max_repel_short">Por un Máximo Repelente te pido %1$d Escamas Corazón, y ahora no te llegan. ¡Sigue excavando!</string>
     <string name="home_fossil_title">Fósil en el laboratorio</string>
     <string name="home_fossil_ready">¡Listo! Llama a Ada</string>
+    <string name="home_flee">Huir</string>
+    <string name="settings_auto_release_title">Liberar repetidos</string>
+    <string name="settings_auto_release_subtitle">Si ya tienes tantos de un Pokémon, el nuevo se libera al momento y deja un Caramelo Raro. Los variocolor, los legendarios y los de evento se quedan siempre.</string>
+    <string name="settings_auto_release_off">No</string>
 </resources>

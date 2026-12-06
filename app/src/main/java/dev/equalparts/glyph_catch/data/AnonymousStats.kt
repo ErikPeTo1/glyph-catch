@@ -131,6 +131,9 @@ object AnonymousStats {
                     "scientist" to preferences.scientistMet,
                     "eeveeGift" to preferences.eeveeGiftReceived
                 ),
+                // The 3 species fled from most, to see which ones tire players
+                "fleeTop" to preferences.fleeCounts.entries.sortedByDescending { it.value }.take(3)
+                    .map { mapOf("id" to it.key, "count" to it.value) },
                 // All-time counts of what the player does: catches by button, filters, releases, digs...
                 "usage" to preferences.dailyStats.totals()
             ),

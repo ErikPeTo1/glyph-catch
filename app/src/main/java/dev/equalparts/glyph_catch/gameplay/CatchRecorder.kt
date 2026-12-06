@@ -16,6 +16,7 @@ import dev.equalparts.glyph_catch.data.PokemonDatabase
 import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.Stat
 import dev.equalparts.glyph_catch.data.legendaryLevels
+import dev.equalparts.glyph_catch.data.releasePokemon
 import dev.equalparts.glyph_catch.gameplay.spawner.BIRCH_POOL
 import dev.equalparts.glyph_catch.gameplay.spawner.GameplayContext
 import kotlin.math.floor
@@ -87,6 +88,15 @@ internal object CatchRecorder {
             if (spawn.poolName in ROD_POOLS) add(Stat.ROD_CATCHES)
             if (spawn.poolName == "Super Rod") bump(DailyStats.SUPER_ROD_CATCHES)
             if (spawn.poolName == Eggs.POOL_NAME) bump(DailyStats.EGGS_HATCHED)
+        }
+        // Over the copies the player keeps, the new one goes back at once (and leaves its Rare Candy)
+        val keep = preferences.autoReleaseAbove
+        if (keep > 0 &&
+            !spawn.isKeeper &&
+            db.pokemonDao().getCaughtOfSpecies(speciesId).count { it.form == spawn.form } > keep
+        ) {
+            releasePokemon(db, preferences, listOf(caught.id))
+            preferences.dailyStats.bump("auto_release")
         }
         caught
     }

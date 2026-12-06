@@ -647,4 +647,8 @@
     <string name="collector_max_repel_short">Für einen Top-Schutz will ich %1$d Herzschuppen, und so viele hast du gerade nicht. Grab weiter!</string>
     <string name="home_fossil_title">Fossil im Labor</string>
     <string name="home_fossil_ready">Fertig! Ruf Ada an</string>
+    <string name="home_flee">Fliehen</string>
+    <string name="settings_auto_release_title">Doppelte freilassen</string>
+    <string name="settings_auto_release_subtitle">Hast du schon so viele von einem Pokémon, wird ein neues sofort freigelassen und hinterlässt ein Sonderbonbon. Schillernde, legendäre und Event-Pokémon bleiben immer.</string>
+    <string name="settings_auto_release_off">Aus</string>
 </resources>

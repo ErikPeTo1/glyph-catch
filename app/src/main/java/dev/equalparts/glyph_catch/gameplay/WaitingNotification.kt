@@ -29,6 +29,7 @@ object WaitingNotification {
     private const val CHANNEL_ID = "waiting_pokemon"
     private const val NOTIFICATION_ID = 1001
     private const val ACTION_THROW = "dev.equalparts.glyph_catch.THROW_POKE_BALL"
+    private const val ACTION_FLEE = "dev.equalparts.glyph_catch.FLEE"
 
     /** What was last shown, so the same queue isn't posted again (and dismissing it sticks). */
     @Volatile
@@ -82,6 +83,12 @@ object WaitingNotification {
             Intent(app, ThrowPokeBallReceiver::class.java).setAction(ACTION_THROW),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
+        val flee = PendingIntent.getBroadcast(
+            app,
+            1,
+            Intent(app, FleeReceiver::class.java).setAction(ACTION_FLEE),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
         val notification = NotificationCompat.Builder(app, CHANNEL_ID)
             .setSmallIcon(R.drawable.icon_pokeball)
             .setLargeIcon(sprite)
@@ -89,6 +96,7 @@ object WaitingNotification {
             .setContentText(moreText)
             .setContentIntent(open)
             .addAction(0, app.getString(R.string.home_throw_ball), throwBall)
+            .apply { if (!first.isKeeper) addAction(0, app.getString(R.string.home_flee), flee) }
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOnlyAlertOnce(true)
             .setSilent(true)
@@ -111,5 +119,12 @@ object WaitingNotification {
 class ThrowPokeBallReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         PokemonGlyphToyService.catchOne(context, from = "notification")
+    }
+}
+
+/** The notification's "Flee": the first one goes away uncaught. */
+class FleeReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        PokemonGlyphToyService.fleeOne(context, from = "notification")
     }
 }

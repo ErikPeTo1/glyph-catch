@@ -138,6 +138,14 @@ module.exports = {
     home_waiting_pokemon: {"one":"%1$d Pokémon esperando","other":"%1$d Pokémon esperando"},
     home_catch_one: "Capturar",
     home_throw_ball: "Lanzar Poké Ball",
+
+    home_flee: "Huir",
+
+    settings_auto_release_title: "Liberar repetidos",
+
+    settings_auto_release_subtitle: "Si ya tienes tantos de un Pokémon, el nuevo se libera al momento y deja un Caramelo Raro. Los variocolor, los legendarios y los de evento se quedan siempre.",
+
+    settings_auto_release_off: "No",
     home_encounter_wild: "¡Un %1$s salvaje!",
     home_encounter_more: {"one":"%1$d más esperando","other":"%1$d más esperando"},
     home_encounter_caught: "¡Ya está! ¡%1$s atrapado!",
@@ -765,6 +773,14 @@ module.exports = {
     home_waiting_pokemon: {"one":"%1$d Pokémon wartet","other":"%1$d Pokémon warten"},
     home_catch_one: "Fangen",
     home_throw_ball: "Pokéball werfen",
+
+    home_flee: "Fliehen",
+
+    settings_auto_release_title: "Doppelte freilassen",
+
+    settings_auto_release_subtitle: "Hast du schon so viele von einem Pokémon, wird ein neues sofort freigelassen und hinterlässt ein Sonderbonbon. Schillernde, legendäre und Event-Pokémon bleiben immer.",
+
+    settings_auto_release_off: "Aus",
     home_encounter_wild: "Ein wildes %1$s!",
     home_encounter_more: {"one":"%1$d weiteres wartet","other":"%1$d weitere warten"},
     home_encounter_caught: "Toll! %1$s wurde gefangen!",
@@ -1392,6 +1408,14 @@ module.exports = {
     home_waiting_pokemon: {"one":"%1$d Pokémon en attente","other":"%1$d Pokémon en attente"},
     home_catch_one: "Attraper",
     home_throw_ball: "Lancer une Poké Ball",
+
+    home_flee: "Fuite",
+
+    settings_auto_release_title: "Relâcher les doublons",
+
+    settings_auto_release_subtitle: "Si vous avez déjà autant d’un Pokémon, le nouveau est relâché aussitôt et laisse un Super Bonbon. Les chromatiques, les légendaires et ceux d’évènement restent toujours.",
+
+    settings_auto_release_off: "Non",
     home_encounter_wild: "Un %1$s sauvage !",
     home_encounter_more: {"one":"%1$d autre en attente","other":"%1$d autres en attente"},
     home_encounter_caught: "Et hop ! %1$s est attrapé !",
@@ -2019,6 +2043,14 @@ module.exports = {
     home_waiting_pokemon: {"one":"%1$d Pokémon in attesa","other":"%1$d Pokémon in attesa"},
     home_catch_one: "Cattura",
     home_throw_ball: "Lancia una Poké Ball",
+
+    home_flee: "Fuga",
+
+    settings_auto_release_title: "Libera i doppioni",
+
+    settings_auto_release_subtitle: "Se hai già tanti esemplari di un Pokémon, il nuovo viene liberato subito e lascia una Caramella Rara. I cromatici, i leggendari e quelli degli eventi restano sempre.",
+
+    settings_auto_release_off: "No",
     home_encounter_wild: "Un %1$s selvatico!",
     home_encounter_more: {"one":"%1$d altro in attesa","other":"%1$d altri in attesa"},
     home_encounter_caught: "Preso! %1$s è stato catturato!",
@@ -2646,6 +2678,14 @@ module.exports = {
     home_waiting_pokemon: {"one":"%1$d Pokémon esperando","other":"%1$d Pokémon esperando"},
     home_catch_one: "Capturar",
     home_throw_ball: "Lançar Poké Ball",
+
+    home_flee: "Fugir",
+
+    settings_auto_release_title: "Soltar repetidos",
+
+    settings_auto_release_subtitle: "Se você já tem tantos de um Pokémon, o novo é solto na hora e deixa um Doce Raro. Brilhantes, lendários e de evento ficam sempre.",
+
+    settings_auto_release_off: "Não",
     home_encounter_wild: "Um %1$s selvagem!",
     home_encounter_more: {"one":"%1$d mais esperando","other":"%1$d mais esperando"},
     home_encounter_caught: "Já está! %1$s foi capturado!",
@@ -3273,6 +3313,14 @@ module.exports = {
     home_waiting_pokemon: {"other":"%1$d匹のポケモンが待っている"},
     home_catch_one: "捕まえる",
     home_throw_ball: "モンスターボールを投げる",
+
+    home_flee: "にげる",
+
+    settings_auto_release_title: "ダブりをにがす",
+
+    settings_auto_release_subtitle: "同じポケモンがこの数だけいると、新しく捕まえたポケモンはすぐに逃がされ、ふしぎなアメを残します。色違い、伝説、イベントのポケモンはいつも残ります。",
+
+    settings_auto_release_off: "オフ",
     home_encounter_wild: "野生の%1$sが現れた！",
     home_encounter_more: {"other":"ほかに%1$d匹が待っている"},
     home_encounter_caught: "やった！%1$sを捕まえた！",

@@ -94,6 +94,28 @@ data class PersistentSpawn(
 )
 
 /**
+ * Too rare to lose: shinies, legendaries, events and what came from an Egg, the lab or a call.
+ * You can't flee from them and they're never let go on their own.
+ */
+val PersistentSpawn.isKeeper: Boolean
+    get() = isShiny ||
+        isSpecial ||
+        isConditional ||
+        pokemonId in LEGENDARY_SPECIES ||
+        poolName in PokemonGlyphToyService.ALWAYS_JOIN_POOLS
+
+private fun SpawnResult.toPersistent() = PersistentSpawn(
+    pokemonId = pokemon.id,
+    poolName = pool.name,
+    isSpecial = pool.isSpecial,
+    isConditional = pool.isConditional,
+    screenOffDurationMinutes = screenOffDurationMinutes,
+    spawnedAtMillis = spawnedAtMillis,
+    isShiny = isShiny,
+    form = form
+)
+
+/**
  * The interactive Glyph Toy.
  */
 class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
@@ -1000,16 +1022,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
             val caughtPokemon = CatchRecorder.record(
                 db = db,
                 preferences = preferencesManager,
-                spawn = PersistentSpawn(
-                    pokemonId = spawn.pokemon.id,
-                    poolName = spawn.pool.name,
-                    isSpecial = spawn.pool.isSpecial,
-                    isConditional = spawn.pool.isConditional,
-                    screenOffDurationMinutes = spawn.screenOffDurationMinutes,
-                    spawnedAtMillis = spawn.spawnedAtMillis,
-                    isShiny = spawn.isShiny,
-                    form = spawn.form
-                ),
+                spawn = spawn.toPersistent(),
                 canSpawn = { gameplayContext.trainer.canSpawn(it) },
                 onAward = { item, reason -> logItemAward(item, reason, spawn.pokemon.id) }
             )
@@ -1110,18 +1123,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
      */
     private fun saveSpawnQueue() {
         synchronized(spawnQueue) {
-            val persistentSpawns = spawnQueue.map { spawn ->
-                PersistentSpawn(
-                    pokemonId = spawn.pokemon.id,
-                    poolName = spawn.pool.name,
-                    isSpecial = spawn.pool.isSpecial,
-                    isConditional = spawn.pool.isConditional,
-                    screenOffDurationMinutes = spawn.screenOffDurationMinutes,
-                    spawnedAtMillis = spawn.spawnedAtMillis,
-                    isShiny = spawn.isShiny,
-                    form = spawn.form
-                )
-            }
+            val persistentSpawns = spawnQueue.map { it.toPersistent() }
 
             val json = Json.encodeToString(persistentSpawns)
             applicationContext.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
@@ -1139,6 +1141,26 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
     private suspend fun catchFirst() {
         val first = synchronized(spawnQueue) { spawnQueue.firstOrNull() } ?: return
         catchPokemon(first)
+    }
+
+    /** Lets the first one waiting go without a Poké Ball (see [isKeeper]). */
+    private suspend fun fleeFirst() {
+        val fled: SpawnResult
+        val left = synchronized(spawnQueue) {
+            val first = spawnQueue.firstOrNull() ?: return
+            if (first.toPersistent().isKeeper) return
+            spawnQueue.remove(first)
+            fled = first
+            spawnQueue.toList()
+        }
+        spawnHistory.updateActiveQueue(left)
+        saveSpawnQueue()
+        preferencesManager.addFlee(fled.pokemon.id)
+        withContext(Dispatchers.Main) {
+            animationCoordinator.cancelActive()
+            displayedSpawn = null
+            updateGlyphMatrix()
+        }
     }
 
     private suspend fun catchAll() {
@@ -1235,7 +1257,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         private const val HIDDEN_MAX_QUEUE_SIZE = 15
 
         /** Already taken out of the incubator, the lab or Birch's call: they join even a full queue, or they're lost. */
-        private val ALWAYS_JOIN_POOLS = setOf(Eggs.POOL_NAME, Mining.FOSSIL_POOL, BIRCH_POOL, SPIRITOMB_POOL)
+        internal val ALWAYS_JOIN_POOLS = setOf(Eggs.POOL_NAME, Mining.FOSSIL_POOL, BIRCH_POOL, SPIRITOMB_POOL)
 
         /** The hidden "play while in use" setting brings more Pokémon, so more can wait. */
         fun maxQueueSize(preferences: PreferencesManager): Int =
@@ -1320,6 +1342,25 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
                 } finally {
                     throwing.value = false
                 }
+            }
+        }
+
+        /** "Flee": the first Pokémon waiting goes away uncaught, unless it's one to keep (see [isKeeper]). */
+        fun fleeOne(context: Context, from: String) {
+            PreferencesManager(context).dailyStats.bump("flee_$from")
+            val service = instance
+            if (service != null) {
+                service.coroutineScope?.launch { service.fleeFirst() }
+                return
+            }
+            CatchRecorder.scope.launch {
+                savedQueueMutex.withLock {
+                    val queue = readSavedQueue(context)
+                    if (queue.firstOrNull()?.isKeeper != false) return@withLock
+                    writeSavedQueue(context, queue.drop(1))
+                    PreferencesManager(context).addFlee(queue.first().pokemonId)
+                }
+                WidgetUpdater.refresh(context)
             }
         }
 
