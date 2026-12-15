@@ -4,44 +4,24 @@ import dev.equalparts.glyph_catch.gameplay.spawner.Weather
 import dev.equalparts.glyph_catch.gameplay.spawner.WeatherProvider
 import java.util.Calendar
 import kotlin.random.Random
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
 
 /**
  * Default weather provider that generates a random weather condition per day.
  */
 class RandomWeatherProvider : WeatherProvider {
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val weatherState = MutableStateFlow(calculateWeatherForToday())
+    override fun getCurrentWeather(): Weather = calculateWeatherForToday()
 
-    init {
-        scope.launch {
-            while (isActive) {
-                delay(REFRESH_INTERVAL_MS)
-                val updated = calculateWeatherForToday()
-                if (updated != weatherState.value) {
-                    weatherState.value = updated
-                }
-            }
+    override fun watchWeather(): Flow<Weather> = flow {
+        while (true) {
+            emit(calculateWeatherForToday())
+            delay(REFRESH_INTERVAL_MS)
         }
-    }
-
-    override fun getCurrentWeather(): Weather {
-        val latest = calculateWeatherForToday()
-        if (latest != weatherState.value) {
-            weatherState.value = latest
-        }
-        return weatherState.value
-    }
-
-    override fun watchWeather(): Flow<Weather> = weatherState
+    }.distinctUntilChanged()
 
     private fun calculateWeatherForToday(): Weather {
         val calendar = Calendar.getInstance()

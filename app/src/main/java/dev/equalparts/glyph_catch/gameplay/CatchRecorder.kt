@@ -16,8 +16,8 @@ import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.Stat
 import dev.equalparts.glyph_catch.data.legendaryLevels
 import dev.equalparts.glyph_catch.data.releasePokemon
+import dev.equalparts.glyph_catch.data.spawnFilter
 import dev.equalparts.glyph_catch.gameplay.spawner.BIRCH_POOL
-import dev.equalparts.glyph_catch.gameplay.spawner.GameplayContext
 import kotlin.math.floor
 import kotlin.random.Random
 import kotlinx.coroutines.CoroutineScope
@@ -113,9 +113,9 @@ internal object CatchRecorder {
         val queue = PokemonGlyphToyService.readSavedQueue(app).toMutableList()
         val first = queue.removeFirstOrNull() ?: return@withContext null
         PokemonGlyphToyService.writeSavedQueue(app, queue)
-        val gameplay = GameplayContext(app, WeatherProviderFactory.create(app), emptyList())
-        gameplay.trainer.refresh()
-        record(PokemonDatabase.getInstance(app), PreferencesManager(app), first, { gameplay.trainer.canSpawn(it) })
+        val db = PokemonDatabase.getInstance(app)
+        val preferences = PreferencesManager(app)
+        record(db, preferences, first, spawnFilter(db, preferences))
     }
 
     private suspend fun awardItems(

@@ -3,6 +3,7 @@ package dev.equalparts.glyph_catch.navigation
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -41,6 +42,9 @@ fun AppNavigationGraph(navController: NavHostController, db: PokemonDatabase) {
     val weatherConfig by weatherConfigFlow.collectAsStateWithLifecycle(preferencesManager.getWeatherConfig())
     val weatherProvider = remember(weatherConfig) {
         WeatherProviderFactory.create(preferencesManager, weatherConfig)
+    }
+    DisposableEffect(weatherProvider) {
+        onDispose { weatherProvider.close() }
     }
     val tipsProvider = remember { TrainerTipsProvider(context, preferencesManager) }
 

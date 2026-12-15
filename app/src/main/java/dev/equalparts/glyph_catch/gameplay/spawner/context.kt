@@ -207,124 +207,20 @@ data class GameplayContext(
      */
     inner class SleepState {
         private val prefs = PreferencesManager(applicationContext)
-        private val sleepDurationMinutes = 8 * 60
-        private val sleepGoalMinutes = 360
+        private val tracker = SleepTracker(
+            bedtimeMinutesProvider = { prefs.bedtimeMinutes },
+            bonusExpiresAtProvider = { prefs.sleepBonusExpiresAt }
+        )
 
-        private var cachedBedtimeMinutes = prefs.bedtimeMinutes
-        private var previousBedtimeStart: ZonedDateTime? = null
-        private var sleepGoalMetThisBedtime = false
-        private var minutesOffAtSleepStart = 0
-        private var baselineMinutesOff = 0
-        private var wasBedtime = false
+        val isBedtime: Boolean get() = tracker.isBedtime
+        val hasSleepBonus: Boolean get() = tracker.hasSleepBonus
+        val minutesOffOutsideBedtime: Int get() = tracker.minutesOffOutsideBedtime
+        val bedtime: LocalTime get() = tracker.bedtime
 
-        var isBedtime: Boolean = false
-            private set
+        fun refresh(now: ZonedDateTime, isInteractive: Boolean, currentMinutesOff: Int) =
+            tracker.refresh(now, isInteractive, currentMinutesOff)
 
-        var hasSleepBonus: Boolean = false
-            private set
-
-        var minutesOffOutsideBedtime: Int = 0
-            private set
-
-        val bedtime: LocalTime
-            get() = LocalTime.of(cachedBedtimeMinutes / 60, cachedBedtimeMinutes % 60)
-
-        /**
-         * Call this periodically to refresh the data.
-         */
-        fun refresh(now: ZonedDateTime, isInteractive: Boolean, currentMinutesOff: Int) {
-            val bedtimeMinutes = prefs.bedtimeMinutes
-            if (bedtimeMinutes != cachedBedtimeMinutes) {
-                cachedBedtimeMinutes = bedtimeMinutes
-            }
-
-            val latestBedtimeStart = computeLatestBedtimeStart(now, cachedBedtimeMinutes)
-            if (previousBedtimeStart != latestBedtimeStart) { // next sleep cycle
-                sleepGoalMetThisBedtime = false
-                hasSleepBonus = false
-                minutesOffAtSleepStart = currentMinutesOff
-            }
-            previousBedtimeStart = latestBedtimeStart
-
-            val isInBedtime = isInBedtime(now, latestBedtimeStart)
-            if (!wasBedtime && isInBedtime) { // sleep cycle started
-                minutesOffAtSleepStart = currentMinutesOff
-            }
-
-            if (isInBedtime) {
-                trackSleepGoal(isInteractive, currentMinutesOff)
-                baselineMinutesOff = currentMinutesOff
-                minutesOffOutsideBedtime = 0
-            } else {
-                if (wasBedtime) {
-                    baselineMinutesOff = currentMinutesOff
-                    minutesOffOutsideBedtime = 0
-                    if (sleepGoalMetThisBedtime) {
-                        hasSleepBonus = true
-                    }
-                }
-                minutesOffOutsideBedtime = (currentMinutesOff - baselineMinutesOff).coerceAtLeast(0)
-            }
-
-            if (isInteractive) {
-                baselineMinutesOff = 0
-                minutesOffOutsideBedtime = 0
-            }
-
-            isBedtime = isInBedtime
-            wasBedtime = isInBedtime
-        }
-
-        /**
-         * Works out the sleep missed while the toy was switched off, with the phone face down
-         * for the last [minutesOff] minutes, as [refresh] would have tracked it minute by minute.
-         */
-        fun resume(now: ZonedDateTime, minutesOff: Int) {
-            cachedBedtimeMinutes = prefs.bedtimeMinutes
-            val start = computeLatestBedtimeStart(now, cachedBedtimeMinutes)
-            val end = start.plusMinutes(sleepDurationMinutes.toLong())
-            val inBedtime = isInBedtime(now, start)
-            val slept = minutesFaceDownWithin(now, minutesOff, start, end)
-
-            previousBedtimeStart = start
-            minutesOffAtSleepStart = minutesOff - slept
-            sleepGoalMetThisBedtime = slept >= sleepGoalMinutes
-            if (!inBedtime && sleepGoalMetThisBedtime) hasSleepBonus = true
-            // Face-down minutes since waking up, as refresh counts them
-            minutesOffOutsideBedtime = if (inBedtime) 0 else minutesFaceDownWithin(now, minutesOff, end, now)
-            baselineMinutesOff = minutesOff - minutesOffOutsideBedtime
-            isBedtime = inBedtime
-            wasBedtime = inBedtime
-        }
-
-        private fun computeLatestBedtimeStart(now: ZonedDateTime, bedtimeMinutes: Int): ZonedDateTime {
-            val bedtimeClock = LocalTime.of(bedtimeMinutes / 60, bedtimeMinutes % 60)
-            val candidate = now
-                .withHour(bedtimeClock.hour)
-                .withMinute(bedtimeClock.minute)
-                .withSecond(0)
-                .withNano(0)
-
-            return if (candidate.isAfter(now)) {
-                candidate.minusDays(1)
-            } else {
-                candidate
-            }
-        }
-
-        private fun isInBedtime(now: ZonedDateTime, windowStart: ZonedDateTime): Boolean {
-            val windowEnd = windowStart.plusMinutes(sleepDurationMinutes.toLong())
-            return !now.isBefore(windowStart) && now.isBefore(windowEnd)
-        }
-
-        private fun trackSleepGoal(isInteractive: Boolean, currentMinutesOff: Int) {
-            if (!isInteractive) {
-                val minutesSlept = currentMinutesOff - minutesOffAtSleepStart
-                if (minutesSlept >= sleepGoalMinutes) {
-                    sleepGoalMetThisBedtime = true
-                }
-            }
-        }
+        fun resume(now: ZonedDateTime, minutesOff: Int) = tracker.resume(now, minutesOff)
     }
 
     /**
@@ -493,6 +389,9 @@ data class GameplayContext(
 interface WeatherProvider {
     fun getCurrentWeather(): Weather
     fun watchWeather(): Flow<Weather>
+
+    /** Releases any background work started by this provider. */
+    fun close() {}
 }
 
 /**
@@ -517,5 +416,152 @@ enum class Season {
                 Calendar.JUNE, Calendar.JULY, Calendar.AUGUST -> SUMMER
                 else -> AUTUMN
             }
+    }
+}
+
+/**
+ * Pure sleep-schedule state machine backing [GameplayContext.SleepState].
+ */
+internal class SleepTracker(
+    private val bedtimeMinutesProvider: () -> Int,
+    private val bonusExpiresAtProvider: () -> Long
+) {
+    private val sleepDurationMinutes = 8 * 60
+    private val sleepGoalMinutes = 360
+
+    private var cachedBedtimeMinutes = bedtimeMinutesProvider()
+    private var previousBedtimeStart: ZonedDateTime? = null
+    private var sleepGoalMetThisBedtime = false
+    private var minutesOffAtSleepStart = 0
+    private var baselineMinutesOff = 0
+    private var wasBedtime = false
+
+    var isBedtime: Boolean = false
+        private set
+
+    var hasSleepBonus: Boolean = false
+        private set
+
+    var minutesOffOutsideBedtime: Int = 0
+        private set
+
+    val bedtime: LocalTime
+        get() = LocalTime.of(cachedBedtimeMinutes / 60, cachedBedtimeMinutes % 60)
+
+    /**
+     * Call this periodically to refresh the data.
+     */
+    fun refresh(now: ZonedDateTime, isInteractive: Boolean, currentMinutesOff: Int) {
+        val bedtimeMinutes = bedtimeMinutesProvider()
+        if (bedtimeMinutes != cachedBedtimeMinutes) {
+            cachedBedtimeMinutes = bedtimeMinutes
+        }
+
+        val latestBedtimeStart = computeLatestBedtimeStart(now, cachedBedtimeMinutes)
+        val isInBedtime = isInBedtime(now, latestBedtimeStart)
+        val nowMillis = now.toInstant().toEpochMilli()
+
+        if (previousBedtimeStart == null) {
+            // Restore an active daytime bonus if the service restarted after waking up
+            hasSleepBonus = !isInBedtime && bonusExpiresAtProvider() > nowMillis
+            minutesOffAtSleepStart = currentMinutesOff
+        } else if (previousBedtimeStart != latestBedtimeStart) { // next sleep cycle
+            sleepGoalMetThisBedtime = false
+            hasSleepBonus = false
+            minutesOffAtSleepStart = currentMinutesOff
+        }
+        previousBedtimeStart = latestBedtimeStart
+
+        if (!wasBedtime && isInBedtime) { // sleep cycle started
+            minutesOffAtSleepStart = currentMinutesOff
+        }
+
+        if (isInBedtime) {
+            trackSleepGoal(isInteractive, currentMinutesOff)
+            baselineMinutesOff = currentMinutesOff
+            minutesOffOutsideBedtime = 0
+        } else {
+            if (wasBedtime) {
+                baselineMinutesOff = currentMinutesOff
+                minutesOffOutsideBedtime = 0
+                if (sleepGoalMetThisBedtime) {
+                    hasSleepBonus = true
+                }
+            } else if (hasSleepBonus && bonusExpiresAtProvider() in 1L..nowMillis) {
+                hasSleepBonus = false
+            }
+            minutesOffOutsideBedtime = (currentMinutesOff - baselineMinutesOff).coerceAtLeast(0)
+        }
+
+        if (isInteractive) {
+            baselineMinutesOff = 0
+            minutesOffOutsideBedtime = 0
+            minutesOffAtSleepStart = 0
+        }
+
+        isBedtime = isInBedtime
+        wasBedtime = isInBedtime
+    }
+
+    /**
+     * Works out the sleep missed while the toy was switched off, with the phone face down
+     * for the last [minutesOff] minutes, as [refresh] would have tracked it minute by minute.
+     */
+    fun resume(now: ZonedDateTime, minutesOff: Int) {
+        cachedBedtimeMinutes = bedtimeMinutesProvider()
+        val start = computeLatestBedtimeStart(now, cachedBedtimeMinutes)
+        val end = start.plusMinutes(sleepDurationMinutes.toLong())
+        val inBedtime = isInBedtime(now, start)
+        val slept = minutesFaceDownWithin(now, minutesOff, start, end)
+        val nowMillis = now.toInstant().toEpochMilli()
+
+        previousBedtimeStart = start
+        minutesOffAtSleepStart = minutesOff - slept
+        sleepGoalMetThisBedtime = slept >= sleepGoalMinutes
+        hasSleepBonus = when {
+            inBedtime -> false
+            sleepGoalMetThisBedtime -> true
+            else -> bonusExpiresAtProvider() > nowMillis
+        }
+        // Face-down minutes since waking up, as refresh counts them
+        minutesOffOutsideBedtime = if (inBedtime) 0 else minutesFaceDownWithin(now, minutesOff, end, now)
+        baselineMinutesOff = minutesOff - minutesOffOutsideBedtime
+        isBedtime = inBedtime
+        wasBedtime = inBedtime
+    }
+
+    private fun computeLatestBedtimeStart(now: ZonedDateTime, bedtimeMinutes: Int): ZonedDateTime {
+        val bedtimeClock = LocalTime.of(bedtimeMinutes / 60, bedtimeMinutes % 60)
+        val candidate = now
+            .withHour(bedtimeClock.hour)
+            .withMinute(bedtimeClock.minute)
+            .withSecond(0)
+            .withNano(0)
+
+        return if (candidate.isAfter(now)) {
+            candidate.minusDays(1)
+        } else {
+            candidate
+        }
+    }
+
+    private fun isInBedtime(now: ZonedDateTime, windowStart: ZonedDateTime): Boolean {
+        val windowEnd = windowStart.plusMinutes(sleepDurationMinutes.toLong())
+        return !now.isBefore(windowStart) && now.isBefore(windowEnd)
+    }
+
+    private fun trackSleepGoal(isInteractive: Boolean, currentMinutesOff: Int) {
+        if (isInteractive) {
+            minutesOffAtSleepStart = 0
+            return
+        }
+        // A drop means the phone was unlocked between ticks, so count sleep from the new lock
+        if (currentMinutesOff < minutesOffAtSleepStart) {
+            minutesOffAtSleepStart = 0
+        }
+        val minutesSlept = currentMinutesOff - minutesOffAtSleepStart
+        if (minutesSlept >= sleepGoalMinutes) {
+            sleepGoalMetThisBedtime = true
+        }
     }
 }

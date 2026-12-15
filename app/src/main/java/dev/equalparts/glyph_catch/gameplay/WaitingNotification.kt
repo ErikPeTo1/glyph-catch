@@ -118,13 +118,15 @@ object WaitingNotification {
 /** The notification's "Throw a Poké Ball": catches the first one, no unlocking needed. */
 class ThrowPokeBallReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        PokemonGlyphToyService.catchOne(context, from = "notification")
+        val pending = goAsync()
+        PokemonGlyphToyService.catchOne(context, from = "notification") { pending.finish() }
     }
 }
 
 /** The notification's "Flee": the first one goes away uncaught. */
 class FleeReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        PokemonGlyphToyService.fleeOne(context, from = "notification")
+        val pending = goAsync()
+        PokemonGlyphToyService.fleeOne(context, from = "notification") { pending.finish() }
     }
 }

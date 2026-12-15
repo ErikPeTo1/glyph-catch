@@ -51,4 +51,8 @@ private class ForcedWeatherProvider(private val prefs: PreferencesManager, priva
 
     override fun watchWeather(): Flow<Weather> =
         combine(real.watchWeather(), prefs.watchWeatherOverride()) { weather, forced -> forced ?: weather }
+
+    override fun close() {
+        real.close()
+    }
 }

@@ -13,6 +13,8 @@ import java.time.LocalDateTime
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -31,7 +33,7 @@ class OpenMeteoProvider(
 
     private var cachedWeather = Weather.CLEAR
     private var lastFetchTime = 0L
-    private val coroutineScope = CoroutineScope(Dispatchers.IO)
+    private val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val weatherState = MutableStateFlow(cachedWeather)
 
     init {
@@ -50,6 +52,10 @@ class OpenMeteoProvider(
     }
 
     override fun watchWeather(): Flow<Weather> = weatherState
+
+    override fun close() {
+        coroutineScope.cancel()
+    }
 
     private fun fetchWeatherAsync() {
         // Counted when it starts, not when it succeeds: otherwise every weather check while a call is

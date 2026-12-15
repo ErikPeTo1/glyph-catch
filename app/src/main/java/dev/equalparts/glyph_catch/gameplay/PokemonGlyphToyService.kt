@@ -261,7 +261,14 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         }
         localClockJob?.cancel()
         localClockJob = null
+        dotsJob?.cancel()
+        dotsJob = null
+        reviveJob?.cancel()
+        reviveJob = null
         compass.stop()
+        if (::gameplayContext.isInitialized) {
+            gameplayContext.weatherProvider.close()
+        }
         coroutineScope?.cancel()
         coroutineScope = null
         synchronized(animationWakeLockMutex) {
@@ -300,6 +307,14 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         super.performOnServiceDisconnected(context)
         localClockJob?.cancel()
         localClockJob = null
+        dotsJob?.cancel()
+        dotsJob = null
+        reviveJob?.cancel()
+        reviveJob = null
+        compass.stop()
+        if (::animationCoordinator.isInitialized) {
+            animationCoordinator.cancelActive()
+        }
         saveSpawnQueue()
     }
 
@@ -1337,42 +1352,65 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
          * in use the Glyph Toy is off, so the catch plays on the Glyph Matrix from here. Every tap
          * catches right away; the Glyph Matrix shows one catch at a time and skips the rest.
          */
-        fun catchOne(context: Context, from: String) {
+        fun catchOne(context: Context, from: String, onDone: () -> Unit = {}) {
             PreferencesManager(context).dailyStats.bump("throw_$from")
             val service = instance
-            if (service != null) {
-                service.coroutineScope?.launch { service.catchFirst() }
+            val serviceScope = service?.coroutineScope
+            if (service != null && serviceScope != null) {
+                serviceScope.launch {
+                    try {
+                        service.catchFirst()
+                    } finally {
+                        onDone()
+                    }
+                }
                 return
             }
             CatchRecorder.scope.launch {
-                val caught = savedQueueMutex.withLock { CatchRecorder.catchFromSavedQueue(context) } ?: return@launch
-                lastThrowCatch.value = caught
-                WidgetUpdater.refresh(context)
-                if (!throwing.compareAndSet(expect = false, update = true)) return@launch
                 try {
-                    AppMatrix.playCatch(context, caught)
+                    val caught =
+                        savedQueueMutex.withLock { CatchRecorder.catchFromSavedQueue(context) } ?: return@launch
+                    lastThrowCatch.value = caught
+                    WidgetUpdater.refresh(context)
+                    if (!throwing.compareAndSet(expect = false, update = true)) return@launch
+                    try {
+                        AppMatrix.playCatch(context, caught)
+                    } finally {
+                        throwing.value = false
+                    }
                 } finally {
-                    throwing.value = false
+                    onDone()
                 }
             }
         }
 
         /** "Flee": the first Pokémon waiting goes away uncaught, unless it's one to keep (see [isKeeper]). */
-        fun fleeOne(context: Context, from: String) {
+        fun fleeOne(context: Context, from: String, onDone: () -> Unit = {}) {
             PreferencesManager(context).dailyStats.bump("flee_$from")
             val service = instance
-            if (service != null) {
-                service.coroutineScope?.launch { service.fleeFirst() }
+            val serviceScope = service?.coroutineScope
+            if (service != null && serviceScope != null) {
+                serviceScope.launch {
+                    try {
+                        service.fleeFirst()
+                    } finally {
+                        onDone()
+                    }
+                }
                 return
             }
             CatchRecorder.scope.launch {
-                savedQueueMutex.withLock {
-                    val queue = readSavedQueue(context)
-                    if (queue.firstOrNull()?.isKeeper != false) return@withLock
-                    writeSavedQueue(context, queue.drop(1))
-                    PreferencesManager(context).addFlee(queue.first().pokemonId)
+                try {
+                    savedQueueMutex.withLock {
+                        val queue = readSavedQueue(context)
+                        if (queue.firstOrNull()?.isKeeper != false) return@withLock
+                        writeSavedQueue(context, queue.drop(1))
+                        PreferencesManager(context).addFlee(queue.first().pokemonId)
+                    }
+                    WidgetUpdater.refresh(context)
+                } finally {
+                    onDone()
                 }
-                WidgetUpdater.refresh(context)
             }
         }
 

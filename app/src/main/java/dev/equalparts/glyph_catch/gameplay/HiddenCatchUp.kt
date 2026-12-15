@@ -61,36 +61,45 @@ object HiddenCatchUp {
         val queue = PokemonGlyphToyService.readSavedQueue(app).toMutableList()
         val room = PokemonGlyphToyService.maxQueueSize(preferences) - queue.size
         if (room > 0) {
-            val gameplay = GameplayContext(app, WeatherProviderFactory.create(app), emptyList())
-            gameplay.trainer.refresh()
-            val engine = SpawnRulesEngine(
-                rules = createSpawnRules(gameplay),
-                speciesFilter = { gameplay.trainer.canSpawn(it.id) },
-                shinyMultiplier = {
-                    val trainer = gameplay.trainer
-                    EventHelpers.shinyMultiplier(it.id, trainer.catchCounts[it.id] ?: 0, firstShiny = !trainer.hasShiny)
-                },
-                repelled = gameplay.repels(preferences) { queue.map { it.pokemonId } },
-                skipsPool = gameplay.skipsPool()
-            )
-            val db = PokemonDatabase.getInstance(app)
-            repeat(minOf(missed, room)) {
-                val spawn = engine.spawn(SPAWN_MINUTES)
-                if (isRepelled(spawn, preferences, db, queue.map { it.pokemonId })) return@repeat
-                // Special Pokémon like Mew are one of a kind: never a second one while one waits
-                if (spawn.pool.isSpecial && queue.any { it.pokemonId == spawn.pokemon.id }) return@repeat
-                queue += PersistentSpawn(
-                    pokemonId = spawn.pokemon.id,
-                    poolName = spawn.pool.name,
-                    isSpecial = spawn.pool.isSpecial,
-                    isConditional = spawn.pool.isConditional,
-                    screenOffDurationMinutes = SPAWN_MINUTES,
-                    spawnedAtMillis = now,
-                    isShiny = spawn.isShiny,
-                    form = Forms.formFor(spawn.pokemon.id, gameplay.formConditions())
+            val weatherProvider = WeatherProviderFactory.create(app)
+            try {
+                val gameplay = GameplayContext(app, weatherProvider, emptyList())
+                gameplay.trainer.refresh()
+                val engine = SpawnRulesEngine(
+                    rules = createSpawnRules(gameplay),
+                    speciesFilter = { gameplay.trainer.canSpawn(it.id) },
+                    shinyMultiplier = {
+                        val trainer = gameplay.trainer
+                        EventHelpers.shinyMultiplier(
+                            it.id,
+                            trainer.catchCounts[it.id] ?: 0,
+                            firstShiny = !trainer.hasShiny
+                        )
+                    },
+                    repelled = gameplay.repels(preferences) { queue.map { it.pokemonId } },
+                    skipsPool = gameplay.skipsPool()
                 )
+                val db = PokemonDatabase.getInstance(app)
+                repeat(minOf(missed, room)) {
+                    val spawn = engine.spawn(SPAWN_MINUTES)
+                    if (isRepelled(spawn, preferences, db, queue.map { it.pokemonId })) return@repeat
+                    // Special Pokémon like Mew are one of a kind: never a second one while one waits
+                    if (spawn.pool.isSpecial && queue.any { it.pokemonId == spawn.pokemon.id }) return@repeat
+                    queue += PersistentSpawn(
+                        pokemonId = spawn.pokemon.id,
+                        poolName = spawn.pool.name,
+                        isSpecial = spawn.pool.isSpecial,
+                        isConditional = spawn.pool.isConditional,
+                        screenOffDurationMinutes = SPAWN_MINUTES,
+                        spawnedAtMillis = now,
+                        isShiny = spawn.isShiny,
+                        form = Forms.formFor(spawn.pokemon.id, gameplay.formConditions())
+                    )
+                }
+                PokemonGlyphToyService.writeSavedQueue(app, queue)
+            } finally {
+                weatherProvider.close()
             }
-            PokemonGlyphToyService.writeSavedQueue(app, queue)
         }
         preferences.lastToyTickAt = now
         WidgetUpdater.refresh(app)
