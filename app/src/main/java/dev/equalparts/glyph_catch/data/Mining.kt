@@ -39,19 +39,15 @@ object MiningConfig {
     const val REVIVE_CUT_MILLIS = 30 * 60 * 1000L
 
     /**
-     * Chance for each item on the wall; what's left is an evolution stone. At most one fossil per wall
-     * (without one, that chance goes to a stone too). Held items stay a rare treat.
+     * Chance for universal treasures on the wall; each biome adds its own exclusive drops on top, and
+     * what's left goes to that biome's evolution stones. At most one fossil per wall (without one, that
+     * chance goes to a stone too). Held items stay a rare treat.
      */
     const val FOSSIL_CHANCE = 0.25
     val TREASURE_CHANCES: List<Pair<Item, Double>> = listOf(
-        Item.LUCKY_EGG to 0.0025,
-        Item.SOOTHE_BELL to 0.0025,
-        Item.MAX_REVIVE to 0.01,
-        Item.PRISM_SCALE to 0.02,
         Item.REVIVE to 0.08,
         Item.INCENSE to 0.08,
-        Item.HEART_SCALE to 0.15,
-        Item.ODD_KEYSTONE to 0.15
+        Item.HEART_SCALE to 0.15
     )
 
     /** Odd Keystones come in a vein of a few at once, so the 108 for Spiritomb take weeks, not months. */
@@ -75,53 +71,123 @@ object MiningConfig {
     const val MIN_GEMS = 2
     const val MAX_GEMS = 4
 
-    /** How likely each biome is for a new wall, by season: crystal in winter, the volcano in summer. */
+    /**
+     * How likely each biome is for a new expedition, by season: Moss in spring, Volcano in summer,
+     * Sunken ruins in autumn, Crystal in winter, Cave steady year-round, and Metal as a rare vault.
+     */
     val BIOME_WEIGHTS: Map<Season, Map<MineBiome, Double>> = mapOf(
-        Season.SPRING to mapOf(MineBiome.CAVE to 0.50, MineBiome.CRYSTAL to 0.25, MineBiome.VOLCANIC to 0.25),
-        Season.SUMMER to mapOf(MineBiome.CAVE to 0.35, MineBiome.CRYSTAL to 0.15, MineBiome.VOLCANIC to 0.50),
-        Season.AUTUMN to mapOf(MineBiome.CAVE to 0.60, MineBiome.CRYSTAL to 0.20, MineBiome.VOLCANIC to 0.20),
-        Season.WINTER to mapOf(MineBiome.CAVE to 0.35, MineBiome.CRYSTAL to 0.50, MineBiome.VOLCANIC to 0.15)
+        Season.SPRING to mapOf(
+            MineBiome.CAVE to 0.18,
+            MineBiome.MOSS to 0.36,
+            MineBiome.CRYSTAL to 0.14,
+            MineBiome.VOLCANIC to 0.10,
+            MineBiome.SUNKEN to 0.14,
+            MineBiome.METAL to 0.08
+        ),
+        Season.SUMMER to mapOf(
+            MineBiome.CAVE to 0.18,
+            MineBiome.MOSS to 0.14,
+            MineBiome.CRYSTAL to 0.10,
+            MineBiome.VOLCANIC to 0.36,
+            MineBiome.SUNKEN to 0.14,
+            MineBiome.METAL to 0.08
+        ),
+        Season.AUTUMN to mapOf(
+            MineBiome.CAVE to 0.18,
+            MineBiome.MOSS to 0.14,
+            MineBiome.CRYSTAL to 0.14,
+            MineBiome.VOLCANIC to 0.10,
+            MineBiome.SUNKEN to 0.36,
+            MineBiome.METAL to 0.08
+        ),
+        Season.WINTER to mapOf(
+            MineBiome.CAVE to 0.18,
+            MineBiome.MOSS to 0.10,
+            MineBiome.CRYSTAL to 0.36,
+            MineBiome.VOLCANIC to 0.14,
+            MineBiome.SUNKEN to 0.14,
+            MineBiome.METAL to 0.08
+        )
     )
 }
 
-/** Where the wall comes from: each one holds its own stones and gems, and a few things only it has. */
-enum class MineBiome(val stones: List<Item>, val gems: List<Item>, val exclusive: Set<Item> = emptySet()) {
+/**
+ * Where an expedition goes: each regular biome owns its own stones, gems, fossils and signature
+ * treasure; [METAL] is a rare industrial vault with boosted rare drops.
+ */
+enum class MineBiome(
+    val stones: List<Item>,
+    val gems: List<Item>,
+    val fossils: List<Item>,
+    val exclusive: List<Pair<Item, Double>> = emptyList(),
+    val isRare: Boolean = false
+) {
     CAVE(
-        stones = listOf(Item.MOON_STONE, Item.DUSK_STONE, Item.LEAF_STONE),
-        gems = listOf(Item.NORMAL_GEM, Item.GRASS_GEM, Item.BUG_GEM, Item.POISON_GEM, Item.GHOST_GEM, Item.DARK_GEM),
-        exclusive = setOf(Item.ODD_KEYSTONE)
+        stones = listOf(Item.MOON_STONE, Item.SHINY_STONE),
+        gems = listOf(Item.NORMAL_GEM, Item.ROCK_GEM, Item.GROUND_GEM, Item.FIGHTING_GEM),
+        fossils = listOf(Item.SKULL_FOSSIL, Item.PLUME_FOSSIL),
+        exclusive = listOf(Item.LUCKY_EGG to 0.0125)
+    ),
+    MOSS(
+        stones = listOf(Item.LEAF_STONE, Item.SUN_STONE),
+        gems = listOf(Item.GRASS_GEM, Item.BUG_GEM, Item.POISON_GEM, Item.FLYING_GEM),
+        fossils = listOf(Item.OLD_AMBER, Item.ROOT_FOSSIL),
+        exclusive = listOf(Item.SOOTHE_BELL to 0.0125)
     ),
     CRYSTAL(
-        stones = listOf(Item.WATER_STONE, Item.ICE_STONE, Item.SHINY_STONE, Item.DAWN_STONE),
-        gems = listOf(
-            Item.WATER_GEM,
-            Item.ICE_GEM,
-            Item.PSYCHIC_GEM,
-            Item.FAIRY_GEM,
-            Item.FLYING_GEM,
-            Item.DRAGON_GEM
-        ),
-        exclusive = setOf(Item.PRISM_SCALE)
+        stones = listOf(Item.WATER_STONE, Item.ICE_STONE),
+        gems = listOf(Item.WATER_GEM, Item.ICE_GEM, Item.FAIRY_GEM),
+        fossils = listOf(Item.COVER_FOSSIL, Item.CLAW_FOSSIL),
+        exclusive = listOf(Item.PRISM_SCALE to 0.03)
     ),
     VOLCANIC(
-        stones = listOf(Item.FIRE_STONE, Item.THUNDER_STONE, Item.SUN_STONE),
-        gems = listOf(Item.FIRE_GEM, Item.GROUND_GEM, Item.ROCK_GEM, Item.FIGHTING_GEM, Item.STEEL_GEM)
+        stones = listOf(Item.FIRE_STONE, Item.THUNDER_STONE),
+        gems = listOf(Item.FIRE_GEM, Item.STEEL_GEM, Item.DRAGON_GEM),
+        fossils = listOf(Item.ARMOR_FOSSIL),
+        exclusive = listOf(Item.MAX_REVIVE to 0.05)
+    ),
+    SUNKEN(
+        stones = listOf(Item.DUSK_STONE, Item.DAWN_STONE),
+        gems = listOf(Item.GHOST_GEM, Item.DARK_GEM, Item.PSYCHIC_GEM),
+        fossils = listOf(Item.HELIX_FOSSIL, Item.DOME_FOSSIL),
+        exclusive = listOf(Item.ODD_KEYSTONE to 0.25)
+    ),
+    METAL(
+        stones = listOf(Item.THUNDER_STONE, Item.SHINY_STONE),
+        gems = listOf(Item.STEEL_GEM, Item.DRAGON_GEM, Item.PSYCHIC_GEM),
+        fossils = listOf(Item.ARMOR_FOSSIL),
+        exclusive = listOf(
+            Item.LUCKY_EGG to 0.025,
+            Item.SOOTHE_BELL to 0.025,
+            Item.MAX_REVIVE to 0.12
+        ),
+        isRare = true
     );
 
-    companion object {
-        private val ALL_EXCLUSIVE = entries.flatMap { it.exclusive }.toSet()
+    val exclusiveItems: Set<Item> get() = exclusive.map { it.first }.toSet()
 
-        fun roll(season: Season, random: Random): MineBiome {
-            var roll = random.nextDouble()
-            for ((biome, weight) in MiningConfig.BIOME_WEIGHTS.getValue(season)) {
+    companion object {
+        /** The five standard biomes that partition every stone, gem and fossil. */
+        val REGULAR: List<MineBiome> = entries.filterNot { it.isRare }
+
+        fun roll(season: Season, random: Random, exclude: Set<MineBiome> = emptySet()): MineBiome {
+            val weights = MiningConfig.BIOME_WEIGHTS.getValue(season).filterKeys { it !in exclude }
+            val total = weights.values.sum()
+            if (total <= 0.0) return entries.firstOrNull { it !in exclude } ?: CAVE
+            var roll = random.nextDouble() * total
+            for ((biome, weight) in weights) {
                 if (roll < weight) return biome
                 roll -= weight
             }
-            return CAVE
+            return weights.keys.last()
         }
 
-        /** Whether [item] can turn up in [biome]: anything not kept for one biome, plus that biome's own. */
-        fun allows(biome: MineBiome, item: Item): Boolean = item !in ALL_EXCLUSIVE || item in biome.exclusive
+        /** Two distinct destinations for an expedition, weighted by [season]. */
+        fun rollPair(season: Season, random: Random): List<MineBiome> {
+            val first = roll(season, random)
+            val second = roll(season, random, setOf(first))
+            return listOf(first, second)
+        }
     }
 }
 
@@ -166,15 +232,25 @@ object Mining {
     fun lootPool(activeRegions: Set<Region>): List<Item> =
         FOSSILS.filterValues { Region.of(it) in activeRegions }.keys.toList()
 
+    /**
+     * Fossils for [biome] within [activeRegions]: prefers the biome's native fossils, falling back to
+     * any active regional fossil when none of the biome's regions are unlocked yet.
+     */
+    fun lootPool(activeRegions: Set<Region>, biome: MineBiome): List<Item> {
+        val regional = lootPool(activeRegions)
+        val native = biome.fossils.filter { it in regional }
+        return native.ifEmpty { regional }
+    }
+
     fun newDig(
         activeRegions: Set<Region>,
         random: Random = Random,
         halloween: Boolean = EventHelpers.isHalloween(),
         hadSpiritomb: Boolean = false,
-        season: Season = Season.SPRING
+        season: Season = Season.SPRING,
+        biome: MineBiome = MineBiome.roll(season, random)
     ): Dig {
-        val biome = MineBiome.roll(season, random)
-        val fossils = lootPool(activeRegions)
+        val fossils = lootPool(activeRegions, biome)
         val items = mutableListOf<Buried>()
         val taken = mutableSetOf<Pair<Int, Int>>()
         val wanted = random.nextInt(MiningConfig.MIN_ITEMS, MiningConfig.MAX_ITEMS + 1)
@@ -239,19 +315,23 @@ object Mining {
     fun isFinished(dig: Dig, maxCracks: Int = MiningConfig.MAX_CRACKS): Boolean = dig.cracks >= maxCracks ||
         (dig.items.isNotEmpty() && dig.items.all { isUncovered(dig, it) })
 
-    /** A new fragment fits if fewer than the maximum are waiting, counting the one being dug. */
+    /** A new expedition fits if fewer than the maximum are waiting, counting the one being dug. */
     fun canReceiveFragment(waiting: Int, digging: Boolean, halloween: Boolean = EventHelpers.isHalloween()): Boolean =
         waiting + (if (digging) 1 else 0) <
             if (halloween) MiningConfig.HALLOWEEN_MAX_FRAGMENTS else MiningConfig.MAX_FRAGMENTS
 
     /**
-     * Fossils as one group (so more active regions don't mean more fossils), at most one per wall. Another
-     * biome's own items leave their chance to the stones, which, like the gems, come from this biome.
+     * Biome-exclusive drops first, then universal treasures, gems, at most one fossil per wall, and
+     * finally that biome's evolution stones.
      */
     internal fun pick(fossils: List<Item>, hasFossil: Boolean, biome: MineBiome, random: Random): Item {
         var roll = random.nextDouble()
+        for ((item, chance) in biome.exclusive) {
+            if (roll < chance) return item
+            roll -= chance
+        }
         for ((item, chance) in MiningConfig.TREASURE_CHANCES) {
-            if (roll < chance) return if (MineBiome.allows(biome, item)) item else biome.stones.random(random)
+            if (roll < chance) return item
             roll -= chance
         }
         if (roll < MiningConfig.GEM_CHANCE) return biome.gems.random(random)

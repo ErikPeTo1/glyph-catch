@@ -413,12 +413,27 @@ class PreferencesManager(context: Context) {
         get() = prefs.getInt(KEY_MINING_FRAGMENTS, 0)
         set(value) = prefs.edit { putInt(KEY_MINING_FRAGMENTS, value) }
 
-    /** The fragment being dug, saved after every hit so leaving never loses anything. */
+    /** The expedition wall being dug, saved after every hit so leaving never loses anything. */
     var miningDig: Dig?
         get() = prefs.getString(KEY_MINING_DIG, null)
             ?.let { runCatching { json.decodeFromString<Dig>(it) }.getOrNull() }
         set(value) = prefs.edit {
             if (value == null) remove(KEY_MINING_DIG) else putString(KEY_MINING_DIG, json.encodeToString(value))
+        }
+
+    /** The two destinations offered for the next expedition, kept so backing out can't reroll them. */
+    var miningDestinations: List<MineBiome>
+        get() = prefs.getString(KEY_MINING_DESTINATIONS, null)
+            ?.split(',')
+            ?.mapNotNull { name -> MineBiome.entries.firstOrNull { it.name == name } }
+            ?.distinct()
+            ?: emptyList()
+        set(value) = prefs.edit {
+            if (value.isEmpty()) {
+                remove(KEY_MINING_DESTINATIONS)
+            } else {
+                putString(KEY_MINING_DESTINATIONS, value.joinToString(",") { it.name })
+            }
         }
 
     /** The scientist who revives fossils is in the Pokégear. */
@@ -1013,6 +1028,7 @@ class PreferencesManager(context: Context) {
         private const val KEY_MINER_MET = "miner_met"
         private const val KEY_MINING_FRAGMENTS = "mining_fragments"
         private const val KEY_MINING_DIG = "mining_dig"
+        private const val KEY_MINING_DESTINATIONS = "mining_destinations"
         private const val KEY_SCIENTIST_MET = "scientist_met"
         private const val KEY_RUIN_MANIAC_MET = "ruin_maniac_met"
         private const val KEY_REVIVE_SPECIES = "revive_species"

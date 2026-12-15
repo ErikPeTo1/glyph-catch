@@ -12,7 +12,9 @@ import org.junit.Test
 class MineTreasuresTest {
     @Test
     fun `every item the wall can hold has a shape and a pocket`() {
-        val possible = MiningConfig.TREASURE_CHANCES.map { it.first } + FOSSILS.keys + EVOLUTION_STONES + Incenses.GEMS
+        val exclusives = MineBiome.entries.flatMap { it.exclusiveItems }
+        val possible = MiningConfig.TREASURE_CHANCES.map { it.first } + exclusives +
+            FOSSILS.keys + EVOLUTION_STONES + Incenses.GEMS
         possible.forEach {
             assertTrue("$it has no shape", it in MiningShapes.ROWS)
             it.pocket
@@ -22,55 +24,102 @@ class MineTreasuresTest {
     @Test
     fun `treasures stay rarer than stones and held items are a rare treat`() {
         val random = Random(42)
-        val fossils = FOSSILS.keys.toList()
-        val picks = List(200_000) { Mining.pick(fossils, hasFossil = false, MineBiome.CAVE, random) }
-        val share = picks.groupingBy { it }.eachCount().mapValues { it.value / picks.size.toDouble() }
-        val held = (share[Item.LUCKY_EGG] ?: 0.0) + (share[Item.SOOTHE_BELL] ?: 0.0)
-        assertEquals(0.005, held, 0.001)
-        assertEquals(0.15, share.getValue(Item.ODD_KEYSTONE), 0.005)
-        assertEquals(0.25, fossils.sumOf { share[it] ?: 0.0 }, 0.005)
-        assertEquals(MiningConfig.GEM_CHANCE, Incenses.GEMS.sumOf { share[it] ?: 0.0 }, 0.005)
-        // Gems took most of the stones' room, but some still turn up
-        assertTrue(EVOLUTION_STONES.sumOf { share[it] ?: 0.0 } > 0.08)
+        val cavePicks = List(200_000) { Mining.pick(MineBiome.CAVE.fossils, hasFossil = false, MineBiome.CAVE, random) }
+        val caveShare = cavePicks.groupingBy { it }.eachCount().mapValues { it.value / cavePicks.size.toDouble() }
+        assertEquals(0.0125, caveShare.getValue(Item.LUCKY_EGG), 0.002)
+        assertEquals(0.25, MineBiome.CAVE.fossils.sumOf { caveShare[it] ?: 0.0 }, 0.005)
+        assertEquals(MiningConfig.GEM_CHANCE, Incenses.GEMS.sumOf { caveShare[it] ?: 0.0 }, 0.005)
+        assertTrue(EVOLUTION_STONES.sumOf { caveShare[it] ?: 0.0 } > 0.24)
+
+        val sunkenPicks = List(200_000) {
+            Mining.pick(MineBiome.SUNKEN.fossils, hasFossil = false, MineBiome.SUNKEN, random)
+        }
+        val sunkenShare = sunkenPicks.groupingBy { it }.eachCount().mapValues { it.value / sunkenPicks.size.toDouble() }
+        assertEquals(0.25, sunkenShare.getValue(Item.ODD_KEYSTONE), 0.005)
+        assertTrue(EVOLUTION_STONES.sumOf { sunkenShare[it] ?: 0.0 } > 0.03)
+
+        val metalPicks = List(100_000) {
+            Mining.pick(MineBiome.METAL.fossils, hasFossil = false, MineBiome.METAL, random)
+        }
+        val metalShare = metalPicks.groupingBy { it }.eachCount().mapValues { it.value / metalPicks.size.toDouble() }
+        assertEquals(0.025, metalShare.getValue(Item.LUCKY_EGG), 0.003)
+        assertEquals(0.025, metalShare.getValue(Item.SOOTHE_BELL), 0.003)
+        assertEquals(0.12, metalShare.getValue(Item.MAX_REVIVE), 0.005)
     }
 
     @Test
-    fun `each biome keeps its own stones, gems and treasures`() {
-        val stones = MineBiome.entries.flatMap { it.stones }
-        val gems = MineBiome.entries.flatMap { it.gems }
-        // Every stone and gem lives in exactly one biome
+    fun `each regular biome keeps its own stones, gems, fossils and treasures`() {
+        val stones = MineBiome.REGULAR.flatMap { it.stones }
+        val gems = MineBiome.REGULAR.flatMap { it.gems }
+        val fossils = MineBiome.REGULAR.flatMap { it.fossils }
+        val exclusives = MineBiome.REGULAR.flatMap { it.exclusiveItems }
+        // Every stone, gem and fossil lives in exactly one regular biome
         assertEquals(EVOLUTION_STONES.sorted(), stones.sorted())
         assertEquals(Incenses.GEMS.sorted(), gems.sorted())
-        val fossils = FOSSILS.keys.toList()
-        MineBiome.entries.forEach { biome ->
+        assertEquals(FOSSILS.keys.sorted(), fossils.sorted())
+        assertEquals(exclusives.size, exclusives.toSet().size)
+
+        MineBiome.REGULAR.forEach { biome ->
             val random = Random(biome.ordinal)
-            val picks = List(50_000) { Mining.pick(fossils, hasFossil = false, biome, random) }.toSet()
-            val others = MineBiome.entries - biome
+            val picks = List(50_000) { Mining.pick(biome.fossils, hasFossil = false, biome, random) }.toSet()
+            val others = MineBiome.REGULAR - biome
             others.forEach { other ->
                 assertTrue(
                     "$other stuff in $biome",
                     picks.none {
                         it in other.stones ||
                             it in other.gems ||
-                            it in other.exclusive
+                            it in other.fossils ||
+                            it in other.exclusiveItems
                     }
                 )
             }
-            assertTrue(picks.containsAll(biome.exclusive))
+            assertTrue(picks.containsAll(biome.exclusiveItems))
         }
     }
 
     @Test
-    fun `the season tips the biome odds`() {
-        MiningConfig.BIOME_WEIGHTS.values.forEach { assertEquals(1.0, it.values.sum(), 1e-9) }
+    fun `fossils follow biome affinity with regional fallback`() {
+        val allRegions = Region.entries.toSet()
+        MineBiome.entries.forEach { biome ->
+            assertEquals(biome.fossils, Mining.lootPool(allRegions, biome))
+        }
+        val kanto = setOf(Region.KANTO)
+        val kantoFossils = Mining.lootPool(kanto)
+        assertEquals(listOf(Item.HELIX_FOSSIL, Item.DOME_FOSSIL), Mining.lootPool(kanto, MineBiome.SUNKEN))
+        assertEquals(listOf(Item.OLD_AMBER), Mining.lootPool(kanto, MineBiome.MOSS))
+        // Biomes without Kanto fossils fall back to Kanto's pool so early players aren't locked out
+        assertEquals(kantoFossils, Mining.lootPool(kanto, MineBiome.VOLCANIC))
+        assertEquals(kantoFossils, Mining.lootPool(kanto, MineBiome.CRYSTAL))
+        assertEquals(kantoFossils, Mining.lootPool(kanto, MineBiome.CAVE))
+        assertEquals(kantoFossils, Mining.lootPool(kanto, MineBiome.METAL))
+    }
+
+    @Test
+    fun `the season tips the biome odds and expedition pairs stay distinct`() {
+        MiningConfig.BIOME_WEIGHTS.values.forEach { weights ->
+            assertEquals(MineBiome.entries.toSet(), weights.keys)
+            assertEquals(1.0, weights.values.sum(), 1e-9)
+        }
         val random = Random(3)
         fun share(season: Season, biome: MineBiome) =
             List(20_000) { MineBiome.roll(season, random) }.count { it == biome } / 20_000.0
-        assertTrue(share(Season.WINTER, MineBiome.CRYSTAL) > 0.45)
-        assertTrue(share(Season.SUMMER, MineBiome.VOLCANIC) > 0.45)
+        assertTrue(share(Season.SPRING, MineBiome.MOSS) > 0.32)
+        assertTrue(share(Season.SUMMER, MineBiome.VOLCANIC) > 0.32)
+        assertTrue(share(Season.AUTUMN, MineBiome.SUNKEN) > 0.32)
+        assertTrue(share(Season.WINTER, MineBiome.CRYSTAL) > 0.32)
+        assertTrue(share(Season.WINTER, MineBiome.METAL) in 0.05..0.11)
+
         // The wall keeps the biome it was rolled with
-        val winter = List(200) { Mining.newDig(Region.entries.toSet(), Random(it), season = Season.WINTER).biome }
+        val winter = List(400) { Mining.newDig(Region.entries.toSet(), Random(it), season = Season.WINTER).biome }
         assertEquals(MineBiome.CRYSTAL, winter.groupingBy { it }.eachCount().maxBy { it.value }.key)
+
+        // Expedition offers always show two distinct destinations
+        repeat(500) { i ->
+            val pair = MineBiome.rollPair(Season.entries[i % Season.entries.size], random)
+            assertEquals(2, pair.size)
+            assertEquals(2, pair.toSet().size)
+        }
     }
 
     @Test
@@ -88,28 +137,45 @@ class MineTreasuresTest {
         var dig = Dig(List(MiningConfig.WIDTH * MiningConfig.HEIGHT) { 1 }, listOf(vein))
         Mining.cells(vein).forEach { (x, y) -> dig = Mining.hit(dig, x, y, MiningTool.PICK) }
         assertEquals(List(4) { Item.ODD_KEYSTONE }, Mining.collected(dig))
-        val walls = List(300) { Mining.newDig(Region.entries.toSet(), Random(it), halloween = false) }
-        walls.flatMap { it.items }.filter { it.item == Item.ODD_KEYSTONE }.forEach {
+        val walls = List(300) {
+            Mining.newDig(Region.entries.toSet(), Random(it), halloween = false, biome = MineBiome.SUNKEN)
+        }
+        val keystones = walls.flatMap { it.items }.filter { it.item == Item.ODD_KEYSTONE }
+        assertTrue(keystones.isNotEmpty())
+        keystones.forEach {
             assertTrue(it.count in MiningConfig.MIN_KEYSTONES..MiningConfig.MAX_KEYSTONES)
         }
     }
 
     @Test
     fun `halloween doubles the odd keystone veins`() {
-        val normal = Mining.newDig(Region.entries.toSet(), Random(7), halloween = false)
-        val spooky = Mining.newDig(Region.entries.toSet(), Random(7), halloween = true)
         val keystones = { dig: Dig -> dig.items.filter { it.item == Item.ODD_KEYSTONE }.map { it.count } }
-        assertEquals(keystones(normal).map { it * MiningConfig.HALLOWEEN_KEYSTONE_MULTIPLIER }, keystones(spooky))
+        val normal = (0 until 50).flatMap {
+            keystones(Mining.newDig(Region.entries.toSet(), Random(it), halloween = false, biome = MineBiome.SUNKEN))
+        }
+        val spooky = (0 until 50).flatMap {
+            keystones(Mining.newDig(Region.entries.toSet(), Random(it), halloween = true, biome = MineBiome.SUNKEN))
+        }
+        assertTrue(normal.isNotEmpty())
+        assertEquals(normal.map { it * MiningConfig.HALLOWEEN_KEYSTONE_MULTIPLIER }, spooky)
     }
 
     @Test
     fun `after the first spiritomb the veins double`() {
         val keystones = { dig: Dig -> dig.items.filter { it.item == Item.ODD_KEYSTONE }.map { it.count } }
         val before = (0 until 50).flatMap {
-            keystones(Mining.newDig(Region.entries.toSet(), Random(it), halloween = false))
+            keystones(Mining.newDig(Region.entries.toSet(), Random(it), halloween = false, biome = MineBiome.SUNKEN))
         }
         val after = (0 until 50).flatMap {
-            keystones(Mining.newDig(Region.entries.toSet(), Random(it), halloween = false, hadSpiritomb = true))
+            keystones(
+                Mining.newDig(
+                    Region.entries.toSet(),
+                    Random(it),
+                    halloween = false,
+                    hadSpiritomb = true,
+                    biome = MineBiome.SUNKEN
+                )
+            )
         }
         assertTrue(before.isNotEmpty())
         assertEquals(before.map { it * MiningConfig.SPIRITOMB_KEYSTONE_MULTIPLIER }, after)

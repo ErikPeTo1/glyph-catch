@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -36,9 +38,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -88,6 +93,7 @@ import dev.equalparts.glyph_catch.rememberFemaleSprite
 import dev.equalparts.glyph_catch.screens.AnimatedPokemonSprite
 import dev.equalparts.glyph_catch.util.ItemSpriteUtils
 import kotlin.math.roundToInt
+import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
@@ -108,11 +114,21 @@ fun MiningScreen(db: PokemonDatabase, preferencesManager: PreferencesManager, on
     val maxCracks = remember { MiningConfig.maxCracks(preferencesManager.sturdyWall) }
     var dig by remember { mutableStateOf(preferencesManager.miningDig) }
     var fragments by remember { mutableIntStateOf(preferencesManager.miningFragments) }
+    var destinations by remember { mutableStateOf(preferencesManager.miningDestinations) }
     var tool by remember { mutableStateOf(MiningTool.PICK) }
     val context = LocalContext.current
+    val color = LocalColorSprites.current
     var found by remember { mutableStateOf<List<Item>?>(null) }
     val hadSpiritomb by produceState(false) {
         value = withContext(Dispatchers.IO) { db.pokemonDao().hasPokedexEntry(Pokemon.SPIRITOMB.id) }
+    }
+
+    LaunchedEffect(dig, fragments) {
+        if (dig == null && fragments > 0 && destinations.size < 2) {
+            val rolled = MineBiome.rollPair(Season.current(preferencesManager), Random)
+            preferencesManager.miningDestinations = rolled
+            destinations = rolled
+        }
     }
 
     fun finish(done: Dig) {
@@ -127,73 +143,91 @@ fun MiningScreen(db: PokemonDatabase, preferencesManager: PreferencesManager, on
         CatchRecorder.scope.launch { items.forEach { CatchRecorder.grant(db, it) } }
     }
 
+    fun startExpedition(chosen: MineBiome) {
+        if (fragments <= 0 || dig != null) return
+        val owned = inventory.ownedItems()
+        val fresh = Mining.newDig(
+            Region.active(owned, preferencesManager.disabledRegions),
+            hadSpiritomb = hadSpiritomb,
+            season = Season.current(preferencesManager),
+            biome = chosen
+        )
+        preferencesManager.miningDig = fresh
+        preferencesManager.miningFragments = fragments - 1
+        preferencesManager.miningDestinations = emptyList()
+        fragments -= 1
+        destinations = emptyList()
+        dig = fresh
+    }
+
     AppScaffoldWithTopBar(title = stringResource(R.string.mine_title), onBackClick = onBackClick) { padding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(AppSizes.spacingLarge),
-            verticalArrangement = Arrangement.spacedBy(AppSizes.spacingMedium),
-            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                pluralStringResource(R.plurals.miner_subtitle, fragments, fragments),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            val current = dig
-            if (current == null) {
-                if (fragments > 0) {
-                    Button(onClick = {
-                        val owned = inventory.ownedItems()
-                        val fresh = Mining.newDig(
-                            Region.active(owned, preferencesManager.disabledRegions),
-                            hadSpiritomb = hadSpiritomb,
-                            season = Season.current(preferencesManager)
+            val activeDig = dig
+            if (activeDig != null) {
+                BiomeBackdrop(biome = activeDig.biome, color = color)
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(AppSizes.spacingLarge),
+                verticalArrangement = Arrangement.spacedBy(AppSizes.spacingMedium),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    pluralStringResource(R.plurals.miner_subtitle, fragments, fragments),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (activeDig == null) {
+                    if (fragments > 0) {
+                        Text(
+                            stringResource(R.string.mine_choose_destination),
+                            style = MaterialTheme.typography.labelLarge
                         )
-                        preferencesManager.miningDig = fresh
-                        preferencesManager.miningFragments = fragments - 1
-                        fragments -= 1
-                        dig = fresh
-                    }) { Text(stringResource(R.string.mine_start)) }
-                } else {
-                    Text(
-                        stringResource(R.string.mine_empty, MiningConfig.CATCHES_PER_FRAGMENT),
-                        style = MaterialTheme.typography.bodyMedium
+                        destinations.forEach { biome ->
+                            ExpeditionCard(
+                                biome = biome,
+                                color = color,
+                                onClick = { startExpedition(biome) }
+                            )
+                        }
+                    } else {
+                        Text(
+                            stringResource(R.string.mine_empty, MiningConfig.CATCHES_PER_FRAGMENT),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                    return@Column
+                }
+
+                Text(
+                    stringResource(activeDig.biome.titleRes()),
+                    style = MaterialTheme.typography.labelLarge
+                )
+                CrackBar(activeDig.cracks, maxCracks)
+                MineWall(activeDig) { x, y ->
+                    val next = Mining.hit(activeDig, x, y, tool, maxCracks)
+                    // Saved before anything else: leaving now loses nothing
+                    preferencesManager.miningDig = next
+                    dig = next
+                    if (Mining.isFinished(next, maxCracks)) finish(next)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(AppSizes.spacingMedium)) {
+                    FilterChip(
+                        selected = tool == MiningTool.PICK,
+                        onClick = { tool = MiningTool.PICK },
+                        label = { Text(stringResource(R.string.mine_pick)) }
+                    )
+                    FilterChip(
+                        selected = tool == MiningTool.HAMMER,
+                        onClick = { tool = MiningTool.HAMMER },
+                        label = { Text(stringResource(R.string.mine_hammer)) }
                     )
                 }
-                return@Column
-            }
-
-            Text(
-                stringResource(
-                    when (current.biome) {
-                        MineBiome.CAVE -> R.string.mine_biome_cave
-                        MineBiome.CRYSTAL -> R.string.mine_biome_crystal
-                        MineBiome.VOLCANIC -> R.string.mine_biome_volcanic
-                    }
-                ),
-                style = MaterialTheme.typography.labelLarge
-            )
-            CrackBar(current.cracks, maxCracks)
-            MineWall(current) { x, y ->
-                val next = Mining.hit(current, x, y, tool, maxCracks)
-                // Saved before anything else: leaving now loses nothing
-                preferencesManager.miningDig = next
-                dig = next
-                if (Mining.isFinished(next, maxCracks)) finish(next)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(AppSizes.spacingMedium)) {
-                FilterChip(
-                    selected = tool == MiningTool.PICK,
-                    onClick = { tool = MiningTool.PICK },
-                    label = { Text(stringResource(R.string.mine_pick)) }
-                )
-                FilterChip(
-                    selected = tool == MiningTool.HAMMER,
-                    onClick = { tool = MiningTool.HAMMER },
-                    label = { Text(stringResource(R.string.mine_hammer)) }
-                )
             }
         }
     }
@@ -244,15 +278,16 @@ private fun CrackBar(cracks: Int, maxCracks: Int) {
 }
 
 /**
- * The rock wall: pixel-art rock that gets harder-looking the more layers are left, from the wall's biome
- * in color and from the grey Glyph set without.
+ * The rock wall: pixel-art rock that gets harder-looking the more layers are left. Each biome keeps
+ * its own silhouette in no-color mode too, desaturated to greyscale.
  */
 @Composable
 private fun MineWall(dig: Dig, onHit: (Int, Int) -> Unit) {
     val context = LocalContext.current
     val color = LocalColorSprites.current
+    val tileFilter = if (color) null else MonochromeFilter
     // Ground first, then soft, medium and hard rock
-    val tiles = wallTiles(dig.biome, color).map { ImageBitmap.imageResource(it) }
+    val tiles = wallTiles(dig.biome).map { ImageBitmap.imageResource(it) }
     val ground = tiles[0]
     val rocks = tiles.drop(1)
     Box(
@@ -263,7 +298,7 @@ private fun MineWall(dig: Dig, onHit: (Int, Int) -> Unit) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val cell = size.width / MiningConfig.WIDTH
             for (y in 0 until MiningConfig.HEIGHT) {
-                for (x in 0 until MiningConfig.WIDTH) drawTile(ground, x, y, cell)
+                for (x in 0 until MiningConfig.WIDTH) drawTile(ground, x, y, cell, tileFilter)
             }
         }
         // Each item's own icon, drawn over its cells
@@ -306,43 +341,187 @@ private fun MineWall(dig: Dig, onHit: (Int, Int) -> Unit) {
                     val layers = dig.layers[y * MiningConfig.WIDTH + x]
                     if (layers == 0) continue
                     // 1-2 soft, 3-4 medium, 5-6 hard
-                    drawTile(rocks[((layers - 1) / 2).coerceIn(0, rocks.lastIndex)], x, y, cell)
+                    drawTile(rocks[((layers - 1) / 2).coerceIn(0, rocks.lastIndex)], x, y, cell, tileFilter)
                 }
             }
         }
     }
 }
 
-/** The wall's tiles (ground, soft, medium, hard): the biome's in color, the grey Glyph set without. */
-private fun wallTiles(biome: MineBiome, color: Boolean): List<Int> = when {
-    !color -> listOf(
-        R.drawable.mine_mono_ground,
-        R.drawable.mine_mono_rock_soft,
-        R.drawable.mine_mono_rock_medium,
-        R.drawable.mine_mono_rock_hard
-    )
-    biome == MineBiome.CRYSTAL -> listOf(
-        R.drawable.mine_crystal_ground,
-        R.drawable.mine_crystal_rock_soft,
-        R.drawable.mine_crystal_rock_medium,
-        R.drawable.mine_crystal_rock_hard
-    )
-    biome == MineBiome.VOLCANIC -> listOf(
-        R.drawable.mine_volcanic_ground,
-        R.drawable.mine_volcanic_rock_soft,
-        R.drawable.mine_volcanic_rock_medium,
-        R.drawable.mine_volcanic_rock_hard
-    )
-    else -> listOf(
+/** Faint tiled biome atmosphere behind an active expedition, fading into OLED black. */
+@Composable
+private fun BiomeBackdrop(biome: MineBiome, color: Boolean) {
+    val tile = ImageBitmap.imageResource(wallTiles(biome)[2])
+    val filter = if (color) null else MonochromeFilter
+    Box(modifier = Modifier.fillMaxSize()) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val cell = (size.width / 8f).coerceAtLeast(32f)
+            val cols = (size.width / cell).toInt() + 1
+            val rows = (size.height / cell).toInt() + 1
+            for (y in 0 until rows) {
+                for (x in 0 until cols) {
+                    drawTile(tile, x, y, cell, filter, alpha = if (color) 0.14f else 0.08f)
+                }
+            }
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            Color.Black.copy(alpha = 0.72f),
+                            Color.Black.copy(alpha = 0.55f),
+                            Color.Black.copy(alpha = 0.88f)
+                        )
+                    )
+                )
+        )
+    }
+}
+
+/** Expedition destination card textured with the biome's rock so you see where you're heading. */
+@Composable
+private fun ExpeditionCard(biome: MineBiome, color: Boolean, onClick: () -> Unit) {
+    val tiles = wallTiles(biome)
+    val medium = ImageBitmap.imageResource(tiles[2])
+    val hard = ImageBitmap.imageResource(tiles[3])
+    val filter = if (color) null else MonochromeFilter
+    val shape = RoundedCornerShape(12.dp)
+    val borderColor = if (biome.isRare) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.outlineVariant
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .border(1.dp, borderColor, shape)
+            .clickable(onClick = onClick)
+    ) {
+        Canvas(modifier = Modifier.matchParentSize()) {
+            val cell = 48.dp.toPx()
+            val cols = (size.width / cell).toInt() + 1
+            val rows = (size.height / cell).toInt() + 1
+            for (y in 0 until rows) {
+                for (x in 0 until cols) {
+                    drawTile(if ((x + y) % 2 == 0) medium else hard, x, y, cell, filter, alpha = 0.55f)
+                }
+            }
+        }
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(
+                            Color.Black.copy(alpha = 0.86f),
+                            Color.Black.copy(alpha = 0.68f),
+                            Color.Black.copy(alpha = 0.45f)
+                        )
+                    )
+                )
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = AppSizes.spacingLarge, vertical = AppSizes.spacingMedium),
+            verticalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)
+            ) {
+                Text(
+                    stringResource(biome.titleRes()),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Color.White
+                )
+                if (biome.isRare) {
+                    Text(
+                        stringResource(R.string.mine_biome_rare_tag),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+            Text(
+                stringResource(biome.hintRes()),
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.White.copy(alpha = 0.78f)
+            )
+        }
+    }
+}
+
+private fun MineBiome.titleRes(): Int = when (this) {
+    MineBiome.CAVE -> R.string.mine_biome_cave
+    MineBiome.MOSS -> R.string.mine_biome_moss
+    MineBiome.CRYSTAL -> R.string.mine_biome_crystal
+    MineBiome.VOLCANIC -> R.string.mine_biome_volcanic
+    MineBiome.SUNKEN -> R.string.mine_biome_sunken
+    MineBiome.METAL -> R.string.mine_biome_metal
+}
+
+private fun MineBiome.hintRes(): Int = when (this) {
+    MineBiome.CAVE -> R.string.mine_biome_cave_hint
+    MineBiome.MOSS -> R.string.mine_biome_moss_hint
+    MineBiome.CRYSTAL -> R.string.mine_biome_crystal_hint
+    MineBiome.VOLCANIC -> R.string.mine_biome_volcanic_hint
+    MineBiome.SUNKEN -> R.string.mine_biome_sunken_hint
+    MineBiome.METAL -> R.string.mine_biome_metal_hint
+}
+
+/** The wall's tiles (ground, soft, medium, hard) for [biome]. */
+private fun wallTiles(biome: MineBiome): List<Int> = when (biome) {
+    MineBiome.CAVE -> listOf(
         R.drawable.mine_ground,
         R.drawable.mine_rock_soft,
         R.drawable.mine_rock_medium,
         R.drawable.mine_rock_hard
     )
+    MineBiome.MOSS -> listOf(
+        R.drawable.mine_moss_ground,
+        R.drawable.mine_moss_rock_soft,
+        R.drawable.mine_moss_rock_medium,
+        R.drawable.mine_moss_rock_hard
+    )
+    MineBiome.CRYSTAL -> listOf(
+        R.drawable.mine_crystal_ground,
+        R.drawable.mine_crystal_rock_soft,
+        R.drawable.mine_crystal_rock_medium,
+        R.drawable.mine_crystal_rock_hard
+    )
+    MineBiome.VOLCANIC -> listOf(
+        R.drawable.mine_volcanic_ground,
+        R.drawable.mine_volcanic_rock_soft,
+        R.drawable.mine_volcanic_rock_medium,
+        R.drawable.mine_volcanic_rock_hard
+    )
+    MineBiome.SUNKEN -> listOf(
+        R.drawable.mine_sunken_ground,
+        R.drawable.mine_sunken_rock_soft,
+        R.drawable.mine_sunken_rock_medium,
+        R.drawable.mine_sunken_rock_hard
+    )
+    MineBiome.METAL -> listOf(
+        R.drawable.mine_mono_ground,
+        R.drawable.mine_mono_rock_soft,
+        R.drawable.mine_mono_rock_medium,
+        R.drawable.mine_mono_rock_hard
+    )
 }
 
 /** One wall cell's pixel-art tile, scaled up without smoothing. */
-private fun DrawScope.drawTile(image: ImageBitmap, x: Int, y: Int, cell: Float) {
+private fun DrawScope.drawTile(
+    image: ImageBitmap,
+    x: Int,
+    y: Int,
+    cell: Float,
+    colorFilter: ColorFilter? = null,
+    alpha: Float = 1f
+) {
     drawImage(
         image,
         dstOffset = IntOffset((x * cell).roundToInt(), (y * cell).roundToInt()),
@@ -350,6 +529,8 @@ private fun DrawScope.drawTile(image: ImageBitmap, x: Int, y: Int, cell: Float) 
             ((x + 1) * cell).roundToInt() - (x * cell).roundToInt(),
             ((y + 1) * cell).roundToInt() - (y * cell).roundToInt()
         ),
+        alpha = alpha,
+        colorFilter = colorFilter,
         filterQuality = FilterQuality.None
     )
 }
