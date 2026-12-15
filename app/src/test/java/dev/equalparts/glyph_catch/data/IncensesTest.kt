@@ -50,6 +50,30 @@ class IncensesTest {
     }
 
     @Test
+    fun `lighting one first sends the burning one back with the time it had left`() {
+        val later = now + 20 * 60_000L
+        val line = Incenses.line(lit(Item.FIRE_INCENSE, Item.ROCK_INCENSE), later)
+        val rows = Incenses.relay(line, listOf(Item.ROCK_INCENSE, Item.FIRE_INCENSE), later)
+        assertEquals(listOf(Item.ROCK_INCENSE.ordinal, Item.FIRE_INCENSE.ordinal), rows.map { it.itemId })
+        assertEquals(later, rows[0].activatedAt)
+        assertEquals(later + hour, rows[0].expiresAt)
+        assertEquals(later + hour, rows[1].activatedAt)
+        // Fire had burnt 20 minutes: 40 left
+        assertEquals(later + hour + 40 * 60_000L, rows[1].expiresAt)
+    }
+
+    @Test
+    fun `putting one out brings the rest forward and never adds time`() {
+        val line = Incenses.line(lit(Item.FIRE_INCENSE, Item.ROCK_INCENSE, Item.INCENSE), now)
+        val noFire = Incenses.relay(line, listOf(Item.ROCK_INCENSE, Item.INCENSE), now)
+        assertEquals(now, noFire[0].activatedAt)
+        assertEquals(now + 2 * hour, noFire[1].expiresAt)
+        val noRock = Incenses.relay(line, listOf(Item.FIRE_INCENSE, Item.INCENSE), now)
+        assertEquals(now + hour, noRock[1].activatedAt)
+        assertTrue(noRock.maxOf { it.expiresAt } < line.maxOf { it.expiresAt })
+    }
+
+    @Test
     fun `the plain incense takes its turn like the typed ones`() {
         val rows = lit(Item.INCENSE, Item.FIRE_INCENSE)
         assertEquals(Item.INCENSE, Incenses.burning(rows, now))

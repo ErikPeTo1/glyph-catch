@@ -4,6 +4,8 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 import kotlin.random.Random
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 /**
  * A goal based on things the player controls (never on luck), measured with [DailyStats].
@@ -29,6 +31,7 @@ data class MissionProgress(val mission: Mission, val progress: Int, val claimed:
 object Missions {
     const val BOOST_MINUTES = 60
     private const val WEEKLY_BOOST_MINUTES = 180
+    private val claimLock = Any()
 
     private val dailyTargets = mapOf(
         Stat.MINUTES to listOf(60, 120, 180),
@@ -128,26 +131,39 @@ object Missions {
     suspend fun claim(db: PokemonDatabase, preferencesManager: PreferencesManager, progress: MissionProgress): Boolean {
         if (!progress.canClaim) return false
         val mission = progress.mission
-        preferencesManager.dailyStats.bump(DailyStats.MISSIONS_COMPLETED)
-        preferencesManager.claimedMissions = (preferencesManager.claimedMissions + mission.id)
-            .filter { it.startsWith("w:") || it.startsWith("d:${LocalDate.now()}") || isRecent(it) }
-            .toSet()
-
-        val inventoryDao = db.inventoryDao()
-        if (inventoryDao.getItem(mission.reward.ordinal) == null) {
-            inventoryDao.insertItem(InventoryItem(itemId = mission.reward.ordinal, quantity = mission.rewardAmount))
-        } else {
-            inventoryDao.addItems(mission.reward.ordinal, mission.rewardAmount)
+        val marked = synchronized(claimLock) {
+            val updated = markClaimed(preferencesManager.claimedMissions, mission.id) ?: return@synchronized false
+            preferencesManager.claimedMissions = updated
+            true
         }
+        if (!marked) return false
 
-        val now = System.currentTimeMillis()
-        val start = maxOf(now, preferencesManager.rarityBoostUntil)
-        preferencesManager.rarityBoostUntil = start + boostMinutes(mission) * 60_000L
-        return true
+        // Once marked claimed, finish handing out the reward even if the screen is closed mid-claim
+        return withContext(NonCancellable) {
+            preferencesManager.dailyStats.bump(DailyStats.MISSIONS_COMPLETED)
+            db.inventoryDao().grantItem(mission.reward.ordinal, mission.rewardAmount)
+
+            val now = System.currentTimeMillis()
+            val start = maxOf(now, preferencesManager.rarityBoostUntil)
+            preferencesManager.rarityBoostUntil = start + boostMinutes(mission) * 60_000L
+            true
+        }
     }
 
-    private fun isRecent(id: String): Boolean {
+    /** Adds [missionId] if not yet claimed and prunes old daily entries, or returns null when already claimed. */
+    internal fun markClaimed(
+        claimed: Set<String>,
+        missionId: String,
+        today: LocalDate = LocalDate.now()
+    ): Set<String>? {
+        if (missionId in claimed) return null
+        return (claimed + missionId)
+            .filter { it.startsWith("w:") || it.startsWith("d:$today") || isRecent(it, today) }
+            .toSet()
+    }
+
+    private fun isRecent(id: String, today: LocalDate = LocalDate.now()): Boolean {
         val date = id.split(":").getOrNull(1)?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return false
-        return date.isAfter(LocalDate.now().minusDays(14))
+        return date.isAfter(today.minusDays(14))
     }
 }

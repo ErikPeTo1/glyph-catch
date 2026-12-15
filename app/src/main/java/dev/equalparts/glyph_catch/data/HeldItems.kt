@@ -41,11 +41,7 @@ object HeldItems {
     suspend fun returnToBag(db: PokemonDatabase, items: List<Int>) {
         val inventory = db.inventoryDao()
         items.groupingBy { it }.eachCount().forEach { (item, count) ->
-            if (inventory.getItem(item) == null) {
-                inventory.insertItem(InventoryItem(itemId = item, quantity = count))
-            } else {
-                inventory.addItems(item, count)
-            }
+            inventory.grantItem(item, count)
         }
     }
 }

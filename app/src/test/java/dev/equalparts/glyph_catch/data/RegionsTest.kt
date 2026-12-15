@@ -175,6 +175,19 @@ class RegionsTest {
     }
 
     @Test
+    fun `opening a region late never locks its late-game legendaries`() {
+        val all = REGION_POKEDEXES.toSet() + Item.POKEDEX_KANTO + Item.TOWN_MAP + Item.EXP_SHARE
+        val late = RegionPath(
+            all,
+            openedAt = mapOf(Region.UNOVA to 375, Region.SINNOH to 390, Region.HOENN to 420)
+        )
+        assertEquals(600, late.progress(Region.UNOVA, 600))
+        assertEquals(580, late.pokedexFor(Region.UNOVA, 580))
+        assertEquals(500, late.progress(Region.SINNOH, 600))
+        assertEquals(360, late.progress(Region.HOENN, 540))
+    }
+
+    @Test
     fun `Birch calls back once his Poochyena is caught`() {
         val kanto = setOf(Item.POKEDEX_KANTO)
         assertTrue(ProfessorEvent.BirchThanks in ProfessorEvents.pending(true, 10, kanto, birchThanks = true))

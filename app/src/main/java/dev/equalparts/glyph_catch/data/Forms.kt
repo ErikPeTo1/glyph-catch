@@ -22,7 +22,7 @@ object Forms {
         585 to SEASONS,
         586 to SEASONS,
         DEOXYS to listOf("normal", "attack", "defense", "speed"),
-        // Rotom follows the appliance it holds, Genesect its Drive (HeldItems)
+        // Rotom moves into an appliance at Ada's, Genesect follows its Drive (HeldItems)
         ROTOM to listOf("normal", "heat", "wash", "frost", "fan", "mow"),
         // Kyurem fused with Reshiram or Zekrom (KyuremFusion); never like this in the wild
         646 to listOf("normal", "white", "black"),
@@ -49,7 +49,8 @@ object Forms {
         Item.LAWN_MOWER to "mow"
     )
 
-    private val HELD_FORMS = mapOf(GENESECT to GENESECT_DRIVES, ROTOM to ROTOM_APPLIANCES)
+    // Rotom no longer holds its appliances: Ada moves it into one from the Bag (ScientistCall)
+    private val HELD_FORMS = mapOf(GENESECT to GENESECT_DRIVES)
 
     /** The look of a Pokémon whose form follows what it holds, or `null` if it has no such forms. */
     fun heldForm(speciesId: Int, held: Item?): String? = HELD_FORMS[speciesId]?.let { it[held] ?: "normal" }

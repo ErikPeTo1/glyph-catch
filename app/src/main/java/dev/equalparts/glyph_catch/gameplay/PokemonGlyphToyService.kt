@@ -17,6 +17,7 @@ import dev.equalparts.glyph_catch.data.Eggs
 import dev.equalparts.glyph_catch.data.Forms
 import dev.equalparts.glyph_catch.data.FriendshipDaily
 import dev.equalparts.glyph_catch.data.FriendshipRules
+import dev.equalparts.glyph_catch.data.GIFT_POOLS
 import dev.equalparts.glyph_catch.data.HeldItems
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.KyuremFusion
@@ -48,6 +49,7 @@ import dev.equalparts.glyph_catch.gameplay.spawner.SpawnHistoryTracker
 import dev.equalparts.glyph_catch.gameplay.spawner.SpawnResult
 import dev.equalparts.glyph_catch.gameplay.spawner.SpawnRulesEngine
 import dev.equalparts.glyph_catch.gameplay.spawner.createSpawnRules
+import dev.equalparts.glyph_catch.gameplay.spawner.models.SpawnPool
 import dev.equalparts.glyph_catch.util.EventHelpers
 import dev.equalparts.glyph_catch.util.GlyphDevice
 import dev.equalparts.glyph_catch.util.GlyphMatrixService
@@ -102,7 +104,17 @@ val PersistentSpawn.isKeeper: Boolean
         isSpecial ||
         isConditional ||
         pokemonId in LEGENDARY_SPECIES ||
-        poolName in PokemonGlyphToyService.ALWAYS_JOIN_POOLS
+        poolName in PokemonGlyphToyService.ALWAYS_JOIN_POOLS ||
+        poolName in GIFT_POOLS
+
+/** Finds the saved pool by name, or synthesizes one so a renamed pool never wipes the waiting queue. */
+internal fun restorePool(pools: List<SpawnPool>, persistent: PersistentSpawn): SpawnPool =
+    pools.find { it.name == persistent.poolName }
+        ?: SpawnPool(
+            name = persistent.poolName,
+            isSpecial = persistent.isSpecial,
+            isConditional = persistent.isConditional
+        )
 
 private fun SpawnResult.toPersistent() = PersistentSpawn(
     pokemonId = pokemon.id,
@@ -1187,11 +1199,11 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
             displayedSpawn = null
 
             try {
-                val persistentSpawns: List<PersistentSpawn> = Json.decodeFromString(json)
+                val persistentSpawns: List<PersistentSpawn> = widgetJson.decodeFromString(json)
                 persistentSpawns.forEach { persistent ->
                     val pokemon = Pokemon.all[persistent.pokemonId]
                     if (pokemon != null) {
-                        val pool = spawnEngine.rules.pools.find { it.name == persistent.poolName }!!
+                        val pool = restorePool(spawnEngine.rules.pools, persistent)
                         val spawn = SpawnResult(
                             pokemon = pokemon,
                             pool = pool,

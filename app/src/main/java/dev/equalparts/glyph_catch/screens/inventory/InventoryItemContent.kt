@@ -33,15 +33,18 @@ import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.ItemGlyphCircle
 import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.data.ActiveItem
+import dev.equalparts.glyph_catch.data.CaughtPokemon
 import dev.equalparts.glyph_catch.data.Incenses
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.LURES
 import dev.equalparts.glyph_catch.data.LegendaryItems
 import dev.equalparts.glyph_catch.data.ODD_KEYSTONES_FOR_SPIRITOMB
+import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.PokemonDatabase
 import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.REGION_REWARDS
 import dev.equalparts.glyph_catch.data.Region
+import dev.equalparts.glyph_catch.data.Revival
 import dev.equalparts.glyph_catch.data.descriptionRes
 import dev.equalparts.glyph_catch.data.effectDurationMinutes
 import dev.equalparts.glyph_catch.data.isFossil
@@ -51,13 +54,20 @@ import dev.equalparts.glyph_catch.data.isIncense
 import dev.equalparts.glyph_catch.data.isKeyItem
 import dev.equalparts.glyph_catch.data.isUsedUp
 import dev.equalparts.glyph_catch.data.nameRes
+import dev.equalparts.glyph_catch.data.spawnFilter
 import dev.equalparts.glyph_catch.data.stackedExpiresAt
+import dev.equalparts.glyph_catch.gameplay.CatchRecorder
+import dev.equalparts.glyph_catch.gameplay.PersistentSpawn
+import dev.equalparts.glyph_catch.gameplay.spawner.LURE_POOLS
+import dev.equalparts.glyph_catch.gameplay.spawner.SPIRITOMB_POOL
 import dev.equalparts.glyph_catch.ndotFontFamily
+import dev.equalparts.glyph_catch.screens.professor.GiftBubble
 import dev.equalparts.glyph_catch.screens.professor.ownedItems
 import dev.equalparts.glyph_catch.util.EventHelpers
 import dev.equalparts.glyph_catch.util.rememberActiveItemStatus
 import dev.equalparts.glyph_catch.util.rememberIncenseLine
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -81,7 +91,10 @@ fun InventoryItemContent(
     )
 
     when {
-        durationMinutes != null -> TimedItemActions(db, item, name, durationMinutes, quantity)
+        durationMinutes != null -> {
+            TimedItemActions(db, item, name, durationMinutes, quantity)
+            if (item in LURE_POOLS) LureRegionsList(db, preferencesManager, item)
+        }
         item == Item.REPEL -> RepelToggleCard(preferencesManager)
         item == Item.SUPER_REPEL -> KeyItemToggleCard(
             label = stringResource(R.string.item_super_repel_toggle_label),
@@ -296,7 +309,10 @@ private fun RepelToggleCard(preferencesManager: PreferencesManager) {
 @Composable
 private fun OddKeystoneActions(db: PokemonDatabase, preferences: PreferencesManager, quantity: Int) {
     val scope = rememberCoroutineScope()
-    var pending by remember { mutableStateOf(preferences.spiritombPending) }
+    // Only a Spiritomb from before this update can still be waiting for the Glyph Matrix
+    val pending = remember { preferences.spiritombPending }
+    var busy by remember { mutableStateOf(false) }
+    var summoned by remember { mutableStateOf<CaughtPokemon?>(null) }
     Text(
         text = if (pending) {
             stringResource(R.string.odd_keystone_pending)
@@ -313,20 +329,40 @@ private fun OddKeystoneActions(db: PokemonDatabase, preferences: PreferencesMana
     )
     Button(
         onClick = {
-            // Marked first: if the app closes halfway, Spiritomb still comes
-            preferences.spiritombPending = true
-            pending = true
-            scope.launch {
-                withContext(Dispatchers.IO) {
-                    db.inventoryDao().useItems(Item.ODD_KEYSTONE.ordinal, ODD_KEYSTONES_FOR_SPIRITOMB)
+            busy = true
+            // Handed over here, like Ada's fossils, so a shiny hunt doesn't wait on the Glyph Matrix.
+            // Outside the screen's scope: leaving the Bag right away can't lose the stones or Spiritomb.
+            // Spiritomb first, then the stones: if the app dies in between, the worst case is a free one
+            val summoning = CatchRecorder.scope.async {
+                CatchRecorder.record(
+                    db,
+                    preferences,
+                    PersistentSpawn(
+                        pokemonId = Pokemon.SPIRITOMB.id,
+                        poolName = SPIRITOMB_POOL,
+                        isSpecial = false,
+                        isConditional = false,
+                        screenOffDurationMinutes = 0,
+                        isShiny = Revival.rollShiny(db, preferences, Pokemon.SPIRITOMB.id)
+                    ),
+                    canSpawn = spawnFilter(db, preferences)
+                ).also {
+                    withContext(Dispatchers.IO) {
+                        db.inventoryDao().useItems(Item.ODD_KEYSTONE.ordinal, ODD_KEYSTONES_FOR_SPIRITOMB)
+                    }
                 }
             }
+            scope.launch {
+                summoned = summoning.await()
+                busy = false
+            }
         },
-        enabled = !pending && quantity >= ODD_KEYSTONES_FOR_SPIRITOMB,
+        enabled = !pending && !busy && quantity >= ODD_KEYSTONES_FOR_SPIRITOMB,
         modifier = Modifier.fillMaxWidth()
     ) {
         Text(stringResource(R.string.odd_keystone_summon, ODD_KEYSTONES_FOR_SPIRITOMB))
     }
+    summoned?.let { GiftBubble(it) { summoned = null } }
 }
 
 @Composable

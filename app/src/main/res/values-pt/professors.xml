@@ -135,6 +135,7 @@
     </plurals>
     <string name="shiny_chain_title">Corrente brilhante</string>
     <string name="shiny_odds_legendary">Lendário: 1 em %1$d cada vez que aparece.</string>
+    <string name="shiny_odds_fixed">Cada vez que o invocas: 1 em %1$d.</string>
     <plurals name="shiny_chain_catches">
         <item quantity="one">Capturado %1$d vez, contando os soltos</item>
         <item quantity="other">Capturado %1$d vezes, contando os soltos</item>
@@ -442,6 +443,9 @@
     </plurals>
     <string name="mine_title">Mina</string>
     <string name="mine_start">Começar a escavar</string>
+    <string name="mine_biome_cave">Caverna</string>
+    <string name="mine_biome_crystal">Caverna de cristal</string>
+    <string name="mine_biome_volcanic">Vulcão</string>
     <string name="mine_empty">Nenhum fragmento agora. Chega um novo a cada %1$d capturas.</string>
     <string name="mine_pick">Picareta</string>
     <string name="mine_hammer">Martelo</string>
@@ -479,13 +483,18 @@
     <string name="item_fridge_name">Geladeira</string>
     <string name="item_electric_fan_name">Ventilador</string>
     <string name="item_lawn_mower_name">Cortador de Grama</string>
-    <string name="item_appliance_description">Um eletrodoméstico que a loja não conseguia vender. Dê para o Rotom segurar e ele entra nele, mudando de forma. Se tirar, o Rotom sai de novo.</string>
+    <string name="item_appliance_description">Um eletrodoméstico que a loja não conseguia vender. Guarde na Mochila e a Ada pode colocar o Rotom dentro, mudando sua forma.</string>
     <string name="scientist_drives_1">Então você capturou o Genesect! Um Pokémon de 300 milhões de anos atrás, com um canhão nas costas. Fascinante.</string>
     <string name="scientist_drives_2">Tome, os quatro Drives dele: Douse, Shock, Burn e Chill Drive.</string>
     <string name="scientist_drives_3">Dê um para ele segurar e o canhão muda de cor. Se tirar, ele volta a ser como antes.</string>
     <string name="scientist_deoxys_ask">Vejo que você tem o Meteorito. Se me emprestar o Deoxys um instante, posso mudar a forma dele. Qual você quer?</string>
     <string name="scientist_deoxys_skip">Está bom assim</string>
     <string name="scientist_deoxys_bye">Se um dia quiser outra forma, me liga.</string>
+    <string name="scientist_menu">De que precisas hoje?</string>
+    <string name="scientist_menu_fossils">Fósseis</string>
+    <string name="scientist_menu_deoxys">Deoxys (Meteorito)</string>
+    <string name="scientist_menu_rotom">Rotom (eletrodomésticos)</string>
+    <string name="scientist_rotom_ask">Vejo que você tem eletrodomésticos. Se me emprestar o Rotom um momento, posso colocá-lo dentro de um. Qual você quer?</string>
     <string name="deoxys_form_normal">Forma Normal</string>
     <string name="deoxys_form_attack">Forma de Ataque</string>
     <string name="deoxys_form_defense">Forma de Defesa</string>
@@ -493,7 +502,7 @@
     <string name="npc_clerk_rotom_first">Oi, aqui é da loja! Soube que você tem um Rotom. No depósito temos uns eletrodomésticos que não dá para vender: um Rotom vive se enfiando neles.</string>
     <string name="npc_clerk_rotom_next">É da loja de novo! Apareceu outro aparelho no depósito que ninguém quer comprar.</string>
     <string name="npc_clerk_rotom_gift">Tome, fique com isto: %1$s. Seu Rotom vai adorar.</string>
-    <string name="npc_clerk_rotom_how">Dê para o seu Rotom segurar e ele entra nele. Se tirar, ele sai de novo. Vou te mandando os outros!</string>
+    <string name="npc_clerk_rotom_how">Guarde na Mochila e ligue para a Ada: ela pode colocar o seu Rotom dentro. Vou te mandando os outros!</string>
     <string name="settings_matrix_progress_title">Progresso na matriz</string>
     <string name="settings_matrix_progress_subtitle">Enquanto a Ada revive um fóssil: um anel ao redor do relógio, ou a barra de progresso da Nothing a partir da notificação</string>
     <string name="settings_matrix_progress_ring">Anel</string>
@@ -633,6 +642,12 @@
     <string name="incense_queues">Agora queima %1$s: este vai esperar na fila e acender depois.</string>
     <string name="incense_in_line">Já está na fila: estes somam as horas.</string>
     <string name="home_incense_queue">Na fila: %1$s</string>
+    <string name="lure_region_off">Ative esta região no Mapa para que possam aparecer.</string>
+    <string name="lure_region_locked">Você ainda não chegou a esta região.</string>
+    <string name="incense_line_title">Incensos acesos</string>
+    <string name="incense_light_first">Acender já</string>
+    <string name="incense_put_out">Apagar</string>
+    <string name="incense_put_out_confirm">Apagar o %1$s? O tempo que resta se perde.</string>
     <string name="collector_max_repel_ask">Dou um Repelente Máximo por %1$d Escamas Coração. Fechado?</string>
     <string name="collector_max_repel_yes">Fechado</string>
     <string name="collector_max_repel_done">Um prazer negociar! Aqui está seu Repelente Máximo.</string>
@@ -651,4 +666,5 @@
     <string name="settings_auto_release_title">Soltar repetidos</string>
     <string name="settings_auto_release_subtitle">Se você já tem tantos de um Pokémon, o novo é solto na hora e deixa um Doce Raro. Brilhantes, lendários e de evento ficam sempre.</string>
     <string name="settings_auto_release_off">Não</string>
+    <string name="gift_return_message">Olha quem voltou! Parece que este %1$s tinha saudades tuas.</string>
 </resources>

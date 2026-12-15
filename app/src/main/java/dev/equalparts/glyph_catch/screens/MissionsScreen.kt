@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -70,6 +71,7 @@ fun MissionsScreen(db: PokemonDatabase, preferencesManager: PreferencesManager, 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var refreshKey by remember { mutableIntStateOf(0) }
+    var claiming by remember { mutableStateOf(emptySet<String>()) }
     val missions by rememberMissionProgress(db, preferencesManager, refreshKey)
 
     AppScaffoldWithTopBar(title = stringResource(R.string.missions_title), onBackClick = onBackClick) { paddingValues ->
@@ -87,9 +89,17 @@ fun MissionsScreen(db: PokemonDatabase, preferencesManager: PreferencesManager, 
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             missions.forEach { progress ->
-                MissionCard(progress = progress) {
+                val id = progress.mission.id
+                MissionCard(progress = progress, claiming = id in claiming) {
+                    if (id in claiming) return@MissionCard
+                    claiming = claiming + id
                     scope.launch {
-                        val claimed = withContext(Dispatchers.IO) { Missions.claim(db, preferencesManager, progress) }
+                        val claimed = try {
+                            withContext(Dispatchers.IO) { Missions.claim(db, preferencesManager, progress) }
+                        } catch (e: Throwable) {
+                            claiming = claiming - id
+                            throw e
+                        }
                         if (claimed) {
                             Toast.makeText(
                                 context,
@@ -97,6 +107,8 @@ fun MissionsScreen(db: PokemonDatabase, preferencesManager: PreferencesManager, 
                                 Toast.LENGTH_SHORT
                             ).show()
                             refreshKey++
+                        } else {
+                            claiming = claiming - id
                         }
                     }
                 }
@@ -106,7 +118,7 @@ fun MissionsScreen(db: PokemonDatabase, preferencesManager: PreferencesManager, 
 }
 
 @Composable
-private fun MissionCard(progress: MissionProgress, onClaim: () -> Unit) {
+private fun MissionCard(progress: MissionProgress, claiming: Boolean, onClaim: () -> Unit) {
     val mission = progress.mission
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -160,7 +172,10 @@ private fun MissionCard(progress: MissionProgress, onClaim: () -> Unit) {
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    progress.canClaim -> Button(onClick = onClaim) { Text(stringResource(R.string.missions_claim)) }
+                    progress.canClaim -> Button(
+                        onClick = onClaim,
+                        enabled = !claiming
+                    ) { Text(stringResource(R.string.missions_claim)) }
                 }
             }
         }

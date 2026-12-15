@@ -304,6 +304,9 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
         //
         // Water-bound Pokémon only appear while a fishing rod is in use. Each rod
         // hooks its own set of species, and only one rod can be used at a time.
+        // Each species is on the rods it bites in the games (Gen 1-5), even if that's
+        // more than one; on a rod that isn't its main one it weighs little, so every
+        // rod keeps its own catch. Frillish and Alomomola are surf-only in the games.
 
         pool(LURE_POOLS.getValue(Item.OLD_ROD)) {
             activate(70.percent) given { trainer.isUsingItem(Item.OLD_ROD) }
@@ -311,10 +314,10 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
             Pokemon.MAGIKARP at 4.0f
             Pokemon.TENTACOOL at 1.5f
             Pokemon.GOLDEEN at 1.5f
-            Pokemon.BARBOACH at 1.0f
-            Pokemon.LUVDISC at 1.0f
-            Pokemon.FINNEON at 1.0f
             Pokemon.FEEBAS at 0.5f
+            Pokemon.REMORAID at 0.5f
+            Pokemon.QWILFISH at 0.5f
+            Pokemon.RELICANTH at 0.3f
         }
 
         pool(LURE_POOLS.getValue(Item.GOOD_ROD)) {
@@ -326,9 +329,19 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
             Pokemon.REMORAID at 1.0f
             Pokemon.CORPHISH at 1.0f
             Pokemon.CARVANHA at 1.0f
-            Pokemon.FRILLISH at 1.0f
+            Pokemon.BARBOACH at 1.0f
+            Pokemon.LUVDISC at 1.0f
+            Pokemon.FINNEON at 1.0f
             Pokemon.QWILFISH at 0.7f
             Pokemon.CORSOLA at 0.7f
+            Pokemon.MAGIKARP at 0.5f
+            Pokemon.TENTACOOL at 0.5f
+            Pokemon.GOLDEEN at 0.5f
+            Pokemon.STARYU at 0.5f
+            Pokemon.WAILMER at 0.5f
+            Pokemon.FEEBAS at 0.3f
+            Pokemon.RELICANTH at 0.3f
+            Pokemon.DRATINI at 0.3f
         }
 
         pool(LURE_POOLS.getValue(Item.HONEY)) {
@@ -351,10 +364,24 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
             Pokemon.STARYU at 1.0f
             Pokemon.WAILMER at 1.0f
             Pokemon.CLAMPERL at 1.0f
-            Pokemon.ALOMOMOLA at 0.7f
             Pokemon.BASCULIN at 0.7f
             Pokemon.RELICANTH at 0.3f
             Pokemon.DRATINI at 0.3f
+            Pokemon.MAGIKARP at 0.5f
+            Pokemon.TENTACOOL at 0.5f
+            Pokemon.GOLDEEN at 0.5f
+            Pokemon.BARBOACH at 0.5f
+            Pokemon.LUVDISC at 0.5f
+            Pokemon.FINNEON at 0.5f
+            Pokemon.SHELLDER at 0.5f
+            Pokemon.HORSEA at 0.5f
+            Pokemon.CHINCHOU at 0.5f
+            Pokemon.REMORAID at 0.5f
+            Pokemon.QWILFISH at 0.5f
+            Pokemon.CORSOLA at 0.5f
+            Pokemon.CORPHISH at 0.5f
+            Pokemon.CARVANHA at 0.5f
+            Pokemon.FEEBAS at 0.3f
         }
 
         // Uncommon & Rare

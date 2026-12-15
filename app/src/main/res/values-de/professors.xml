@@ -135,6 +135,7 @@
     </plurals>
     <string name="shiny_chain_title">Schillernd-Kette</string>
     <string name="shiny_odds_legendary">Legendär: 1 von %1$d bei jeder Begegnung.</string>
+    <string name="shiny_odds_fixed">Bei jeder Beschwörung: 1 von %1$d.</string>
     <plurals name="shiny_chain_catches">
         <item quantity="one">%1$d-mal gefangen, freigelassene mitgezählt</item>
         <item quantity="other">%1$d-mal gefangen, freigelassene mitgezählt</item>
@@ -442,6 +443,9 @@
     </plurals>
     <string name="mine_title">Mine</string>
     <string name="mine_start">Mit dem Graben beginnen</string>
+    <string name="mine_biome_cave">Höhle</string>
+    <string name="mine_biome_crystal">Kristallhöhle</string>
+    <string name="mine_biome_volcanic">Vulkan</string>
     <string name="mine_empty">Gerade keine Bruchstücke. Alle %1$d Fänge kommt ein neues.</string>
     <string name="mine_pick">Spitzhacke</string>
     <string name="mine_hammer">Hammer</string>
@@ -479,13 +483,18 @@
     <string name="item_fridge_name">Kühlschrank</string>
     <string name="item_electric_fan_name">Ventilator</string>
     <string name="item_lawn_mower_name">Rasenmäher</string>
-    <string name="item_appliance_description">Ein Gerät, das der Laden nicht verkaufen konnte. Gib es Rotom zum Tragen, dann schlüpft es hinein und ändert seine Form. Nimmst du es ihm ab, kommt Rotom wieder heraus.</string>
+    <string name="item_appliance_description">Ein Gerät, das der Laden nicht verkaufen konnte. Behalte es im Beutel, dann kann Ada Rotom hineinschlüpfen lassen und so seine Form ändern.</string>
     <string name="scientist_drives_1">Du hast also Genesect gefangen! Ein Pokémon von vor 300 Millionen Jahren, mit einer Kanone auf dem Rücken. Faszinierend.</string>
     <string name="scientist_drives_2">Hier, seine vier Module: Aqua-, Blitz-, Flammen- und Gefriermodul.</string>
     <string name="scientist_drives_3">Gib ihm eines zum Tragen, und seine Kanone wechselt die Farbe. Nimmst du es ihm ab, ist es wieder wie vorher.</string>
     <string name="scientist_deoxys_ask">Wie ich sehe, hast du den Meteorit. Wenn du mir Deoxys kurz leihst, kann ich seine Form ändern. Welche möchtest du?</string>
     <string name="scientist_deoxys_skip">So ist es gut</string>
     <string name="scientist_deoxys_bye">Wenn du mal eine andere Form willst, ruf mich an.</string>
+    <string name="scientist_menu">Was brauchst du heute?</string>
+    <string name="scientist_menu_fossils">Fossilien</string>
+    <string name="scientist_menu_deoxys">Deoxys (Meteorit)</string>
+    <string name="scientist_menu_rotom">Rotom (Geräte)</string>
+    <string name="scientist_rotom_ask">Ich sehe, du hast ein paar Geräte. Wenn du mir Rotom kurz leihst, lasse ich es in eines hineinschlüpfen. Welches möchtest du?</string>
     <string name="deoxys_form_normal">Normalform</string>
     <string name="deoxys_form_attack">Angriffsform</string>
     <string name="deoxys_form_defense">Verteidigungsform</string>
@@ -493,7 +502,7 @@
     <string name="npc_clerk_rotom_first">Hallo, hier ist der Laden! Ich habe gehört, du hast ein Rotom. Im Lager stehen ein paar Geräte, die wir einfach nicht verkaufen können: Ständig schlüpft ein Rotom hinein.</string>
     <string name="npc_clerk_rotom_next">Hier ist wieder der Laden! Im Lager ist noch ein Gerät aufgetaucht, das niemand kaufen will.</string>
     <string name="npc_clerk_rotom_gift">Hier, nimm das: %1$s. Dein Rotom wird es lieben.</string>
-    <string name="npc_clerk_rotom_how">Gib es deinem Rotom zum Tragen, dann schlüpft es hinein. Nimmst du es ihm ab, kommt es wieder heraus. Die anderen schicke ich dir nach und nach!</string>
+    <string name="npc_clerk_rotom_how">Behalte es im Beutel und ruf Ada an: Sie kann dein Rotom hineinschlüpfen lassen. Die anderen schicke ich dir nach und nach!</string>
     <string name="settings_matrix_progress_title">Fortschritt auf der Matrix</string>
     <string name="settings_matrix_progress_subtitle">Während Ada ein Fossil wiederbelebt: ein Ring um die Uhr oder Nothings eigener Fortschrittsbalken aus der Benachrichtigung</string>
     <string name="settings_matrix_progress_ring">Ring</string>
@@ -633,6 +642,12 @@
     <string name="incense_queues">Gerade brennt %1$s: Dieser wartet in der Schlange und brennt danach.</string>
     <string name="incense_in_line">Wartet schon in der Schlange: Diese addieren ihre Stunden.</string>
     <string name="home_incense_queue">In der Schlange: %1$s</string>
+    <string name="lure_region_off">Aktiviere diese Region in der Karte, damit sie auftauchen können.</string>
+    <string name="lure_region_locked">Diese Region hast du noch nicht erreicht.</string>
+    <string name="incense_line_title">Angezündete Räucherwerke</string>
+    <string name="incense_light_first">Jetzt anzünden</string>
+    <string name="incense_put_out">Löschen</string>
+    <string name="incense_put_out_confirm">%1$s löschen? Die restliche Zeit geht verloren.</string>
     <string name="collector_max_repel_ask">Für %1$d Herzschuppen gebe ich dir einen Top-Schutz. Abgemacht?</string>
     <string name="collector_max_repel_yes">Abgemacht</string>
     <string name="collector_max_repel_done">Ein gutes Geschäft! Hier ist dein Top-Schutz.</string>
@@ -651,4 +666,5 @@
     <string name="settings_auto_release_title">Doppelte freilassen</string>
     <string name="settings_auto_release_subtitle">Hast du schon so viele von einem Pokémon, wird ein neues sofort freigelassen und hinterlässt ein Sonderbonbon. Schillernde, legendäre und Event-Pokémon bleiben immer.</string>
     <string name="settings_auto_release_off">Aus</string>
+    <string name="gift_return_message">Schau mal, wer zurück ist! Dieses %1$s hat dich wohl vermisst.</string>
 </resources>

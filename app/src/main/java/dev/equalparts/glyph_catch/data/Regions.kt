@@ -69,18 +69,25 @@ class RegionPath(owned: Set<Item>, private val openedAt: Map<Region, Int> = empt
     val nextStageAt: Int? = if (remaining.isEmpty()) null else REGION_STAGES.getOrNull(open.size - 1)
 
     /**
+     * Effective Pokédex size at which [region] opened, capped at the final stage so opening a
+     * region late can never push late-game legendaries past the 649-species Pokédex.
+     */
+    private fun effectiveOpenedAt(region: Region): Int =
+        minOf(openedAt[region] ?: region.baseline, REGION_STAGES.last())
+
+    /**
      * What a region's own milestones (legendaries, rumors) count: species registered since it
      * opened, on its original scale, but never more than the Pokédex itself, so nothing comes
      * sooner than with the old fixed order (where both are the same).
      */
     fun progress(region: Region, pokedexCount: Int): Int {
         if (region !in open) return Int.MIN_VALUE
-        return minOf(pokedexCount, pokedexCount - (openedAt[region] ?: region.baseline) + region.baseline)
+        return minOf(pokedexCount, pokedexCount - effectiveOpenedAt(region) + region.baseline)
     }
 
     /** The Pokédex size at which a region reaches [amount] of progress, or `null` while it's closed. */
     fun pokedexFor(region: Region, amount: Int): Int? =
-        if (region in open) maxOf(amount, amount - region.baseline + (openedAt[region] ?: region.baseline)) else null
+        if (region in open) maxOf(amount, amount - region.baseline + effectiveOpenedAt(region)) else null
 }
 
 /**

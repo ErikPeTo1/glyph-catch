@@ -59,40 +59,38 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.equalparts.glyph_catch.AppBadge
 import dev.equalparts.glyph_catch.AppCard
 import dev.equalparts.glyph_catch.AppSizes
-import dev.equalparts.glyph_catch.CatchColors
 import dev.equalparts.glyph_catch.ItemGlyphCircle
 import dev.equalparts.glyph_catch.PokemonExpChip
 import dev.equalparts.glyph_catch.PokemonLevelChip
 import dev.equalparts.glyph_catch.PokemonSpriteCircle
 import dev.equalparts.glyph_catch.R
+import dev.equalparts.glyph_catch.data.ActiveItem
 import dev.equalparts.glyph_catch.data.CaughtPokemon
 import dev.equalparts.glyph_catch.data.Eggs
 import dev.equalparts.glyph_catch.data.EvolutionNotification
 import dev.equalparts.glyph_catch.data.FOSSILS
-import dev.equalparts.glyph_catch.data.InventoryItem
+import dev.equalparts.glyph_catch.data.Incenses
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.PokemonDatabase
-import dev.equalparts.glyph_catch.data.PokemonSpecies
 import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.Revival
 import dev.equalparts.glyph_catch.data.Stat
 import dev.equalparts.glyph_catch.data.displayName
+import dev.equalparts.glyph_catch.data.isIncense
 import dev.equalparts.glyph_catch.data.nameRes
-import dev.equalparts.glyph_catch.data.spawnFilter
 import dev.equalparts.glyph_catch.data.usesFemaleSprite
 import dev.equalparts.glyph_catch.gameplay.LevelCalculator
 import dev.equalparts.glyph_catch.gameplay.PokemonGlyphToyService
 import dev.equalparts.glyph_catch.gameplay.isKeeper
-import dev.equalparts.glyph_catch.gameplay.spawner.GameplayContext
 import dev.equalparts.glyph_catch.gameplay.spawner.LURE_POOLS
 import dev.equalparts.glyph_catch.gameplay.spawner.Weather
 import dev.equalparts.glyph_catch.gameplay.spawner.WeatherProvider
-import dev.equalparts.glyph_catch.gameplay.spawner.lurePoolSpecies
 import dev.equalparts.glyph_catch.ndotFontFamily
 import dev.equalparts.glyph_catch.rememberFemaleSprite
 import dev.equalparts.glyph_catch.screens.formatDuration
 import dev.equalparts.glyph_catch.screens.formatTimeLeft
+import dev.equalparts.glyph_catch.screens.inventory.LureRegionsList
 import dev.equalparts.glyph_catch.screens.professor.CallBadge
 import dev.equalparts.glyph_catch.screens.professor.EggSprite
 import dev.equalparts.glyph_catch.screens.professor.ProfessorEventHost
@@ -173,6 +171,7 @@ fun HomeScreen(
         Item.MAX_REPEL to maxRepelStatus
     ).filter { it.second.isActive }
     var lurePool by remember { mutableStateOf<Item?>(null) }
+    var showIncenseLine by remember { mutableStateOf(false) }
     val isSleepBonusActive by rememberSleepBonusStatus(preferencesManager)
     val repelLeavesNothingFlow = remember(preferencesManager) { preferencesManager.watchRepelLeavesNothing() }
     val repelLeavesNothing by repelLeavesNothingFlow.collectAsStateWithLifecycle(false)
@@ -199,7 +198,8 @@ fun HomeScreen(
     val scrollState = rememberScrollState()
 
     ProfessorEventHost(db = db, preferencesManager = preferencesManager)
-    lurePool?.let { LurePoolDialog(it, db, preferencesManager, weatherProvider, onSpeciesClick) { lurePool = null } }
+    lurePool?.let { LurePoolDialog(it, db, preferencesManager, onSpeciesClick) { lurePool = null } }
+    if (showIncenseLine) IncenseLineDialog(db, incenseLine) { showIncenseLine = false }
     ToyOffHint(preferencesManager)
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -241,7 +241,8 @@ fun HomeScreen(
                         onBagClick()
                     },
                     onRepelLeavesNothingClick = onBagClick,
-                    onLureClick = { lurePool = it }
+                    onLureClick = { lurePool = it },
+                    onIncenseClick = { showIncenseLine = true }
                 )
                 Tiles(
                     progressPercentage = progressPercentage,
@@ -887,7 +888,8 @@ private fun StatusBanners(
     onSuperRodIndicatorClick: () -> Unit,
     onRepelIndicatorClick: () -> Unit,
     onRepelLeavesNothingClick: () -> Unit,
-    onLureClick: (Item) -> Unit
+    onLureClick: (Item) -> Unit,
+    onIncenseClick: () -> Unit
 ) {
     val activeEvents = buildList {
         if (isHalloween) add(stringResource(R.string.home_event_halloween))
@@ -944,7 +946,14 @@ private fun StatusBanners(
                 HomeStatusBanner(
                     text = stringResource(R.string.home_super_rod_active_banner, stringResource(item.nameRes())),
                     modifier = Modifier.fillMaxWidth(),
-                    onClick = { onLureClick(item) }.takeIf { item in LURE_POOLS },
+                    onClick = if (item.isIncense) {
+                        onIncenseClick
+                    } else {
+                        ({ onLureClick(item) }).takeIf {
+                            item in
+                                LURE_POOLS
+                        }
+                    },
                     highlight = true,
                     badge = stringResource(
                         R.string.home_super_rod_active_badge,
@@ -958,7 +967,8 @@ private fun StatusBanners(
                         R.string.home_incense_queue,
                         queuedIncenses.map { stringResource(it.nameRes()) }.joinToString(", ")
                     ),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onIncenseClick
                 )
             }
             if (hasActiveEvent) {
@@ -978,73 +988,85 @@ private fun StatusBanners(
     }
 }
 
-/** What the rod (or the Honey) in use can hook: registered ones with their sprite, the rest as "?". */
+/** What the rod (or the Honey) in use can hook, region by region (the same list as in the Bag). */
 @Composable
 private fun LurePoolDialog(
     item: Item,
     db: PokemonDatabase,
     preferences: PreferencesManager,
-    weatherProvider: WeatherProvider,
     onSpeciesClick: (Int) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val context = LocalContext.current
-    val pool by produceState<List<Pair<PokemonSpecies, Boolean>>>(emptyList(), item) {
-        value = withContext(Dispatchers.IO) {
-            val canSpawn = spawnFilter(db, preferences)
-            val registered = db.pokemonDao().getPokedexSpeciesIds().toSet()
-            val gameplay = GameplayContext(context.applicationContext, weatherProvider, emptyList())
-            lurePoolSpecies(gameplay, item).filter { canSpawn(it.id) }.map { it to (it.id in registered) }
-        }
-    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(item.nameRes())) },
         text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)
-            ) {
-                pool.chunked(3).forEach { row ->
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                LureRegionsList(db, preferences, item) {
+                    onDismiss()
+                    onSpeciesClick(it)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.ok)) } }
+    )
+}
+
+/** The incenses lit, in the order they burn: light one first, or put one out. */
+@Composable
+private fun IncenseLineDialog(db: PokemonDatabase, line: List<ActiveItem>, onDismiss: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var putOut by remember { mutableStateOf<Item?>(null) }
+    val now = System.currentTimeMillis()
+    val order = line.map { Item.entries[it.itemId] }
+    fun save(newOrder: List<Item>) {
+        scope.launch { withContext(Dispatchers.IO) { Incenses.reorder(db, newOrder) } }
+    }
+    // Nothing left to show once the last one is put out
+    if (line.isEmpty()) {
+        LaunchedEffect(Unit) { onDismiss() }
+        return
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.incense_line_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)) {
+                line.forEachIndexed { index, row ->
+                    val item = order[index]
+                    val minutes = ceil((row.expiresAt - maxOf(now, row.activatedAt)) / 60_000.0).toInt()
+                    Text(
+                        "${stringResource(item.nameRes())} · ${formatTimeLeft(minutes)}",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
                     Row(horizontalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)) {
-                        row.forEach { (species, known) ->
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clickable(enabled = known) {
-                                        onDismiss()
-                                        onSpeciesClick(species.id)
-                                    },
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    PokemonSpriteCircle(
-                                        pokemonId = species.id,
-                                        pokemonName = species.displayName,
-                                        showSprite = known
-                                    )
-                                    if (!known) {
-                                        Text(
-                                            "?",
-                                            style = MaterialTheme.typography.titleLarge,
-                                            color = CatchColors.White
-                                        )
-                                    }
-                                }
-                                Text(
-                                    text = if (known) species.displayName else "???",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    maxLines = 1
-                                )
+                        if (index > 0) {
+                            TextButton(onClick = { save(listOf(item) + (order - item)) }) {
+                                Text(stringResource(R.string.incense_light_first))
                             }
                         }
-                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                        TextButton(onClick = { putOut = item }) { Text(stringResource(R.string.incense_put_out)) }
                     }
                 }
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.ok)) } }
     )
+    putOut?.let { item ->
+        AlertDialog(
+            onDismissRequest = { putOut = null },
+            text = { Text(stringResource(R.string.incense_put_out_confirm, stringResource(item.nameRes()))) },
+            confirmButton = {
+                TextButton(onClick = {
+                    save(order - item)
+                    putOut = null
+                }) { Text(stringResource(R.string.incense_put_out)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { putOut = null }) { Text(stringResource(android.R.string.cancel)) }
+            }
+        )
+    }
 }
 
 @Composable
@@ -1192,12 +1214,7 @@ private suspend fun grantStarterStoneGiftIfEligible(db: PokemonDatabase, prefere
     withContext(Dispatchers.IO) {
         val inventoryDao = db.inventoryDao()
         STARTER_STONE_GIFT_ITEMS.forEach { item ->
-            val existing = inventoryDao.getItem(item.ordinal)
-            if (existing == null) {
-                inventoryDao.insertItem(InventoryItem(itemId = item.ordinal, quantity = 1))
-            } else {
-                inventoryDao.addItems(item.ordinal, 1)
-            }
+            inventoryDao.grantItem(item.ordinal, 1)
         }
     }
     preferencesManager.hasReceivedStarterStoneGift = true

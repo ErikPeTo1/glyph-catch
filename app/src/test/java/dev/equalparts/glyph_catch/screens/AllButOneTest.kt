@@ -1,6 +1,7 @@
 package dev.equalparts.glyph_catch.screens
 
 import dev.equalparts.glyph_catch.data.CaughtPokemon
+import dev.equalparts.glyph_catch.data.NpcEvents
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -30,6 +31,20 @@ class AllButOneTest {
     fun `a favorite or a team member is the one kept`() {
         val pc = listOf(caught("a", 16, level = 50), caught("b", 16, favorite = true), caught("c", 25), caught("d", 25))
         assertEquals(setOf("a", "c"), allButOneOfEach(pc, pc, setOf("d")))
+    }
+
+    @Test
+    fun `a gift is never selected and is the one kept`() {
+        val eevee = CaughtPokemon(id = "gift", speciesId = 133, level = 2, spawnPoolName = NpcEvents.GIFT_POOL)
+        val pc = listOf(eevee, caught("a", 133, level = 50), caught("b", 133))
+        assertEquals(setOf("a", "b"), allButOneOfEach(pc, pc, emptySet()))
+        assertEquals(emptySet<String>(), allButOneOfEach(listOf(eevee), listOf(eevee), emptySet()))
+    }
+
+    @Test
+    fun `shinies are never selected in bulk`() {
+        val pc = listOf(caught("a", 16, favorite = true), caught("b", 16, shiny = true), caught("c", 16, shiny = true))
+        assertEquals(emptySet<String>(), allButOneOfEach(pc, pc, emptySet()))
     }
 
     @Test

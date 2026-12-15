@@ -92,13 +92,7 @@ data class GameplayContext(
         private val preferences = PreferencesManager(applicationContext)
 
         /** The season by the calendar, unless one is forced in the hidden settings. */
-        private val current: Season
-            get() = preferences.seasonOverride ?: when (Calendar.getInstance().get(Calendar.MONTH)) {
-                Calendar.DECEMBER, Calendar.JANUARY, Calendar.FEBRUARY -> Season.WINTER
-                Calendar.MARCH, Calendar.APRIL, Calendar.MAY -> Season.SPRING
-                Calendar.JUNE, Calendar.JULY, Calendar.AUGUST -> Season.SUMMER
-                else -> Season.AUTUMN
-            }
+        private val current: Season get() = Season.current(preferences)
 
         val winter: Boolean get() = current == Season.WINTER
         val spring: Boolean get() = current == Season.SPRING
@@ -508,4 +502,20 @@ enum class Weather {
     CLEAR, CLOUDY, RAIN, THUNDERSTORM, SNOW
 }
 
-enum class Season { SPRING, SUMMER, AUTUMN, WINTER }
+enum class Season {
+    SPRING,
+    SUMMER,
+    AUTUMN,
+    WINTER;
+
+    companion object {
+        /** The season by the calendar, unless one is forced in the hidden settings. */
+        fun current(preferences: PreferencesManager): Season =
+            preferences.seasonOverride ?: when (Calendar.getInstance().get(Calendar.MONTH)) {
+                Calendar.DECEMBER, Calendar.JANUARY, Calendar.FEBRUARY -> WINTER
+                Calendar.MARCH, Calendar.APRIL, Calendar.MAY -> SPRING
+                Calendar.JUNE, Calendar.JULY, Calendar.AUGUST -> SUMMER
+                else -> AUTUMN
+            }
+    }
+}

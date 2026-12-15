@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,19 +36,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -61,7 +62,9 @@ import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.data.CaughtPokemon
 import dev.equalparts.glyph_catch.data.Dig
 import dev.equalparts.glyph_catch.data.Forms
+import dev.equalparts.glyph_catch.data.InventoryItem
 import dev.equalparts.glyph_catch.data.Item
+import dev.equalparts.glyph_catch.data.MineBiome
 import dev.equalparts.glyph_catch.data.Mining
 import dev.equalparts.glyph_catch.data.MiningConfig
 import dev.equalparts.glyph_catch.data.MiningShapes
@@ -80,6 +83,7 @@ import dev.equalparts.glyph_catch.data.spawnFilter
 import dev.equalparts.glyph_catch.gameplay.CatchRecorder
 import dev.equalparts.glyph_catch.gameplay.PersistentSpawn
 import dev.equalparts.glyph_catch.gameplay.ReviveNotification
+import dev.equalparts.glyph_catch.gameplay.spawner.Season
 import dev.equalparts.glyph_catch.rememberFemaleSprite
 import dev.equalparts.glyph_catch.screens.AnimatedPokemonSprite
 import dev.equalparts.glyph_catch.util.ItemSpriteUtils
@@ -87,7 +91,12 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+
+/** Serializes lab item deductions so rapid choices can't double-spend or double-start a revival. */
+private val labMutex = Mutex()
 
 /**
  * Digging out the miner's rock fragments, with the pick and the hammer of the Sinnoh Underground.
@@ -102,16 +111,20 @@ fun MiningScreen(db: PokemonDatabase, preferencesManager: PreferencesManager, on
     var tool by remember { mutableStateOf(MiningTool.PICK) }
     val context = LocalContext.current
     var found by remember { mutableStateOf<List<Item>?>(null) }
-    val scope = rememberCoroutineScope()
+    val hadSpiritomb by produceState(false) {
+        value = withContext(Dispatchers.IO) { db.pokemonDao().hasPokedexEntry(Pokemon.SPIRITOMB.id) }
+    }
 
     fun finish(done: Dig) {
+        if (preferencesManager.miningDig == null) return
         val items = Mining.collected(done)
         // Cleared before handing out the items, so a dig is never paid twice
         preferencesManager.miningDig = null
         preferencesManager.dailyStats.bump("mining_digs")
         dig = null
         found = items
-        scope.launch { withContext(Dispatchers.IO) { items.forEach { CatchRecorder.grant(db, it) } } }
+        // Granted outside the screen's scope, so pressing Back right away can't lose the loot
+        CatchRecorder.scope.launch { items.forEach { CatchRecorder.grant(db, it) } }
     }
 
     AppScaffoldWithTopBar(title = stringResource(R.string.mine_title), onBackClick = onBackClick) { padding ->
@@ -133,7 +146,11 @@ fun MiningScreen(db: PokemonDatabase, preferencesManager: PreferencesManager, on
                 if (fragments > 0) {
                     Button(onClick = {
                         val owned = inventory.ownedItems()
-                        val fresh = Mining.newDig(Region.active(owned, preferencesManager.disabledRegions))
+                        val fresh = Mining.newDig(
+                            Region.active(owned, preferencesManager.disabledRegions),
+                            hadSpiritomb = hadSpiritomb,
+                            season = Season.current(preferencesManager)
+                        )
                         preferencesManager.miningDig = fresh
                         preferencesManager.miningFragments = fragments - 1
                         fragments -= 1
@@ -148,6 +165,16 @@ fun MiningScreen(db: PokemonDatabase, preferencesManager: PreferencesManager, on
                 return@Column
             }
 
+            Text(
+                stringResource(
+                    when (current.biome) {
+                        MineBiome.CAVE -> R.string.mine_biome_cave
+                        MineBiome.CRYSTAL -> R.string.mine_biome_crystal
+                        MineBiome.VOLCANIC -> R.string.mine_biome_volcanic
+                    }
+                ),
+                style = MaterialTheme.typography.labelLarge
+            )
             CrackBar(current.cracks, maxCracks)
             MineWall(current) { x, y ->
                 val next = Mining.hit(current, x, y, tool, maxCracks)
@@ -217,27 +244,23 @@ private fun CrackBar(cracks: Int, maxCracks: Int) {
 }
 
 /**
- * The rock wall. In color, pixel-art rock that gets harder-looking the more layers are left; in the
- * Glyph Matrix style, dots: a big one for hard rock, a ring for medium, a small one for soft.
+ * The rock wall: pixel-art rock that gets harder-looking the more layers are left, from the wall's biome
+ * in color and from the grey Glyph set without.
  */
 @Composable
 private fun MineWall(dig: Dig, onHit: (Int, Int) -> Unit) {
     val context = LocalContext.current
     val color = LocalColorSprites.current
-    val ink = MaterialTheme.colorScheme.onSurface
-    val ground = ImageBitmap.imageResource(R.drawable.mine_ground)
-    val rocks = listOf(
-        ImageBitmap.imageResource(R.drawable.mine_rock_soft),
-        ImageBitmap.imageResource(R.drawable.mine_rock_medium),
-        ImageBitmap.imageResource(R.drawable.mine_rock_hard)
-    )
+    // Ground first, then soft, medium and hard rock
+    val tiles = wallTiles(dig.biome, color).map { ImageBitmap.imageResource(it) }
+    val ground = tiles[0]
+    val rocks = tiles.drop(1)
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(MiningConfig.WIDTH / MiningConfig.HEIGHT.toFloat())
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            if (!color) return@Canvas
             val cell = size.width / MiningConfig.WIDTH
             for (y in 0 until MiningConfig.HEIGHT) {
                 for (x in 0 until MiningConfig.WIDTH) drawTile(ground, x, y, cell)
@@ -253,7 +276,7 @@ private fun MineWall(dig: Dig, onHit: (Int, Int) -> Unit) {
                 ItemSpriteUtils.getColorResourceId(context, buried.item)
             }
             if (res != 0) {
-                BoxWithCell(buried.x, buried.y, shape[0].length, shape.size) {
+                BoxWithCell(buried.x, buried.y, shape[0].length, shape.size, buried.turns) {
                     Image(
                         bitmap = ImageBitmap.imageResource(res),
                         contentDescription = null,
@@ -283,22 +306,39 @@ private fun MineWall(dig: Dig, onHit: (Int, Int) -> Unit) {
                     val layers = dig.layers[y * MiningConfig.WIDTH + x]
                     if (layers == 0) continue
                     // 1-2 soft, 3-4 medium, 5-6 hard
-                    val tier = ((layers - 1) / 2).coerceIn(0, rocks.lastIndex)
-                    if (color) {
-                        drawTile(rocks[tier], x, y, cell)
-                        continue
-                    }
-                    val center = Offset(x * cell + cell / 2, y * cell + cell / 2)
-                    drawRect(Color.Black, Offset(x * cell, y * cell), Size(cell, cell))
-                    when (tier) {
-                        0 -> drawCircle(ink, radius = cell * 0.16f, center = center)
-                        1 -> drawCircle(ink, radius = cell * 0.3f, center = center, style = Stroke(cell * 0.1f))
-                        else -> drawCircle(ink, radius = cell * 0.4f, center = center)
-                    }
+                    drawTile(rocks[((layers - 1) / 2).coerceIn(0, rocks.lastIndex)], x, y, cell)
                 }
             }
         }
     }
+}
+
+/** The wall's tiles (ground, soft, medium, hard): the biome's in color, the grey Glyph set without. */
+private fun wallTiles(biome: MineBiome, color: Boolean): List<Int> = when {
+    !color -> listOf(
+        R.drawable.mine_mono_ground,
+        R.drawable.mine_mono_rock_soft,
+        R.drawable.mine_mono_rock_medium,
+        R.drawable.mine_mono_rock_hard
+    )
+    biome == MineBiome.CRYSTAL -> listOf(
+        R.drawable.mine_crystal_ground,
+        R.drawable.mine_crystal_rock_soft,
+        R.drawable.mine_crystal_rock_medium,
+        R.drawable.mine_crystal_rock_hard
+    )
+    biome == MineBiome.VOLCANIC -> listOf(
+        R.drawable.mine_volcanic_ground,
+        R.drawable.mine_volcanic_rock_soft,
+        R.drawable.mine_volcanic_rock_medium,
+        R.drawable.mine_volcanic_rock_hard
+    )
+    else -> listOf(
+        R.drawable.mine_ground,
+        R.drawable.mine_rock_soft,
+        R.drawable.mine_rock_medium,
+        R.drawable.mine_rock_hard
+    )
 }
 
 /** One wall cell's pixel-art tile, scaled up without smoothing. */
@@ -314,18 +354,33 @@ private fun DrawScope.drawTile(image: ImageBitmap, x: Int, y: Int, cell: Float) 
     )
 }
 
-/** Places [content] over a block of wall cells. */
+/** Places [content], [width] x [height] cells as drawn, over the wall turned [turns] quarter turns clockwise. */
 @Composable
-private fun BoxWithCell(x: Int, y: Int, width: Int, height: Int, content: @Composable () -> Unit) {
+private fun BoxWithCell(x: Int, y: Int, width: Int, height: Int, turns: Int, content: @Composable () -> Unit) {
     androidx.compose.foundation.layout.BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val cell = maxWidth / MiningConfig.WIDTH
+        val sideways = turns % 2 == 1
         Box(
             modifier = Modifier
                 .offset(x = cell * x, y = cell * y)
-                .size(width = cell * width, height = cell * height)
-        ) { content() }
+                .size(
+                    width = cell * (if (sideways) height else width),
+                    height =
+                    cell * (if (sideways) width else height)
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .requiredSize(width = cell * width, height = cell * height)
+                    .rotate(turns * 90f)
+            ) { content() }
+        }
     }
 }
+
+/** What Ada's call is about: the first question, or changing Deoxys's or Rotom's form. */
+private enum class Topic { MENU, DEOXYS, ROTOM }
 
 /** Deoxys's forms, with the names Ada offers them by. */
 private val DEOXYS_FORMS = listOf(
@@ -342,36 +397,44 @@ private val DEOXYS_FORMS = listOf(
 @Composable
 fun ScientistCall(db: PokemonDatabase, preferencesManager: PreferencesManager, onClose: () -> Unit) {
     val context = LocalContext.current
-    val inventory by db.inventoryDao().watchAllItems().collectAsStateWithLifecycle(emptyList())
+    val inventory by db.inventoryDao().watchAllItems().collectAsStateWithLifecycle<List<InventoryItem>?>(null)
     val scope = rememberCoroutineScope()
     var revived by remember { mutableStateOf<CaughtPokemon?>(null) }
     val now = System.currentTimeMillis()
-    val deoxys by produceState<List<CaughtPokemon>?>(null) {
-        value = withContext(Dispatchers.IO) { db.pokemonDao().getCaughtOfSpecies(Forms.DEOXYS) }
-    }
-    // Waits for the Deoxys check, so the call doesn't change under the player's finger
-    val found = deoxys ?: return
-    val pages = remember(inventory) {
-        val owned = inventory.filter { it.quantity > 0 }.mapNotNull { Item.entries.getOrNull(it.itemId) }.toSet()
-        val fossils = owned.filter { it.isFossil }
-        // With the Meteorite, she can also change Deoxys's form, like the meteorite in Emerald
-        val deoxysPages = if (Item.METEORITE in owned && found.isNotEmpty()) {
-            listOf(
-                DialoguePage(
-                    context.getString(R.string.scientist_deoxys_ask),
-                    choices = DEOXYS_FORMS.map { (form, label) ->
-                        DialogueChoice(context.getString(label)) {
-                            CatchRecorder.scope.launch {
-                                found.forEach { db.pokemonDao().updateForm(it.id, form) }
-                                db.pokemonDao().insertForm(PokedexForm(Forms.DEOXYS, form))
-                            }
-                        }
-                    } + DialogueChoice(context.getString(R.string.scientist_deoxys_skip)) {}
-                )
-            )
-        } else {
-            emptyList()
+    val formChangers by produceState<Pair<List<CaughtPokemon>, List<CaughtPokemon>>?>(null) {
+        value = withContext(Dispatchers.IO) {
+            db.pokemonDao().getCaughtOfSpecies(Forms.DEOXYS) to db.pokemonDao().getCaughtOfSpecies(Forms.ROTOM)
         }
+    }
+    // Waits for the Deoxys and Rotom checks, so the call doesn't change under the player's finger
+    val (found, rotoms) = formChangers ?: return
+    val bag = inventory ?: return
+    var topic by remember { mutableStateOf(Topic.MENU) }
+    // Built once per topic: rebuilding on every Bag change sent the player back to the first question
+    val pages = remember(topic) {
+        val owned = bag.filter { it.quantity > 0 }.mapNotNull { Item.entries.getOrNull(it.itemId) }.toSet()
+        val fossils = owned.filter { it.isFossil }
+
+        // Every one of the species takes the chosen form
+        fun formPage(ask: Int, species: Int, of: List<CaughtPokemon>, forms: List<Pair<String, String>>) = listOf(
+            DialoguePage(
+                context.getString(ask),
+                choices = forms.map { (form, label) ->
+                    DialogueChoice(label) {
+                        CatchRecorder.scope.launch {
+                            of.forEach { db.pokemonDao().updateForm(it.id, form) }
+                            db.pokemonDao().insertForm(PokedexForm(species, form))
+                        }
+                    }
+                } + DialogueChoice(context.getString(R.string.scientist_deoxys_skip)) {}
+            ),
+            DialoguePage(context.getString(R.string.scientist_deoxys_bye))
+        )
+        // With the Meteorite, she can also change Deoxys's form, like the meteorite in Emerald
+        val canDeoxys = Item.METEORITE in owned && found.isNotEmpty()
+        // Rotom moves into any appliance in the Bag, like the Rotom room in Platinum
+        val appliances = Forms.ROTOM_APPLIANCES.filterKeys { it in owned }
+        val canRotom = appliances.isNotEmpty() && rotoms.isNotEmpty()
         val fossilPages = when {
             Revival.isReady(preferencesManager, now) -> listOf(
                 DialoguePage(
@@ -406,10 +469,18 @@ fun ScientistCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
             Revival.isReviving(preferencesManager) -> {
                 val minutes = ((preferencesManager.reviveReadyAt - now) / 60_000L).coerceAtLeast(1).toInt()
                 fun use(item: Item, readyAt: (Long, Long) -> Long) {
-                    preferencesManager.reviveReadyAt =
-                        readyAt(preferencesManager.reviveReadyAt, System.currentTimeMillis())
-                    ReviveNotification.update(context)
-                    scope.launch { withContext(Dispatchers.IO) { db.inventoryDao().useItems(item.ordinal, 1) } }
+                    val app = context.applicationContext
+                    // Deducted outside the call's scope before updating the timer, so closing right away can't keep it
+                    CatchRecorder.scope.launch {
+                        labMutex.withLock {
+                            if (!Revival.isReviving(preferencesManager)) return@withLock
+                            if ((db.inventoryDao().getItem(item.ordinal)?.quantity ?: 0) < 1) return@withLock
+                            db.inventoryDao().useItems(item.ordinal, 1)
+                            preferencesManager.reviveReadyAt =
+                                readyAt(preferencesManager.reviveReadyAt, System.currentTimeMillis())
+                            ReviveNotification.update(app)
+                        }
+                    }
                 }
                 val items = listOfNotNull(
                     if (Item.MAX_REVIVE in owned) {
@@ -445,10 +516,16 @@ fun ScientistCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
                     context.getString(R.string.scientist_which),
                     choices = fossils.map { fossil ->
                         DialogueChoice(context.getString(fossil.nameRes())) {
-                            Revival.start(preferencesManager, fossil)
-                            ReviveNotification.update(context)
-                            scope.launch {
-                                withContext(Dispatchers.IO) { db.inventoryDao().useItems(fossil.ordinal, 1) }
+                            val app = context.applicationContext
+                            // Deducted outside the call's scope before starting, so closing right away can't duplicate it
+                            CatchRecorder.scope.launch {
+                                labMutex.withLock {
+                                    if (Revival.isReviving(preferencesManager)) return@withLock
+                                    if ((db.inventoryDao().getItem(fossil.ordinal)?.quantity ?: 0) < 1) return@withLock
+                                    db.inventoryDao().useItems(fossil.ordinal, 1)
+                                    Revival.start(preferencesManager, fossil)
+                                    ReviveNotification.update(app)
+                                }
                             }
                         }
                     }
@@ -456,10 +533,39 @@ fun ScientistCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
                 DialoguePage(context.getString(R.string.scientist_started)),
                 DialoguePage(context.getString(R.string.scientist_bye))
             )
-            deoxysPages.isNotEmpty() -> listOf(DialoguePage(context.getString(R.string.scientist_deoxys_bye)))
             else -> listOf(DialoguePage(context.getString(R.string.scientist_no_fossil)))
         }
-        deoxysPages + fossilPages
+        when {
+            topic == Topic.DEOXYS -> formPage(
+                R.string.scientist_deoxys_ask,
+                Forms.DEOXYS,
+                found,
+                DEOXYS_FORMS.map { (form, label) -> form to context.getString(label) }
+            )
+            topic == Topic.ROTOM -> formPage(
+                R.string.scientist_rotom_ask,
+                Forms.ROTOM,
+                rotoms,
+                listOf("normal" to context.getString(R.string.deoxys_form_normal)) +
+                    appliances.map { (item, form) -> form to context.getString(item.nameRes()) }
+            )
+            !canDeoxys && !canRotom -> fossilPages
+            // "Fossils" just carries on to the next page; the others swap the call for their own pages
+            else -> listOf(
+                DialoguePage(
+                    context.getString(R.string.scientist_menu),
+                    choices = listOfNotNull(
+                        DialogueChoice(context.getString(R.string.scientist_menu_fossils)) {},
+                        DialogueChoice(context.getString(R.string.scientist_menu_deoxys)) {
+                            topic = Topic.DEOXYS
+                        }.takeIf { canDeoxys },
+                        DialogueChoice(context.getString(R.string.scientist_menu_rotom)) {
+                            topic = Topic.ROTOM
+                        }.takeIf { canRotom }
+                    )
+                )
+            ) + fossilPages
+        }
     }
     CharacterDialog(
         sprite = Npc.SCIENTIST.sprite,
@@ -468,38 +574,48 @@ fun ScientistCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
         onFinish = onClose,
         onDismiss = onClose
     )
-    revived?.let { pokemon ->
-        val name = Pokemon[pokemon.speciesId]?.displayName.orEmpty()
-        // Same black box with a white outline as the call's own boxes
-        Dialog(onDismissRequest = { revived = null }) {
-            Column(
-                modifier = Modifier
-                    .background(Color.Black, RoundedCornerShape(12.dp))
-                    .border(2.dp, Color.White, RoundedCornerShape(12.dp))
-                    .padding(24.dp)
-                    .width(IntrinsicSize.Max),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(24.dp)
-            ) {
-                Box(modifier = Modifier.size(140.dp)) {
-                    AnimatedPokemonSprite(
-                        speciesId = pokemon.speciesId,
-                        shiny = pokemon.isShiny,
-                        form = pokemon.form,
-                        female = rememberFemaleSprite(pokemon),
-                        modifier = Modifier.fillMaxSize()
+    revived?.let { GiftBubble(it) { revived = null } }
+}
+
+/**
+ * A Pokémon handed over in the app: its sprite (with ✨ if shiny) and a button to accept it. With a
+ * [message] (a gift coming back) the box is bigger and says it above the button.
+ */
+@Composable
+fun GiftBubble(pokemon: CaughtPokemon, message: String? = null, onDismiss: () -> Unit) {
+    val name = Pokemon[pokemon.speciesId]?.displayName.orEmpty()
+    // Same black box with a white outline as the call's own boxes
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .background(Color.Black, RoundedCornerShape(12.dp))
+                .border(2.dp, Color.White, RoundedCornerShape(12.dp))
+                .padding(24.dp)
+                .then(if (message == null) Modifier.width(IntrinsicSize.Max) else Modifier.fillMaxWidth()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(24.dp)
+        ) {
+            Box(modifier = Modifier.size(if (message == null) 140.dp else 200.dp)) {
+                AnimatedPokemonSprite(
+                    speciesId = pokemon.speciesId,
+                    shiny = pokemon.isShiny,
+                    form = pokemon.form,
+                    female = rememberFemaleSprite(pokemon),
+                    modifier = Modifier.fillMaxSize()
+                )
+                if (pokemon.isShiny) {
+                    Text(
+                        "✨",
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.align(Alignment.TopEnd)
                     )
-                    if (pokemon.isShiny) {
-                        Text(
-                            "✨",
-                            style = MaterialTheme.typography.titleLarge,
-                            modifier = Modifier.align(Alignment.TopEnd)
-                        )
-                    }
                 }
-                Button(onClick = { revived = null }, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.scientist_accept, name))
-                }
+            }
+            message?.let {
+                Text(it, style = MaterialTheme.typography.bodyLarge, color = Color.White, textAlign = TextAlign.Center)
+            }
+            Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.scientist_accept, name))
             }
         }
     }

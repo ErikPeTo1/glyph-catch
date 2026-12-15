@@ -64,6 +64,13 @@ class ShinyOddsTest {
     }
 
     @Test
+    fun `spiritomb gets the legendary odds, chain or not`() {
+        val normalDay = LocalDate.of(2026, 3, 10)
+        assertEquals(32, EventHelpers.wildShinyOdds(EventHelpers.shinyMultiplier(442, chain = 0), normalDay))
+        assertEquals(32, EventHelpers.wildShinyOdds(EventHelpers.shinyMultiplier(442, chain = 300), normalDay))
+    }
+
+    @Test
     fun `shinies are never likelier than 1 in 8`() {
         assertEquals(32, EventHelpers.wildShinyOdds(16, LocalDate.of(2026, 3, 10)))
         assertEquals(8, EventHelpers.wildShinyOdds(16, LocalDate.of(2026, 10, 31)))

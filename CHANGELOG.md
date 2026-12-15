@@ -6,17 +6,19 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 
 ### New
 
+- Let go of Erik's Eevee or Birch's Poochyena by mistake? A few days later it comes back to you on its own. It only happens once for each, and the one that comes back is never shiny.
 - More treasures in the mine: Heart Scales (the Collector takes them as payment), Incense, the rare Prism Scale, and, once in a long while, a Soothe Bell or a Lucky Egg to hold.
 - Odd Keystones turn up in the mine a few at a time. Lay 108 of them, one for each spirit, and Spiritomb comes to your Glyph Matrix. You can do it again and again. During Halloween week (25–31 October), the veins hold twice as many and Roark keeps up to 5 rock fragments for you instead of 3.
 - Soothe Bell (held): friendship grows by half as much again. Lucky Egg (held): half as much experience again when training.
 - Max Repel: for an hour, only rare Pokémon appear (legendaries aren't affected). The clerk brings you two at 400 species, and after that daily missions can give more. Several add up their hours, like the Incense.
-- Tap the banner of the rod or the Honey you are using on Home to see what can bite: the ones you have registered, and a "?" for the rest.
+- See what can bite with each rod and the Honey, region by region, on its page in the Bag or by tapping its banner on Home: the ones you have registered, a "?" for the rest, and the regions you have switched off greyed out so you know where to look.
 - Genesect's Drives: once you catch Genesect, Ada hands over the Douse, Shock, Burn and Chill Drive. Give it one to hold and its cannon changes color.
 - Deoxys's forms: with the Meteorite, Ada can switch your Deoxys between its Normal, Attack, Defense and Speed Forme when you call her.
 - Rotom's forms: after your first Rotom, the clerk calls once a day with an appliance the shop can't sell (Microwave, Washing Machine, Refrigerator, Electric Fan and Lawn Mower). Give one to Rotom to hold and it moves inside.
+- The mine has biomes: each rock fragment comes from a warm cave, a crystal cavern or a volcano, with its own look, its own stones and Gems, and a few things only it hides (Odd Keystones in the cave, the Prism Scale in the crystal). The season tips the odds: crystal in winter, the volcano in summer. Without color, the wall now has a grey look of its own instead of dots.
 - Gems turn up in the mine, a few of one type at a time: one for every type but Electric (charging the phone already brings those).
 - Howard, a Ruin Maniac, calls once you dig up your first Gem. Bring him an Incense and 5 Gems of a type, and he makes that type's incense (Fire Incense, Sea Incense, Rock Incense…). Lit, it works like the Incense, and Pokémon of its type turn up far more often.
-- Only one incense burns at a time: light another and it waits in line, shown on Home, until the first burns out.
+- Only one incense burns at a time: light another and it waits in line, shown on Home, until the first burns out. Tap it on Home to light one of the others first (the one burning keeps the time it had left) or put one out.
 - While Ada revives a fossil, Home shows it with a progress bar, like the Eggs. Thanks to Amar for the idea.
 - The Collector gives a Max Repel for 3 Heart Scales, once the clerk has brought you the first ones.
 - A Discord server for players, to share catches and chat: Settings → Community.
@@ -25,6 +27,8 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 
 ### Changed
 
+- The rods now hook what they did in the games, even if that means more than one rod: Barboach, Luvdisc and Finneon moved from the Old Rod to the Good and Super Rod, Remoraid, Qwilfish and Relicanth can bite the Old Rod too, and Frillish and Alomomola, which only show up surfing in the games, left the rods (they still turn up on their own). Thanks to SeroRei for spotting Barboach.
+- Entei has a new, clearer sprite on the Glyph Matrix, made by Hail to the Duck.
 - Feebas now evolves into Milotic with the Prism Scale, like in Black and White, instead of the Linking Cord.
 - Spiritomb no longer appears in the wild: it only comes with the Odd Keystones.
 - Delibird and Stantler no longer wait a whole year: outside Christmas they can turn up, rarely, all winter (three times as often when it snows), and their summary says which winter, like "Winter 2026".
@@ -33,6 +37,7 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 
 ### Fixed
 
+- "Select all but one" and "select all" in the PC no longer let go of one-of-a-kind gifts: Erik's Eevee, Birch's Poochyena and the Odd Keystone Spiritomb stay locked, like favorites. Shinies are left out of both too; you can still release one by hand. Keeping a set number of copies never lets the Eevee go either.
 - A Reshiram or Zekrom fused into Kyurem could appear in the wild again, as if you didn't have it. Now it counts as yours, also for the Super Repel.
 - With a tall keyboard or a larger display size, "Prof. Oak" could end up drawn over the text box when he asks your name. Now his sprite shrinks to make room. Thanks to Toothless-H for the fix.
 - "New wallpaper for your widgets!" showed on Appearance, but the wallpapers are picked in Widgets. Now it shows there.

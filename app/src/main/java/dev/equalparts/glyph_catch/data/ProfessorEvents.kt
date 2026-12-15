@@ -123,19 +123,22 @@ object ProfessorEvents {
     }
 
     suspend fun complete(event: ProfessorEvent, db: PokemonDatabase, preferences: PreferencesManager) {
+        val dao = db.inventoryDao()
         if (event is ProfessorEvent.RegionPokedex) {
+            val owned = dao.getAllItems()
+                .filter { it.quantity > 0 }
+                .mapNotNull { Item.entries.getOrNull(it.itemId) }
+                .toSet()
+            val stageAt = RegionPath(owned, preferences.regionOpenedAt).nextStageAt ?: REGION_STAGES.last()
+            // Capped at the stage milestone so catching past it before opening the app never locks legendaries
+            val opened = minOf(db.pokemonDao().getUniqueSpeciesCount(), stageAt)
             // Saved before the Pokédex lands in the Bag, so the next check already counts from here
-            preferences.regionOpenedAt += event.region to db.pokemonDao().getUniqueSpeciesCount()
+            preferences.regionOpenedAt += event.region to opened
             preferences.chosenRegion = null
         }
-        val dao = db.inventoryDao()
         event.gifts.forEach { item ->
             if ((dao.getItem(item.ordinal)?.quantity ?: 0) > 0) return@forEach
-            if (dao.getItem(item.ordinal) == null) {
-                dao.insertItem(InventoryItem(itemId = item.ordinal, quantity = 1))
-            } else {
-                dao.addItems(item.ordinal, 1)
-            }
+            dao.grantItem(item.ordinal, 1)
         }
         if (event is ProfessorEvent.Intro) preferences.professorIntroSeen = true
         if (event is ProfessorEvent.CompassTip) preferences.compassTipSeen = true

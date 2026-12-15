@@ -282,7 +282,7 @@ interface PokemonDao {
     suspend fun getHeldItems(pokemonIds: List<String>): List<Int>
 
     @Query("DELETE FROM caught_pokemon WHERE id IN (:pokemonIds)")
-    suspend fun deleteCaught(pokemonIds: List<String>)
+    suspend fun deleteCaught(pokemonIds: List<String>): Int
 
     @Query("SELECT COUNT(*) FROM caught_pokemon WHERE level >= :minLevel")
     suspend fun countPokemonAtLevel(minLevel: Int): Int
@@ -334,6 +334,13 @@ interface InventoryDao {
 
     @Query("UPDATE inventory SET quantity = quantity + :amount WHERE itemId = :itemId")
     suspend fun addItems(itemId: Int, amount: Int)
+
+    @Transaction
+    suspend fun grantItem(itemId: Int, amount: Int = 1) {
+        if (amount <= 0) return
+        insertItem(InventoryItem(itemId = itemId, quantity = 0))
+        addItems(itemId, amount)
+    }
 
     @Query("UPDATE inventory SET quantity = quantity - 1 WHERE itemId = :itemId AND quantity > 0")
     suspend fun useItem(itemId: Int)

@@ -92,6 +92,19 @@ class SpawnCoverageTest {
     }
 
     @Test
+    fun `the rods hook what they do in the games, and surf-only ones still turn up elsewhere`() {
+        val pools = createSpawnRules(createMockContext()).pools
+        fun rod(item: Item) = pools.first { it.name == LURE_POOLS.getValue(item) }.inhabitants.map { it.pokemon }
+        assertTrue(Pokemon.BARBOACH !in rod(Item.OLD_ROD))
+        assertTrue(Pokemon.BARBOACH in rod(Item.GOOD_ROD) && Pokemon.BARBOACH in rod(Item.SUPER_ROD))
+        val rods = LURE_POOLS.filterKeys { it != Item.HONEY }.values
+        listOf(Pokemon.FRILLISH, Pokemon.ALOMOMOLA).forEach { surfer ->
+            assertTrue(pools.filter { it.name in rods }.none { pool -> pool.inhabitants.any { it.pokemon == surfer } })
+            assertTrue(pools.any { pool -> pool.inhabitants.any { it.pokemon == surfer } })
+        }
+    }
+
+    @Test
     fun `the max repel names real pools`() {
         val names = createSpawnRules(createMockContext()).pools.map { it.name }
         assertTrue(MAX_REPEL_POOLS.all { it in names })

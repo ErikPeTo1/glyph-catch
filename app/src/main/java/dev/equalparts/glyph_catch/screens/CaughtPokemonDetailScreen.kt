@@ -268,7 +268,10 @@ private fun CaughtPokemonDetailContent(
                 }
             }
 
-            ShinyChainCard(pokemon = pokemon)
+            // A shiny legendary doesn't need its 1-in-32 odds card
+            if (!(pokemon.isShiny && pokemon.speciesId in EventHelpers.FIXED_ODDS_SPECIES)) {
+                ShinyChainCard(pokemon = pokemon)
+            }
 
             val choices = remember(pokemon) { levelChoiceTargets(pokemon) }
             if (choices.isNotEmpty()) {
@@ -707,7 +710,7 @@ private fun poolLabel(pool: String): String = when (pool) {
 private fun ShinyChainCard(pokemon: CaughtPokemon) {
     val context = LocalContext.current
     val caught = remember(pokemon.speciesId) { PreferencesManager(context).shinyChainCounts[pokemon.speciesId] ?: 0 }
-    val legendary = pokemon.speciesId in LEGENDARY_SPECIES
+    val legendary = pokemon.speciesId in EventHelpers.FIXED_ODDS_SPECIES
     val multiplier = EventHelpers.catchShinyMultiplier(caught)
     // The bar fills up towards the next step, and stays full at the top
     val steps = listOf(0) + EventHelpers.CATCH_STREAK_STEPS.map { it.first }
@@ -733,7 +736,13 @@ private fun ShinyChainCard(pokemon: CaughtPokemon) {
             if (legendary) {
                 Text(
                     text = stringResource(
-                        R.string.shiny_odds_legendary,
+                        if (pokemon.speciesId in
+                            LEGENDARY_SPECIES
+                        ) {
+                            R.string.shiny_odds_legendary
+                        } else {
+                            R.string.shiny_odds_fixed
+                        },
                         EventHelpers.wildShinyOdds(EventHelpers.LEGENDARY_SHINY_MULTIPLIER)
                     ),
                     style = MaterialTheme.typography.bodySmall,

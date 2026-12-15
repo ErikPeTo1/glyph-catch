@@ -238,8 +238,7 @@ val FOSSILS: Map<Item, Int> = mapOf(
 val Item.isFossil: Boolean get() = this in FOSSILS
 
 /** Items a Pokémon can hold, one at a time: given like any item, taken back from its details. */
-val HOLDABLE_ITEMS = listOf(Item.LEFTOVERS, Item.SOOTHE_BELL, Item.LUCKY_EGG) +
-    Forms.GENESECT_DRIVES.keys + Forms.ROTOM_APPLIANCES.keys
+val HOLDABLE_ITEMS = listOf(Item.LEFTOVERS, Item.SOOTHE_BELL, Item.LUCKY_EGG) + Forms.GENESECT_DRIVES.keys
 
 /** Soothe Bell: friendship grows by half again. Lucky Egg: half again as much experience. */
 const val HELD_BONUS_PERCENT = 50
@@ -311,7 +310,7 @@ val BAG_ORDER: List<Pair<BagPocket, List<Item>>> = listOf(
         Item.ADAMANT_ORB, Item.LUSTROUS_ORB, Item.MAGMA_STONE, Item.GRISEOUS_ORB, Item.LUNAR_WING,
         Item.MEMBER_CARD, Item.OAKS_LETTER, Item.AZURE_FLUTE,
         Item.LIBERTY_PASS, Item.REVEAL_GLASS, Item.LIGHT_STONE, Item.DARK_STONE, Item.DNA_SPLICERS
-    )
+    ) + Forms.ROTOM_APPLIANCES.keys
 )
 
 private val bagIndexes: Map<Item, Int> = BAG_ORDER.flatMap { it.second }.withIndex().associate { it.value to it.index }

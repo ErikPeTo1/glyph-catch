@@ -153,6 +153,7 @@
     <!-- Shiny chain card -->
     <string name="shiny_chain_title">Shiny chain</string>
     <string name="shiny_odds_legendary">Legendary: 1 in %1$d every time it appears.</string>
+    <string name="shiny_odds_fixed">Every time you summon it: 1 in %1$d.</string>
     <plurals name="shiny_chain_catches">
         <item quantity="one">Caught %1$d time, released ones included</item>
         <item quantity="other">Caught %1$d times, released ones included</item>
@@ -489,6 +490,9 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     </plurals>
     <string name="mine_title">Mine</string>
     <string name="mine_start">Start digging</string>
+    <string name="mine_biome_cave">Cave</string>
+    <string name="mine_biome_crystal">Crystal cavern</string>
+    <string name="mine_biome_volcanic">Volcano</string>
     <string name="mine_empty">No fragments right now. A new one arrives every %1$d catches.</string>
     <string name="mine_pick">Pick</string>
     <string name="mine_hammer">Hammer</string>
@@ -526,13 +530,18 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     <string name="item_fridge_name">Refrigerator</string>
     <string name="item_electric_fan_name">Electric Fan</string>
     <string name="item_lawn_mower_name">Lawn Mower</string>
-    <string name="item_appliance_description">An appliance the shop couldn\'t sell. Give it to Rotom to hold and it moves inside, changing its form. Take it away and Rotom comes back out.</string>
+    <string name="item_appliance_description">An appliance the shop couldn\'t sell. Keep it in your Bag and Ada can move Rotom inside it, changing its form.</string>
     <string name="scientist_drives_1">So you caught Genesect! A Pokémon from 300 million years ago, with a cannon fitted to its back. Fascinating.</string>
     <string name="scientist_drives_2">Here, its four Drives: the Douse, Shock, Burn and Chill Drive.</string>
     <string name="scientist_drives_3">Give it one to hold and its cannon changes color. Take it away and it goes back to normal.</string>
     <string name="scientist_deoxys_ask">I see you have the Meteorite. If you lend me Deoxys for a moment, I can change its form. Which one would you like?</string>
     <string name="scientist_deoxys_skip">It\'s fine as it is</string>
     <string name="scientist_deoxys_bye">If you ever want another form, give me a call.</string>
+    <string name="scientist_menu">What do you need today?</string>
+    <string name="scientist_menu_fossils">Fossils</string>
+    <string name="scientist_menu_deoxys">Deoxys (Meteorite)</string>
+    <string name="scientist_menu_rotom">Rotom (appliances)</string>
+    <string name="scientist_rotom_ask">I see you have some appliances. If you lend me Rotom for a moment, I can move it into one. Which one would you like?</string>
     <string name="deoxys_form_normal">Normal Forme</string>
     <string name="deoxys_form_attack">Attack Forme</string>
     <string name="deoxys_form_defense">Defense Forme</string>
@@ -540,7 +549,7 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     <string name="npc_clerk_rotom_first">Hi, it\'s the shop calling! Word is you caught a Rotom. We have some appliances in the back we just can\'t sell: a Rotom keeps getting inside them.</string>
     <string name="npc_clerk_rotom_next">It\'s the shop again! Another appliance turned up in the back that nobody wants to buy.</string>
     <string name="npc_clerk_rotom_gift">Here, have this: %1$s. I bet your Rotom will love it.</string>
-    <string name="npc_clerk_rotom_how">Give it to your Rotom to hold and it\'ll move right in. Take it away and it comes back out. I\'ll send you the rest as they turn up!</string>
+    <string name="npc_clerk_rotom_how">Keep it in your Bag and give Ada a call: she can move your Rotom inside it. I\'ll send you the rest as they turn up!</string>
     <string name="settings_matrix_progress_title">Progress on the matrix</string>
     <string name="settings_matrix_progress_subtitle">While Ada revives a fossil: a ring around the clock, or Nothing\'s own progress bar from the notification</string>
     <string name="settings_matrix_progress_ring">Ring</string>
@@ -682,6 +691,12 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     <string name="incense_queues">%1$s is burning: this one will wait in line and light when it\'s done.</string>
     <string name="incense_in_line">Already waiting in line: these add their hours to it.</string>
     <string name="home_incense_queue">Waiting in line: %1$s</string>
+    <string name="lure_region_off">Turn this region on in the Town Map so they can turn up.</string>
+    <string name="lure_region_locked">You haven\'t reached this region yet.</string>
+    <string name="incense_line_title">Incenses lit</string>
+    <string name="incense_light_first">Light it now</string>
+    <string name="incense_put_out">Put out</string>
+    <string name="incense_put_out_confirm">Put out the %1$s? What\'s left of it is lost.</string>
     <string name="collector_max_repel_ask">I\'ll give you a Max Repel for %1$d Heart Scales. Deal?</string>
     <string name="collector_max_repel_yes">Deal</string>
     <string name="collector_max_repel_done">A pleasure doing business! Here\'s your Max Repel.</string>
@@ -700,4 +715,5 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     <string name="settings_auto_release_title">Let go of repeats</string>
     <string name="settings_auto_release_subtitle">When you already have this many of a Pokémon, a new one is let go right away and leaves a Rare Candy. Shinies, legendaries and event Pokémon always stay.</string>
     <string name="settings_auto_release_off">Off</string>
+    <string name="gift_return_message">Look who\'s back! Seems this %1$s missed you.</string>
 </resources>

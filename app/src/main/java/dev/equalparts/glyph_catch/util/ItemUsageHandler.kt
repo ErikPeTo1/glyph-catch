@@ -2,6 +2,7 @@ package dev.equalparts.glyph_catch.util
 
 import androidx.room.withTransaction
 import dev.equalparts.glyph_catch.data.CaughtPokemon
+import dev.equalparts.glyph_catch.data.EVOLUTION_STONES
 import dev.equalparts.glyph_catch.data.FriendshipRules
 import dev.equalparts.glyph_catch.data.HeldItems
 import dev.equalparts.glyph_catch.data.Item
@@ -50,16 +51,9 @@ suspend fun useItemOnPokemon(
             val targets = tradeTargets(pokemon)
             targets.firstOrNull { it.id == targetSpeciesId } ?: findTradeEvolutionTarget(pokemon)
         }
-        Item.FIRE_STONE,
-        Item.WATER_STONE,
-        Item.THUNDER_STONE,
-        Item.LEAF_STONE,
-        Item.MOON_STONE,
-        Item.SUN_STONE,
-        Item.SHINY_STONE,
-        Item.DUSK_STONE,
-        Item.DAWN_STONE,
-        Item.ICE_STONE -> applyEvolutionItem(db, preferencesManager, item, current) { pokemon ->
+        // Same items as canUseItemOn: the Bag offered the Prism Scale but this didn't apply it.
+        // Feebas evolves with it like with a stone
+        in EVOLUTION_STONES, Item.PRISM_SCALE -> applyEvolutionItem(db, preferencesManager, item, current) { pokemon ->
             findStoneEvolutionTarget(pokemon, item)
         }
         else -> if (item.isHoldable) {

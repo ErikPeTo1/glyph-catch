@@ -81,6 +81,7 @@ import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.PokemonDatabase
 import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.displayName
+import dev.equalparts.glyph_catch.data.isGift
 import dev.equalparts.glyph_catch.data.releasePokemon
 import dev.equalparts.glyph_catch.rememberFemaleSprite
 import java.text.SimpleDateFormat
@@ -116,25 +117,26 @@ private data class CaughtActions(
 )
 
 /**
- * Favorites and the training partner can't be released, so they can't be selected either.
+ * Favorites, the training partner and one-of-a-kind gifts can't be released here, so they can't be
+ * selected either.
  */
-private val CaughtPokemon.isProtected: Boolean get() = isFavorite || isTraining
+private val CaughtPokemon.isProtected: Boolean get() = isFavorite || isTraining || isGift
 
 /**
  * Selects every copy but one of each species (and form) in [shown], so clearing out duplicates never
  * loses one. If a copy is protected or in [keep] (team, companion), that one stays; otherwise the
- * shiny, then the highest level, then the first caught.
+ * shiny, then the highest level, then the first caught. Shinies are never selected in bulk, only by hand.
  */
 internal fun allButOneOfEach(shown: List<CaughtPokemon>, pc: List<CaughtPokemon>, keep: Set<String>): Set<String> {
     val copies = pc.groupBy { it.copyKey }
     val keepers = shown.map { it.copyKey }.distinct().mapNotNull { key ->
         val all = copies[key].orEmpty()
-        all.firstOrNull { it.isFavorite || it.isTraining || it.id in keep }
+        all.firstOrNull { it.isProtected || it.id in keep }
             ?: all.maxWithOrNull(
                 compareBy<CaughtPokemon> { it.isShiny }.thenBy { it.level }.thenByDescending { it.caughtAt }
             )
     }.map { it.id }.toSet()
-    return shown.filter { !it.isFavorite && !it.isTraining && it.id !in keepers }.map { it.id }.toSet()
+    return shown.filter { !it.isProtected && !it.isShiny && it.id !in keepers }.map { it.id }.toSet()
 }
 
 @Composable
@@ -220,7 +222,7 @@ fun CaughtScreen(db: PokemonDatabase, initialSearchQuery: String = "", onPokemon
                 allButOneOfEach(filteredPokemon, caughtPokemon, keep)
             } else {
                 preferencesManager.dailyStats.bump("select_all")
-                filteredPokemon.filterNot { it.isProtected }.map { it.id }.toSet()
+                filteredPokemon.filterNot { it.isProtected || it.isShiny }.map { it.id }.toSet()
             }
         },
         onClearSelection = { selectedIds = emptySet() },

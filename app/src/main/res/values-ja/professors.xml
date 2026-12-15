@@ -134,6 +134,7 @@
     </plurals>
     <string name="shiny_chain_title">色違いチェーン</string>
     <string name="shiny_odds_legendary">伝説：出現するたびに%1$d分の1。</string>
+    <string name="shiny_odds_fixed">呼び出すたびに%1$d分の1。</string>
     <plurals name="shiny_chain_catches">
         <item quantity="other">%1$d回捕まえた（逃がしたポケモンを含む）</item>
     </plurals>
@@ -436,6 +437,9 @@
     </plurals>
     <string name="mine_title">鉱山</string>
     <string name="mine_start">掘り始める</string>
+    <string name="mine_biome_cave">どうくつ</string>
+    <string name="mine_biome_crystal">すいしょうの どうくつ</string>
+    <string name="mine_biome_volcanic">かざん</string>
     <string name="mine_empty">今はかけらがありません。%1$d匹捕まえるごとに新しいかけらが届きます。</string>
     <string name="mine_pick">ピッケル</string>
     <string name="mine_hammer">ハンマー</string>
@@ -472,13 +476,18 @@
     <string name="item_fridge_name">れいぞうこ</string>
     <string name="item_electric_fan_name">せんぷうき</string>
     <string name="item_lawn_mower_name">しばかりき</string>
-    <string name="item_appliance_description">お店で 売れなかった 家電。 ロトムに 持たせると 中に 入りこんで フォルムが 変わる。 外すと 元に 戻る。</string>
+    <string name="item_appliance_description">お店で 売れなかった 家電。 バッグに 入れておけば エイダが ロトムを 中に 入れて フォルムを 変えてくれる。</string>
     <string name="scientist_drives_1">ゲノセクトを捕まえたのね！3億年前のポケモンに、背中の砲を取りつけた姿……興味深いわ。</string>
     <string name="scientist_drives_2">はい、4つのカセットよ。アクア、イナズマ、ブレイズ、フリーズカセット。</string>
     <string name="scientist_drives_3">1つ持たせると砲の色が変わるの。外せば元に戻るわ。</string>
     <string name="scientist_deoxys_ask">いんせきを持っているのね。デオキシスを少し貸してくれたら、フォルムを変えられるわ。どれにする？</string>
     <string name="scientist_deoxys_skip">このままでいい</string>
     <string name="scientist_deoxys_bye">また別のフォルムにしたくなったら、電話してね。</string>
+    <string name="scientist_menu">今日はどうしたの？</string>
+    <string name="scientist_menu_fossils">化石</string>
+    <string name="scientist_menu_deoxys">デオキシス（いんせき）</string>
+    <string name="scientist_menu_rotom">ロトム（家電）</string>
+    <string name="scientist_rotom_ask">家電を持っているのね。ロトムを少し貸してくれたら、どれかに入れてあげる。どれがいい？</string>
     <string name="deoxys_form_normal">ノーマルフォルム</string>
     <string name="deoxys_form_attack">アタックフォルム</string>
     <string name="deoxys_form_defense">ディフェンスフォルム</string>
@@ -486,7 +495,7 @@
     <string name="npc_clerk_rotom_first">もしもし、お店の者です！ロトムを捕まえたんだってね。倉庫に売れない家電があってね、ロトムがすぐ中に入りこんじゃうんだ。</string>
     <string name="npc_clerk_rotom_next">またお店からだよ！倉庫からまた売れない家電が出てきたんだ。</string>
     <string name="npc_clerk_rotom_gift">はい、これをどうぞ。%1$s。きっとロトムが喜ぶよ。</string>
-    <string name="npc_clerk_rotom_how">ロトムに持たせると中に入りこむよ。外せばまた出てくる。残りも少しずつ送るね！</string>
+    <string name="npc_clerk_rotom_how">バッグに入れておいて、エイダに電話してね。ロトムを中に入れてくれるよ。残りも少しずつ送るね！</string>
     <string name="settings_matrix_progress_title">マトリックスに進み具合を表示</string>
     <string name="settings_matrix_progress_subtitle">エイダがカセキを復元しているあいだ：時計のまわりのリング、または通知からのNothing標準の進捗バー</string>
     <string name="settings_matrix_progress_ring">リング</string>
@@ -626,6 +635,12 @@
     <string name="incense_queues">いま%1$sをたいている。これは順番を待ち、終わったらたかれる。</string>
     <string name="incense_in_line">もう順番待ちしている。追加すると時間が加算される。</string>
     <string name="home_incense_queue">順番待ち：%1$s</string>
+    <string name="lure_region_off">タウンマップでこのちほうをオンにすると あらわれるよ。</string>
+    <string name="lure_region_locked">まだこのちほうには きていない。</string>
+    <string name="incense_line_title">たいているおこう</string>
+    <string name="incense_light_first">いますぐたく</string>
+    <string name="incense_put_out">けす</string>
+    <string name="incense_put_out_confirm">%1$sをけしますか？のこりのじかんはなくなります。</string>
     <string name="collector_max_repel_ask">ハートのウロコ%1$d枚でゴールドスプレーと交換しよう。どうだ？</string>
     <string name="collector_max_repel_yes">交換する</string>
     <string name="collector_max_repel_done">いい取引だった！ ほら、ゴールドスプレーだ。</string>
@@ -644,4 +659,5 @@
     <string name="settings_auto_release_title">ダブりをにがす</string>
     <string name="settings_auto_release_subtitle">同じポケモンがこの数だけいると、新しく捕まえたポケモンはすぐに逃がされ、ふしぎなアメを残します。色違い、伝説、イベントのポケモンはいつも残ります。</string>
     <string name="settings_auto_release_off">オフ</string>
+    <string name="gift_return_message">ほら、だれが帰ってきたと思う？この%1$s、あなたに会いたかったみたい。</string>
 </resources>

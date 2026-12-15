@@ -26,7 +26,7 @@ internal object MiningShapes {
         Item.REVIVE to listOf("##", "##"),
         Item.INCENSE to listOf("##", "##"),
         Item.HEART_SCALE to listOf("#.", "##"),
-        Item.PRISM_SCALE to listOf("..#.", ".###", "####", ".##."),
+        Item.PRISM_SCALE to listOf(".#.", "###"),
         Item.ODD_KEYSTONE to listOf(".##.", "####", "####", ".##."),
         Item.SOOTHE_BELL to listOf(".#.", "###", "###"),
         Item.LUCKY_EGG to listOf(".##.", "####", ".##."),

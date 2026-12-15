@@ -97,6 +97,27 @@ object Incenses {
             }
         }
     }
+
+    /**
+     * Lays the line out again in [order], from [now], each incense keeping the time it has left: the one
+     * burning what's left of it, the waiting ones all of theirs. Incenses left out of [order] are put out.
+     */
+    fun relay(line: List<ActiveItem>, order: List<Item>, now: Long): List<ActiveItem> {
+        var start = now
+        return order.mapNotNull { item -> line.firstOrNull { it.itemId == item.ordinal } }.map { row ->
+            val left = row.expiresAt - maxOf(now, row.activatedAt)
+            row.copy(activatedAt = start, expiresAt = start + left).also { start += left }
+        }
+    }
+
+    /** Saves the line in [order], putting out the incenses left out of it (their time is lost). */
+    suspend fun reorder(db: PokemonDatabase, order: List<Item>, now: Long = System.currentTimeMillis()) =
+        db.withTransaction {
+            val dao = db.activeItemDao()
+            val line = line(dao.getAllRaw(), now)
+            line.forEach { dao.deactivateItem(it.itemId) }
+            dao.insertAll(relay(line, order, now))
+        }
 }
 
 val Item.isGem: Boolean get() = this in Incenses.GEMS

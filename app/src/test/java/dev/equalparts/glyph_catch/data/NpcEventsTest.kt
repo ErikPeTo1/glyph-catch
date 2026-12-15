@@ -103,6 +103,11 @@ class NpcEventsTest {
         assertEquals(emptyList<Item>(), next(setOf(Item.MICROWAVE), today = true))
         assertEquals(emptyList<Item>(), next(Forms.ROTOM_APPLIANCES.keys))
         assertTrue(NpcEvents.pending(0, 0, emptySet(), breederMet = true).none { it is NpcEvent.RotomAppliance })
+        // Ada does the change, so nothing comes before you've met her
+        assertTrue(
+            NpcEvents.pending(0, 0, emptySet(), breederMet = true, scientistMet = false, rotomCaught = true)
+                .none { it is NpcEvent.RotomAppliance }
+        )
     }
 
     @Test

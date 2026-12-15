@@ -38,18 +38,22 @@ import dev.equalparts.glyph_catch.AppCard
 import dev.equalparts.glyph_catch.AppScaffoldWithTopBar
 import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.R
+import dev.equalparts.glyph_catch.data.CaughtPokemon
 import dev.equalparts.glyph_catch.data.Forms
+import dev.equalparts.glyph_catch.data.GiftReturns
 import dev.equalparts.glyph_catch.data.InventoryItem
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.Npc
 import dev.equalparts.glyph_catch.data.NpcEvent
 import dev.equalparts.glyph_catch.data.NpcEvents
+import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.PokemonDatabase
 import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.Professor
 import dev.equalparts.glyph_catch.data.ProfessorEvent
 import dev.equalparts.glyph_catch.data.ProfessorEvents
 import dev.equalparts.glyph_catch.data.Region
+import dev.equalparts.glyph_catch.data.displayName
 import dev.equalparts.glyph_catch.gameplay.WaitingNotification
 import dev.equalparts.glyph_catch.util.EventHelpers
 import dev.equalparts.glyph_catch.util.GlyphDevice
@@ -197,6 +201,20 @@ private fun NpcEventHost(db: PokemonDatabase, preferencesManager: PreferencesMan
             value = System.currentTimeMillis()
         }
     }
+    // Erik's Eevee or Birch's Poochyena, let go a few days ago, come back on their own (checked every hour)
+    var cameBack by remember { mutableStateOf<CaughtPokemon?>(null) }
+    LaunchedEffect(totalCaught, now / HOUR_MILLIS, cameBack == null) {
+        if (cameBack != null) return@LaunchedEffect
+        cameBack = withContext(Dispatchers.IO) {
+            GiftReturns.due(db, preferencesManager, System.currentTimeMillis()).firstOrNull()
+                ?.let { GiftReturns.bringBack(db, preferencesManager, it) }
+        }
+    }
+    cameBack?.let { pokemon ->
+        val name = Pokemon[pokemon.speciesId]?.displayName.orEmpty()
+        GiftBubble(pokemon, stringResource(R.string.gift_return_message, name)) { cameBack = null }
+        return
+    }
     if (pokedexCount < 0 || totalCaught < 0) return
     if (now - preferencesManager.lastNpcCallAt < NPC_CALL_GAP_MILLIS) return
     val inBag = inventory.mapNotNull { Item.entries.getOrNull(it.itemId) }.toSet()
@@ -232,6 +250,8 @@ private fun NpcEventHost(db: PokemonDatabase, preferencesManager: PreferencesMan
         scope.launch { withContext(Dispatchers.IO) { NpcEvents.complete(event, db, preferencesManager) } }
     })
 }
+
+private const val HOUR_MILLIS = 60 * 60 * 1000L
 
 /**
  * The phone from Pokémon Gold and Silver: call a professor to hear how your Pokédex is going

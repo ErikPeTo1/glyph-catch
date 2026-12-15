@@ -7,7 +7,6 @@ import dev.equalparts.glyph_catch.data.EVOLUTION_STONES
 import dev.equalparts.glyph_catch.data.Eggs
 import dev.equalparts.glyph_catch.data.EvolutionRequirement
 import dev.equalparts.glyph_catch.data.FriendshipRules
-import dev.equalparts.glyph_catch.data.InventoryItem
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.Mining
 import dev.equalparts.glyph_catch.data.MiningConfig
@@ -79,7 +78,11 @@ internal object CatchRecorder {
             preferences.extendShinyChain(speciesId)
         }
         // Catching the Poochyena that chased him: Birch calls back to say thanks
-        if (spawn.poolName == BIRCH_POOL) preferences.birchThanksPending = true
+        // (only the first time: when it comes back on its own, he doesn't call again)
+        if (spawn.poolName == BIRCH_POOL && !preferences.birchPoochyenaCaught) {
+            preferences.birchThanksPending = true
+            preferences.birchPoochyenaCaught = true
+        }
 
         awardItems(db, preferences, speciesId, alreadyDiscovered, canSpawn, onAward)
         with(preferences.dailyStats) {
@@ -173,12 +176,7 @@ internal object CatchRecorder {
     }
 
     suspend fun grant(db: PokemonDatabase, item: Item, amount: Int = 1) {
-        val inventoryDao = db.inventoryDao()
-        if (inventoryDao.getItem(item.ordinal) == null) {
-            inventoryDao.insertItem(InventoryItem(itemId = item.ordinal, quantity = amount))
-        } else {
-            inventoryDao.addItems(item.ordinal, amount)
-        }
+        db.inventoryDao().grantItem(item.ordinal, amount)
     }
 
     /**

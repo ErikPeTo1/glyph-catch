@@ -2,6 +2,7 @@ package dev.equalparts.glyph_catch.util
 
 import dev.equalparts.glyph_catch.data.CaughtPokemon
 import dev.equalparts.glyph_catch.data.DayTime
+import dev.equalparts.glyph_catch.data.EVOLUTION_STONES
 import dev.equalparts.glyph_catch.data.EvolutionRequirement
 import dev.equalparts.glyph_catch.data.FriendshipRules
 import dev.equalparts.glyph_catch.data.Gender
@@ -62,17 +63,8 @@ fun findTradeEvolutionTarget(pokemon: CaughtPokemon): PokemonSpecies? = pokemon.
 fun canUseItemOn(item: Item, pokemon: CaughtPokemon): Boolean = when (item) {
     Item.RARE_CANDY -> pokemon.level < MAX_POKEMON_LEVEL
     Item.LINKING_CORD -> findTradeEvolutionTarget(pokemon) != null
-    Item.FIRE_STONE,
-    Item.WATER_STONE,
-    Item.THUNDER_STONE,
-    Item.LEAF_STONE,
-    Item.MOON_STONE,
-    Item.SUN_STONE,
-    Item.SHINY_STONE,
-    Item.DUSK_STONE,
-    Item.DAWN_STONE,
-    Item.ICE_STONE,
-    Item.PRISM_SCALE -> findStoneEvolutionTarget(pokemon, item) != null
+    // Keep in step with useItemOnPokemon, which applies the same items
+    in EVOLUTION_STONES, Item.PRISM_SCALE -> findStoneEvolutionTarget(pokemon, item) != null
     else -> item.isHoldable && pokemon.heldItem != item.ordinal
 }
 

@@ -139,7 +139,8 @@ object NpcEvents {
         if (!scientistMet && inBag.any { it.isFossil }) add(NpcEvent.Scientist)
         if (scientistMet && genesectCaught && Item.DOUSE_DRIVE !in inBag) add(NpcEvent.GenesectDrives)
         if (!ruinManiacMet && inBag.any { it.isGem }) add(NpcEvent.RuinManiac)
-        if (rotomCaught && !applianceToday) {
+        // Ada does the change, so the appliances wait until you know her
+        if (scientistMet && rotomCaught && !applianceToday) {
             Forms.ROTOM_APPLIANCES.keys.firstOrNull { it !in inBag }?.let { add(NpcEvent.RotomAppliance(it)) }
         }
     }

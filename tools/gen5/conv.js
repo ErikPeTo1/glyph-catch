@@ -10,7 +10,9 @@ function convert(file,opt={}){
   const p=PNG.sync.read(fs.readFileSync(file));
   let x0=1e9,y0=1e9,x1=-1,y1=-1;
   for(let y=0;y<p.height;y++)for(let x=0;x<p.width;x++)if(p.data[(y*p.width+x)*4+3]>40){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
-  const bw=x1-x0+1,bh=y1-y0+1;const sc=Math.min(S/bw,S/bh,opt.maxScale||1);
+  // crop [x,y,size]: frame just that square (a big Pokémon's face) and let the rest run off the circle
+  if(opt.crop)[x0,y0,x1,y1]=[opt.crop[0],opt.crop[1],opt.crop[0]+opt.crop[2]-1,opt.crop[1]+opt.crop[2]-1];
+  const bw=x1-x0+1,bh=y1-y0+1;const sc=opt.crop?N/bw:Math.min(S/bw,S/bh,opt.maxScale||1);
   const tw=bw*sc,th=bh*sc;const ox=(N-tw)/2,oy=(N-th)/2+ (opt.yShift||0);
   const out=new Float32Array(N*N).fill(255);const covA=new Float32Array(N*N);const edgeSet=new Set();
   // edge detection in source: pixel opaque adjacent to transparent -> outline (already dark in BW sprites)
@@ -26,7 +28,7 @@ function convert(file,opt={}){
     if(!wsum)continue;let avg=sum/wsum;cov/=wsum;covA[ty*N+tx]=cov;
     let v=avg; if(cov>0.2) v=(1-wMin)*avg+wMin*mn*Math.min(1,cov*1.5)+wMin*avg*(1-Math.min(1,cov*1.5));
     out[ty*N+tx]=v;}
-  if(opt.outline!==false){const o=out.slice();for(let y=0;y<N;y++)for(let x=0;x<N;x++){const k=y*N+x;if(covA[k]<0.35)continue;let edge=false;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=N||Y>=N||covA[Y*N+X]<0.35)edge=true;}if(edge){o[k]=Math.min(out[k],opt.edgeV??40);edgeSet.add(k);}}out.set(o);}
+  if(opt.outline!==false){const o=out.slice();for(let y=0;y<N;y++)for(let x=0;x<N;x++){const k=y*N+x;if(covA[k]<0.35)continue;let edge=false;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=N||Y>=N?!opt.crop:covA[Y*N+X]<0.35)edge=true;}if(edge){o[k]=Math.min(out[k],opt.edgeV??40);edgeSet.add(k);}}out.set(o);}
   // contrast stretch for interior (non-white) pixels
   let vals=[];out.forEach((v,k)=>{if(v<250&&!edgeSet.has(k))vals.push(v);});vals.sort((a,b)=>a-b);
   const lo=vals[Math.floor(vals.length*0.03)]||0, hi=vals[Math.floor(vals.length*0.97)]||255;
@@ -37,7 +39,7 @@ function convert(file,opt={}){
   for(let i=0;i<N*N;i++){let v=out[i];
     if(v<250){v=Math.max(0,Math.min(1,(v-lo)/Math.max(1,(hi-lo))));v=edgeSet.has(i)?Math.min(v,0.15)*(opt.top??250):Math.pow(v,g)*(opt.top??250);}
     v=matrixCurve(Math.round(v));const a=mask.data[i*4+3];png.data[i*4]=png.data[i*4+1]=png.data[i*4+2]=a?v:0;png.data[i*4+3]=a;}
-  return png;}
+  png.cov=covA;return png;}
 function preview(sp){const W=300;const png=new PNG({width:W,height:W});
   for(let y=0;y<W;y++)for(let x=0;x<W;x++){const cx=Math.floor(x/12),cy=Math.floor(y/12),j=(cy*N+cx)*4,i=(y*W+x)*4;
     const a=sp.data[j+3];const inner=(x%12)!=0&&(x%12)!=11&&(y%12)!=0&&(y%12)!=11;

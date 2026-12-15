@@ -156,6 +156,19 @@ class PreferencesManager(context: Context) {
         get() = prefs.getBoolean(KEY_BIRCH_POOCHYENA, false)
         set(value) = prefs.edit { putBoolean(KEY_BIRCH_POOCHYENA, value) }
 
+    /** Birch's Poochyena has been caught at least once (see [GiftReturns]). */
+    var birchPoochyenaCaught: Boolean
+        get() = prefs.getBoolean(KEY_BIRCH_POOCHYENA_CAUGHT, false)
+        set(value) = prefs.edit { putBoolean(KEY_BIRCH_POOCHYENA_CAUGHT, value) }
+
+    fun giftMissingSince(pool: String): Long = prefs.getLong("gift_missing_since_$pool", 0L)
+
+    fun setGiftMissingSince(pool: String, since: Long) = prefs.edit { putLong("gift_missing_since_$pool", since) }
+
+    fun giftReturned(pool: String): Boolean = prefs.getBoolean("gift_returned_$pool", false)
+
+    fun setGiftReturned(pool: String) = prefs.edit { putBoolean("gift_returned_$pool", true) }
+
     /** Birch calls back to thank you once his Poochyena is caught. */
     var birchThanksPending: Boolean
         get() = prefs.getBoolean(KEY_BIRCH_THANKS, false)
@@ -566,6 +579,12 @@ class PreferencesManager(context: Context) {
         val kept = team.filter { dao.getCaughtPokemon(it) != null }
         if (kept != team) team = kept
         companionId?.let { if (dao.getCaughtPokemon(it) == null) companionId = null }
+        activeTrainingPartnerId?.let {
+            if (dao.getCaughtPokemon(it) == null) {
+                activeTrainingPartnerId = null
+                trainingPartnerBeganAt = 0L
+            }
+        }
     }
 
     /** Background of the waiting Pokémon widget; by default it follows the Pokémon. */
@@ -1015,6 +1034,7 @@ class PreferencesManager(context: Context) {
         private const val KEY_LEGENDARY_COMPASS = "legendary_compass"
         private const val KEY_COMPASS_TIP_SEEN = "compass_tip_seen"
         private const val KEY_BIRCH_POOCHYENA = "birch_poochyena"
+        private const val KEY_BIRCH_POOCHYENA_CAUGHT = "birch_poochyena_caught"
         private const val KEY_SPIRITOMB_PENDING = "spiritomb_pending"
         private const val KEY_BIRCH_THANKS = "birch_thanks"
         private const val KEY_CATCH_COUNTS = "catch_counts"

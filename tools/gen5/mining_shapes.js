@@ -48,7 +48,9 @@ const OVERRIDES = {
   LUCKY_EGG: ['.##.', '####', '.##.'],
   // Small finds: the Heart Scale like in the Underground, the Incense the size of a Revive
   HEART_SCALE: ['#.', '##'],
-  INCENSE: ['##', '##']
+  INCENSE: ['##', '##'],
+  // Smaller than the stones: a scale, like the Heart Scale, in a little prism
+  PRISM_SCALE: ['.#.', '###']
 };
 // A cut gem: wide on top, pointed below
 GEMS.forEach(g => { OVERRIDES[g] = ['###', '.#.']; });

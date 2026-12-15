@@ -60,6 +60,10 @@ object EventHelpers {
     /** Legendary Pokémon can't build a chain (there's only ever one), so every encounter is 1/32. */
     const val LEGENDARY_SHINY_MULTIPLIER = 16
 
+    /** Spiritomb (108 Odd Keystones each) can't build a chain either, so it gets the legendary odds. */
+    const val SPIRITOMB_ID = 442
+    val FIXED_ODDS_SPECIES: Set<Int> = LEGENDARY_SPECIES + SPIRITOMB_ID
+
     /** However lucky everything lines up, a shiny is never likelier than one in this many. */
     const val MIN_SHINY_ODDS = 8
 
@@ -85,7 +89,7 @@ object EventHelpers {
      * that while the player has no shiny yet ([firstShiny]).
      */
     fun shinyMultiplier(speciesId: Int, chain: Int, firstShiny: Boolean = false): Int {
-        val base = if (speciesId in LEGENDARY_SPECIES) LEGENDARY_SHINY_MULTIPLIER else catchShinyMultiplier(chain)
+        val base = if (speciesId in FIXED_ODDS_SPECIES) LEGENDARY_SHINY_MULTIPLIER else catchShinyMultiplier(chain)
         return if (firstShiny) base * FIRST_SHINY_MULTIPLIER else base
     }
 

@@ -1,5 +1,6 @@
 package dev.equalparts.glyph_catch.data
 
+import dev.equalparts.glyph_catch.gameplay.spawner.Season
 import dev.equalparts.glyph_catch.util.EventHelpers
 import kotlin.random.Random
 import kotlinx.serialization.Serializable
@@ -60,6 +61,12 @@ object MiningConfig {
     /** Halloween week (25–31 Oct): each vein holds twice as many. */
     const val HALLOWEEN_KEYSTONE_MULTIPLIER = 2
 
+    /** Once you've had a Spiritomb, veins hold twice as many, so the next ones take days, not weeks. */
+    const val SPIRITOMB_KEYSTONE_MULTIPLIER = 2
+
+    /** The only items that can lie turned under the rock; the rest are always drawn straight. */
+    val ROTATES: Set<Item> = setOf(Item.PRISM_SCALE)
+
     /**
      * Gems come in small veins of one type, picked at random among the 17. Tuned so a typed incense
      * (an Incense and five Gems of a type, at Howard's) comes about once a week for a keen player.
@@ -67,17 +74,71 @@ object MiningConfig {
     const val GEM_CHANCE = 0.15
     const val MIN_GEMS = 2
     const val MAX_GEMS = 4
+
+    /** How likely each biome is for a new wall, by season: crystal in winter, the volcano in summer. */
+    val BIOME_WEIGHTS: Map<Season, Map<MineBiome, Double>> = mapOf(
+        Season.SPRING to mapOf(MineBiome.CAVE to 0.50, MineBiome.CRYSTAL to 0.25, MineBiome.VOLCANIC to 0.25),
+        Season.SUMMER to mapOf(MineBiome.CAVE to 0.35, MineBiome.CRYSTAL to 0.15, MineBiome.VOLCANIC to 0.50),
+        Season.AUTUMN to mapOf(MineBiome.CAVE to 0.60, MineBiome.CRYSTAL to 0.20, MineBiome.VOLCANIC to 0.20),
+        Season.WINTER to mapOf(MineBiome.CAVE to 0.35, MineBiome.CRYSTAL to 0.50, MineBiome.VOLCANIC to 0.15)
+    )
+}
+
+/** Where the wall comes from: each one holds its own stones and gems, and a few things only it has. */
+enum class MineBiome(val stones: List<Item>, val gems: List<Item>, val exclusive: Set<Item> = emptySet()) {
+    CAVE(
+        stones = listOf(Item.MOON_STONE, Item.DUSK_STONE, Item.LEAF_STONE),
+        gems = listOf(Item.NORMAL_GEM, Item.GRASS_GEM, Item.BUG_GEM, Item.POISON_GEM, Item.GHOST_GEM, Item.DARK_GEM),
+        exclusive = setOf(Item.ODD_KEYSTONE)
+    ),
+    CRYSTAL(
+        stones = listOf(Item.WATER_STONE, Item.ICE_STONE, Item.SHINY_STONE, Item.DAWN_STONE),
+        gems = listOf(
+            Item.WATER_GEM,
+            Item.ICE_GEM,
+            Item.PSYCHIC_GEM,
+            Item.FAIRY_GEM,
+            Item.FLYING_GEM,
+            Item.DRAGON_GEM
+        ),
+        exclusive = setOf(Item.PRISM_SCALE)
+    ),
+    VOLCANIC(
+        stones = listOf(Item.FIRE_STONE, Item.THUNDER_STONE, Item.SUN_STONE),
+        gems = listOf(Item.FIRE_GEM, Item.GROUND_GEM, Item.ROCK_GEM, Item.FIGHTING_GEM, Item.STEEL_GEM)
+    );
+
+    companion object {
+        private val ALL_EXCLUSIVE = entries.flatMap { it.exclusive }.toSet()
+
+        fun roll(season: Season, random: Random): MineBiome {
+            var roll = random.nextDouble()
+            for ((biome, weight) in MiningConfig.BIOME_WEIGHTS.getValue(season)) {
+                if (roll < weight) return biome
+                roll -= weight
+            }
+            return CAVE
+        }
+
+        /** Whether [item] can turn up in [biome]: anything not kept for one biome, plus that biome's own. */
+        fun allows(biome: MineBiome, item: Item): Boolean = item !in ALL_EXCLUSIVE || item in biome.exclusive
+    }
 }
 
 enum class MiningTool { PICK, HAMMER }
 
-/** An item under the rock; [count] is how many you get for it (a vein of Odd Keystones). */
+/** An item under the rock, turned [turns] quarter turns clockwise; [count] is how many you get for it (a vein). */
 @Serializable
-data class Buried(val item: Item, val x: Int, val y: Int, val count: Int = 1)
+data class Buried(val item: Item, val x: Int, val y: Int, val count: Int = 1, val turns: Int = 0)
 
 /** A rock fragment being dug: rock left on each cell (row by row), what's buried and the cracks so far. */
 @Serializable
-data class Dig(val layers: List<Int>, val items: List<Buried>, val cracks: Int = 0)
+data class Dig(
+    val layers: List<Int>,
+    val items: List<Buried>,
+    val cracks: Int = 0,
+    val biome: MineBiome = MineBiome.CAVE
+)
 
 object Mining {
     /** The pool revived fossils join the Glyph Matrix queue with. */
@@ -85,10 +146,20 @@ object Mining {
 
     /** Where an item sits on the wall, as (x, y) cells. */
     fun cells(buried: Buried): List<Pair<Int, Int>> {
-        val rows = MiningShapes.ROWS.getValue(buried.item)
+        val rows = shape(buried.item, buried.turns)
         return rows.indices.flatMap { dy ->
             rows[dy].indices.filter { dx -> rows[dy][dx] == '#' }.map { dx -> buried.x + dx to buried.y + dy }
         }
+    }
+
+    /** The item's shape, as rows of '#', turned [turns] quarter turns clockwise. */
+    fun shape(item: Item, turns: Int): List<String> {
+        var rows = MiningShapes.ROWS.getValue(item)
+        repeat(turns % 4) {
+            val prev = rows
+            rows = prev[0].indices.map { c -> prev.indices.reversed().map { prev[it][c] }.joinToString("") }
+        }
+        return rows
     }
 
     /** The fossils that can turn up: those of the regions that are active. */
@@ -98,28 +169,33 @@ object Mining {
     fun newDig(
         activeRegions: Set<Region>,
         random: Random = Random,
-        halloween: Boolean = EventHelpers.isHalloween()
+        halloween: Boolean = EventHelpers.isHalloween(),
+        hadSpiritomb: Boolean = false,
+        season: Season = Season.SPRING
     ): Dig {
+        val biome = MineBiome.roll(season, random)
         val fossils = lootPool(activeRegions)
         val items = mutableListOf<Buried>()
         val taken = mutableSetOf<Pair<Int, Int>>()
         val wanted = random.nextInt(MiningConfig.MIN_ITEMS, MiningConfig.MAX_ITEMS + 1)
         repeat(wanted * 20) {
             if (items.size == wanted) return@repeat
-            val item = pick(fossils, hasFossil = items.any { it.item.isFossil }, random)
-            val shape = MiningShapes.ROWS.getValue(item)
+            val item = pick(fossils, hasFossil = items.any { it.item.isFossil }, biome, random)
+            val turns = if (item in MiningConfig.ROTATES) random.nextInt(4) else 0
+            val shape = shape(item, turns)
             val x = random.nextInt(0, MiningConfig.WIDTH - shape[0].length + 1)
             val y = random.nextInt(0, MiningConfig.HEIGHT - shape.size + 1)
             val count = when {
                 item == Item.ODD_KEYSTONE -> {
                     val vein = random.nextInt(MiningConfig.MIN_KEYSTONES, MiningConfig.MAX_KEYSTONES + 1)
                     // The spirits stir in the Halloween week: bigger veins
-                    if (halloween) vein * MiningConfig.HALLOWEEN_KEYSTONE_MULTIPLIER else vein
+                    val spooky = if (halloween) vein * MiningConfig.HALLOWEEN_KEYSTONE_MULTIPLIER else vein
+                    if (hadSpiritomb) spooky * MiningConfig.SPIRITOMB_KEYSTONE_MULTIPLIER else spooky
                 }
                 item.isGem -> random.nextInt(MiningConfig.MIN_GEMS, MiningConfig.MAX_GEMS + 1)
                 else -> 1
             }
-            val buried = Buried(item, x, y, count)
+            val buried = Buried(item, x, y, count, turns)
             val cells = cells(buried)
             if (cells.none { it in taken }) {
                 items += buried
@@ -129,7 +205,7 @@ object Mining {
         val layers = List(MiningConfig.WIDTH * MiningConfig.HEIGHT) {
             random.nextInt(MiningConfig.MIN_LAYERS, MiningConfig.MAX_LAYERS + 1)
         }
-        return Dig(layers, items)
+        return Dig(layers, items, biome = biome)
     }
 
     /** One blow: the pick digs deep where it lands, the hammer digs wider but cracks the wall more. */
@@ -168,19 +244,22 @@ object Mining {
         waiting + (if (digging) 1 else 0) <
             if (halloween) MiningConfig.HALLOWEEN_MAX_FRAGMENTS else MiningConfig.MAX_FRAGMENTS
 
-    /** Fossils as one group (so more active regions don't mean more fossils), at most one per wall. */
-    internal fun pick(fossils: List<Item>, hasFossil: Boolean, random: Random): Item {
+    /**
+     * Fossils as one group (so more active regions don't mean more fossils), at most one per wall. Another
+     * biome's own items leave their chance to the stones, which, like the gems, come from this biome.
+     */
+    internal fun pick(fossils: List<Item>, hasFossil: Boolean, biome: MineBiome, random: Random): Item {
         var roll = random.nextDouble()
         for ((item, chance) in MiningConfig.TREASURE_CHANCES) {
-            if (roll < chance) return item
+            if (roll < chance) return if (MineBiome.allows(biome, item)) item else biome.stones.random(random)
             roll -= chance
         }
-        if (roll < MiningConfig.GEM_CHANCE) return Incenses.GEMS.random(random)
+        if (roll < MiningConfig.GEM_CHANCE) return biome.gems.random(random)
         roll -= MiningConfig.GEM_CHANCE
         return if (roll < MiningConfig.FOSSIL_CHANCE && !hasFossil && fossils.isNotEmpty()) {
             fossils.random(random)
         } else {
-            EVOLUTION_STONES.random(random)
+            biome.stones.random(random)
         }
     }
 }

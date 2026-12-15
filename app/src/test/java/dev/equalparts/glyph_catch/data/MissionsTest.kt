@@ -2,6 +2,7 @@ package dev.equalparts.glyph_catch.data
 
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -56,5 +57,14 @@ class MissionsTest {
         (1L..6L).forEach { offset ->
             assertEquals(weekly, Missions.current(monday.plusDays(offset), hasRod = true).single { it.weekly })
         }
+    }
+
+    @Test
+    fun `markClaimed rejects duplicate ids and prunes stale daily entries`() {
+        val today = LocalDate.of(2026, 12, 11)
+        val initial = setOf("d:2026-11-01:0", "d:2026-12-10:1", "w:2026-12-07")
+        val updated = Missions.markClaimed(initial, "d:2026-12-11:0", today)
+        assertEquals(setOf("d:2026-12-10:1", "w:2026-12-07", "d:2026-12-11:0"), updated)
+        assertNull(Missions.markClaimed(updated!!, "d:2026-12-11:0", today))
     }
 }

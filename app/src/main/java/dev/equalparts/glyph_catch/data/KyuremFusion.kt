@@ -38,20 +38,23 @@ object KyuremFusion {
         kyurem: CaughtPokemon,
         partner: CaughtPokemon
     ) {
-        if (!canFuse(kyurem) || !canBeAbsorbed(partner)) return
-        val form = PARTNER_FORM.getValue(partner.speciesId)
-        db.withTransaction {
+        val fused = db.withTransaction {
             val dao = db.pokemonDao()
-            dao.deleteCaught(listOf(partner.id))
+            val freshKyurem = dao.getCaughtPokemon(kyurem.id) ?: return@withTransaction false
+            val freshPartner = dao.getCaughtPokemon(partner.id) ?: return@withTransaction false
+            if (!canFuse(freshKyurem) || !canBeAbsorbed(freshPartner)) return@withTransaction false
+            val form = PARTNER_FORM[freshPartner.speciesId] ?: return@withTransaction false
+            if (dao.deleteCaught(listOf(freshPartner.id)) == 0) return@withTransaction false
             dao.updateFusion(
-                kyurem.id,
+                freshKyurem.id,
                 form,
-                encode(Fusion(partner, kyurem.isShiny)),
-                fusedShiny(kyurem.isShiny, partner.isShiny)
+                encode(Fusion(freshPartner, freshKyurem.isShiny)),
+                fusedShiny(freshKyurem.isShiny, freshPartner.isShiny)
             )
             dao.insertForm(PokedexForm(KYUREM, form))
+            true
         }
-        preferences.forgetMissingPokemon(db)
+        if (fused) preferences.forgetMissingPokemon(db)
     }
 
     /**
@@ -68,11 +71,12 @@ object KyuremFusion {
 
     /** Gives the absorbed Pokémon back, untouched, and Kyurem its own look and shininess. */
     suspend fun split(db: PokemonDatabase, kyurem: CaughtPokemon) {
-        val fusion = decode(kyurem) ?: return
         db.withTransaction {
             val dao = db.pokemonDao()
+            val fresh = dao.getCaughtPokemon(kyurem.id) ?: return@withTransaction
+            val fusion = decode(fresh) ?: return@withTransaction
             dao.insertAllCaught(listOf(fusion.partner))
-            dao.updateFusion(kyurem.id, "normal", null, fusion.kyuremShiny)
+            dao.updateFusion(fresh.id, "normal", null, fusion.kyuremShiny)
         }
     }
 }

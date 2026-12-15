@@ -135,6 +135,7 @@
     </plurals>
     <string name="shiny_chain_title">Chaîne chromatique</string>
     <string name="shiny_odds_legendary">Légendaire : 1 sur %1$d à chaque apparition.</string>
+    <string name="shiny_odds_fixed">À chaque invocation : 1 sur %1$d.</string>
     <plurals name="shiny_chain_catches">
         <item quantity="one">Attrapé %1$d fois, relâchés compris</item>
         <item quantity="other">Attrapé %1$d fois, relâchés compris</item>
@@ -442,6 +443,9 @@
     </plurals>
     <string name="mine_title">Mine</string>
     <string name="mine_start">Commencer à creuser</string>
+    <string name="mine_biome_cave">Grotte</string>
+    <string name="mine_biome_crystal">Caverne de cristal</string>
+    <string name="mine_biome_volcanic">Volcan</string>
     <string name="mine_empty">Aucun fragment pour l’instant. Un nouveau arrive toutes les %1$d captures.</string>
     <string name="mine_pick">Pioche</string>
     <string name="mine_hammer">Marteau</string>
@@ -479,13 +483,18 @@
     <string name="item_fridge_name">Réfrigérateur</string>
     <string name="item_electric_fan_name">Ventilateur</string>
     <string name="item_lawn_mower_name">Tondeuse</string>
-    <string name="item_appliance_description">Un appareil que la boutique n’arrivait pas à vendre. Donne-le à tenir à Motisma : il se glisse dedans et change de forme. Reprends-le et il en ressort.</string>
+    <string name="item_appliance_description">Un appareil que la boutique n’arrivait pas à vendre. Garde-le dans ton Sac et Ada pourra y faire entrer Motisma pour changer sa forme.</string>
     <string name="scientist_drives_1">Alors comme ça, tu as attrapé Genesect ! Un Pokémon vieux de 300 millions d’années, avec un canon greffé sur le dos. Fascinant.</string>
     <string name="scientist_drives_2">Tiens, ses quatre modules : Module Aqua, Choc, Pyro et Cryo.</string>
     <string name="scientist_drives_3">Donne-lui-en un à tenir et son canon changera de couleur. Reprends-le et il redeviendra comme avant.</string>
     <string name="scientist_deoxys_ask">Je vois que tu as la Météorite. Si tu me prêtes Deoxys un instant, je peux changer sa forme. Laquelle veux-tu ?</string>
     <string name="scientist_deoxys_skip">C’est bien comme ça</string>
     <string name="scientist_deoxys_bye">Si un jour tu veux une autre forme, appelle-moi.</string>
+    <string name="scientist_menu">De quoi as-tu besoin aujourd\'hui ?</string>
+    <string name="scientist_menu_fossils">Fossiles</string>
+    <string name="scientist_menu_deoxys">Deoxys (Météorite)</string>
+    <string name="scientist_menu_rotom">Motisma (appareils)</string>
+    <string name="scientist_rotom_ask">Je vois que tu as des appareils. Si tu me prêtes Motisma un instant, je peux le faire entrer dans l’un d’eux. Lequel veux-tu ?</string>
     <string name="deoxys_form_normal">Forme Normale</string>
     <string name="deoxys_form_attack">Forme Attaque</string>
     <string name="deoxys_form_defense">Forme Défense</string>
@@ -493,7 +502,7 @@
     <string name="npc_clerk_rotom_first">Allô, c’est la boutique ! Il paraît que tu as un Motisma. On a dans la réserve des appareils impossibles à vendre : un Motisma n’arrête pas de se glisser dedans.</string>
     <string name="npc_clerk_rotom_next">C’est encore la boutique ! Un autre appareil est sorti de la réserve, et personne n’en veut.</string>
     <string name="npc_clerk_rotom_gift">Tiens, prends ça : %1$s. Ton Motisma va adorer.</string>
-    <string name="npc_clerk_rotom_how">Donne-le à tenir à ton Motisma et il se glissera dedans. Reprends-le et il en ressortira. Je t’enverrai les autres au fur et à mesure !</string>
+    <string name="npc_clerk_rotom_how">Garde-le dans ton Sac et appelle Ada : elle peut y faire entrer ton Motisma. Je t’enverrai les autres au fur et à mesure !</string>
     <string name="settings_matrix_progress_title">Progression sur la matrice</string>
     <string name="settings_matrix_progress_subtitle">Pendant qu’Ada ranime un fossile : un anneau autour de l’horloge, ou la barre de progression de Nothing depuis la notification</string>
     <string name="settings_matrix_progress_ring">Anneau</string>
@@ -633,6 +642,12 @@
     <string name="incense_queues">%1$s brûle en ce moment : celui-ci attendra son tour et s’allumera ensuite.</string>
     <string name="incense_in_line">Il attend déjà son tour : ceux-ci ajoutent leurs heures.</string>
     <string name="home_incense_queue">En attente : %1$s</string>
+    <string name="lure_region_off">Active cette région dans la Carte pour qu’ils puissent apparaître.</string>
+    <string name="lure_region_locked">Tu n’as pas encore atteint cette région.</string>
+    <string name="incense_line_title">Encens allumés</string>
+    <string name="incense_light_first">L’allumer maintenant</string>
+    <string name="incense_put_out">Éteindre</string>
+    <string name="incense_put_out_confirm">Éteindre : %1$s ? Le temps restant est perdu.</string>
     <string name="collector_max_repel_ask">Je te donne un Max Repousse pour %1$d Écailloucœurs. Marché conclu ?</string>
     <string name="collector_max_repel_yes">Marché conclu</string>
     <string name="collector_max_repel_done">Un plaisir de faire affaire ! Voici ton Max Repousse.</string>
@@ -651,4 +666,5 @@
     <string name="settings_auto_release_title">Relâcher les doublons</string>
     <string name="settings_auto_release_subtitle">Si vous avez déjà autant d’un Pokémon, le nouveau est relâché aussitôt et laisse un Super Bonbon. Les chromatiques, les légendaires et ceux d’évènement restent toujours.</string>
     <string name="settings_auto_release_off">Non</string>
+    <string name="gift_return_message">Regarde qui est revenu ! On dirait que ce %1$s s’ennuyait de toi.</string>
 </resources>

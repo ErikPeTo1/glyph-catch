@@ -1,5 +1,6 @@
 ﻿package dev.equalparts.glyph_catch.data
 
+import dev.equalparts.glyph_catch.gameplay.spawner.Season
 import dev.equalparts.glyph_catch.util.canUseItemOn
 import dev.equalparts.glyph_catch.util.findStoneEvolutionTarget
 import kotlin.random.Random
@@ -22,7 +23,7 @@ class MineTreasuresTest {
     fun `treasures stay rarer than stones and held items are a rare treat`() {
         val random = Random(42)
         val fossils = FOSSILS.keys.toList()
-        val picks = List(200_000) { Mining.pick(fossils, hasFossil = false, random = random) }
+        val picks = List(200_000) { Mining.pick(fossils, hasFossil = false, MineBiome.CAVE, random) }
         val share = picks.groupingBy { it }.eachCount().mapValues { it.value / picks.size.toDouble() }
         val held = (share[Item.LUCKY_EGG] ?: 0.0) + (share[Item.SOOTHE_BELL] ?: 0.0)
         assertEquals(0.005, held, 0.001)
@@ -31,6 +32,45 @@ class MineTreasuresTest {
         assertEquals(MiningConfig.GEM_CHANCE, Incenses.GEMS.sumOf { share[it] ?: 0.0 }, 0.005)
         // Gems took most of the stones' room, but some still turn up
         assertTrue(EVOLUTION_STONES.sumOf { share[it] ?: 0.0 } > 0.08)
+    }
+
+    @Test
+    fun `each biome keeps its own stones, gems and treasures`() {
+        val stones = MineBiome.entries.flatMap { it.stones }
+        val gems = MineBiome.entries.flatMap { it.gems }
+        // Every stone and gem lives in exactly one biome
+        assertEquals(EVOLUTION_STONES.sorted(), stones.sorted())
+        assertEquals(Incenses.GEMS.sorted(), gems.sorted())
+        val fossils = FOSSILS.keys.toList()
+        MineBiome.entries.forEach { biome ->
+            val random = Random(biome.ordinal)
+            val picks = List(50_000) { Mining.pick(fossils, hasFossil = false, biome, random) }.toSet()
+            val others = MineBiome.entries - biome
+            others.forEach { other ->
+                assertTrue(
+                    "$other stuff in $biome",
+                    picks.none {
+                        it in other.stones ||
+                            it in other.gems ||
+                            it in other.exclusive
+                    }
+                )
+            }
+            assertTrue(picks.containsAll(biome.exclusive))
+        }
+    }
+
+    @Test
+    fun `the season tips the biome odds`() {
+        MiningConfig.BIOME_WEIGHTS.values.forEach { assertEquals(1.0, it.values.sum(), 1e-9) }
+        val random = Random(3)
+        fun share(season: Season, biome: MineBiome) =
+            List(20_000) { MineBiome.roll(season, random) }.count { it == biome } / 20_000.0
+        assertTrue(share(Season.WINTER, MineBiome.CRYSTAL) > 0.45)
+        assertTrue(share(Season.SUMMER, MineBiome.VOLCANIC) > 0.45)
+        // The wall keeps the biome it was rolled with
+        val winter = List(200) { Mining.newDig(Region.entries.toSet(), Random(it), season = Season.WINTER).biome }
+        assertEquals(MineBiome.CRYSTAL, winter.groupingBy { it }.eachCount().maxBy { it.value }.key)
     }
 
     @Test
@@ -60,6 +100,35 @@ class MineTreasuresTest {
         val spooky = Mining.newDig(Region.entries.toSet(), Random(7), halloween = true)
         val keystones = { dig: Dig -> dig.items.filter { it.item == Item.ODD_KEYSTONE }.map { it.count } }
         assertEquals(keystones(normal).map { it * MiningConfig.HALLOWEEN_KEYSTONE_MULTIPLIER }, keystones(spooky))
+    }
+
+    @Test
+    fun `after the first spiritomb the veins double`() {
+        val keystones = { dig: Dig -> dig.items.filter { it.item == Item.ODD_KEYSTONE }.map { it.count } }
+        val before = (0 until 50).flatMap {
+            keystones(Mining.newDig(Region.entries.toSet(), Random(it), halloween = false))
+        }
+        val after = (0 until 50).flatMap {
+            keystones(Mining.newDig(Region.entries.toSet(), Random(it), halloween = false, hadSpiritomb = true))
+        }
+        assertTrue(before.isNotEmpty())
+        assertEquals(before.map { it * MiningConfig.SPIRITOMB_KEYSTONE_MULTIPLIER }, after)
+    }
+
+    @Test
+    fun `only the prism scale turns on the wall`() {
+        assertEquals(listOf("##", "#."), Mining.shape(Item.HEART_SCALE, 1))
+        assertEquals(listOf("##", ".#"), Mining.shape(Item.HEART_SCALE, 2))
+        assertEquals(Mining.shape(Item.HEART_SCALE, 0), Mining.shape(Item.HEART_SCALE, 4))
+        val items = (0 until 2000).flatMap {
+            Mining.newDig(Region.entries.toSet(), Random(it), halloween = false, season = Season.WINTER).items
+        }
+        assertTrue(items.any { it.item == Item.PRISM_SCALE && it.turns != 0 })
+        items.filter { it.item !in MiningConfig.ROTATES }.forEach { assertEquals(0, it.turns) }
+        // A turned item still fits on the wall
+        items.flatMap { Mining.cells(it) }.forEach { (x, y) ->
+            assertTrue(x in 0 until MiningConfig.WIDTH && y in 0 until MiningConfig.HEIGHT)
+        }
     }
 
     @Test
