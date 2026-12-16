@@ -63,7 +63,9 @@ object HiddenCatchUp {
         if (room > 0) {
             val weatherProvider = WeatherProviderFactory.create(app)
             try {
+                weatherProvider.awaitReady()
                 val gameplay = GameplayContext(app, weatherProvider, emptyList())
+                gameplay.phone.refresh()
                 gameplay.trainer.refresh()
                 val engine = SpawnRulesEngine(
                     rules = createSpawnRules(gameplay),

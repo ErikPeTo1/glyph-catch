@@ -8,6 +8,7 @@ import android.content.Context.POWER_SERVICE
 import android.os.BatteryManager
 import android.os.PowerManager
 import dev.equalparts.glyph_catch.data.CaughtPokemon
+import dev.equalparts.glyph_catch.data.DayTime
 import dev.equalparts.glyph_catch.data.Incenses
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.LEGENDARY_SPECIES
@@ -49,20 +50,14 @@ data class GameplayContext(
     val trainer = TrainerState()
 
     /**
-     * Conditions related to time of day.
+     * Conditions related to time of day, using real sunrise/sunset when available via [DayTime].
      */
     inner class TimeConditions {
         val night: Boolean
-            get() {
-                val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-                return hour < 6 || hour >= 20
-            }
+            get() = DayTime.now() == DayTime.NIGHT
 
         val day: Boolean
-            get() {
-                val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-                return hour in 6..17
-            }
+            get() = DayTime.now() == DayTime.DAY
     }
 
     /**
@@ -389,6 +384,9 @@ data class GameplayContext(
 interface WeatherProvider {
     fun getCurrentWeather(): Weather
     fun watchWeather(): Flow<Weather>
+
+    /** Waits briefly for an initial live fetch to settle, if this provider fetches asynchronously. */
+    suspend fun awaitReady() {}
 
     /** Releases any background work started by this provider. */
     fun close() {}

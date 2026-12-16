@@ -13,12 +13,14 @@ import java.time.LocalDateTime
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 
 /**
@@ -35,12 +37,13 @@ class OpenMeteoProvider(
     private var lastFetchTime = 0L
     private val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val weatherState = MutableStateFlow(cachedWeather)
+    private val initialFetch: Job
 
     init {
         if (prefs.weatherLastUpdateEpochMillis == 0L) {
             prefs.weatherConnectionStatus = WeatherConnectionStatus.NEVER_CONNECTED
         }
-        fetchWeatherAsync()
+        initialFetch = fetchWeatherAsync()
     }
 
     override fun getCurrentWeather(): Weather {
@@ -53,16 +56,20 @@ class OpenMeteoProvider(
 
     override fun watchWeather(): Flow<Weather> = weatherState
 
+    override suspend fun awaitReady() {
+        withTimeoutOrNull(AWAIT_TIMEOUT_MILLIS) { initialFetch.join() }
+    }
+
     override fun close() {
         coroutineScope.cancel()
     }
 
-    private fun fetchWeatherAsync() {
+    private fun fetchWeatherAsync(): Job {
         // Counted when it starts, not when it succeeds: otherwise every weather check while a call is
         // in flight or failing fires another one
         val fetchStartedAt = System.currentTimeMillis()
         lastFetchTime = fetchStartedAt
-        coroutineScope.launch {
+        return coroutineScope.launch {
             try {
                 val weather = fetchWeatherFromApi()
                 cachedWeather = weather
@@ -120,6 +127,7 @@ class OpenMeteoProvider(
     companion object {
         private const val TAG = "OpenMeteoProvider"
         private const val TTL = 60 * 60 * 1000 // 1 hour
+        private const val AWAIT_TIMEOUT_MILLIS = 5_000L
 
         /**
          * One decimal (about 11 km): plenty for the weather and the sun, without sending where
