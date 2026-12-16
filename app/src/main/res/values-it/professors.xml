@@ -347,7 +347,7 @@
     <string name="item_plume_fossil_name">Fossilpiuma</string>
     <string name="item_max_revive_name">Revitalizzante Max</string>
     <string name="item_fossil_description">Un fossile estratto dalla miniera. Portalo al laboratorio del tuo Pokégear e il Pokémon tornerà in vita.</string>
-    <string name="item_max_revive_description">Accelera il fossile che stai rianimando in laboratorio: sarà pronto in due minuti.</string>
+    <string name="item_max_revive_description">Completa all’istante la rianimazione del fossile in laboratorio.</string>
     <string name="item_revive_name">Revitalizzante</string>
     <string name="item_revive_description">Accelera il fossile che stai rianimando in laboratorio: mezz’ora di attesa in meno.</string>
     <string name="item_exp_share_toggle_label">Usa Condividi Esp.</string>
@@ -473,15 +473,25 @@
         <item quantity="one">Ci sto ancora lavorando: manca circa %1$d minuto.</item>
         <item quantity="other">Ci sto ancora lavorando: mancano circa %1$d minuti.</item>
     </plurals>
+    <plurals name="scientist_revive_used">
+        <item quantity="one">Fatto! Con il Revitalizzante manca circa %1$d minuto.</item>
+        <item quantity="other">Fatto! Con il Revitalizzante mancano circa %1$d minuti.</item>
+    </plurals>
     <string name="scientist_use_max_revive">Usa un Revitalizzante Max</string>
     <string name="scientist_use_revive">Usa un Revitalizzante</string>
     <string name="scientist_keep_waiting">Aspetto</string>
     <string name="scientist_ready">È vivo e vegeto! Apparirà sulla tua matrice Glyph da catturare, oppure te lo do qui.</string>
+    <string name="scientist_revive_instant">Con quel Revitalizzante ha finito all’istante! È vivo e vegeto: apparirà sulla tua matrice Glyph, oppure te lo do qui.</string>
     <string name="scientist_take_here">Dammelo qui</string>
     <string name="scientist_accept">Accetta %1$s</string>
     <string name="scientist_wait_matrix">Lo catturo sulla matrice</string>
+    <string name="scientist_another_fossil">Vuoi mettere un altro fossile nella Macchina analitica?</string>
+    <string name="scientist_another_yes">Sì</string>
+    <string name="scientist_not_now">Non ora</string>
     <string name="scientist_bye">Passa a trovarmi quando ne trovi un altro.</string>
-    <string name="scientist_no_fossil">Nessun fossile per ora? I frammenti della miniera a volte ne nascondono uno. Torna quando lo trovi!</string>
+    <string name="scientist_bye_waiting">Va bene, ti avviso appena è pronto.</string>
+    <string name="scientist_bye_matrix">Perfetto, lo preparo per la tua matrice Glyph.</string>
+    <string name="scientist_no_fossil">Nessun fossile per ora? Le spedizioni in miniera a volte ne nascondono uno. Torna quando lo trovi!</string>
     <string name="settings_discord_title">Discord</string>
     <string name="settings_discord_description">Condividi le tue catture e chiacchiera con altri giocatori sul server Discord di Glyph Catch</string>
     <string name="item_douse_drive_name">Idromodulo</string>

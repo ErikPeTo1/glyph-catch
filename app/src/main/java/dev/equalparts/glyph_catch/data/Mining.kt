@@ -34,8 +34,8 @@ object MiningConfig {
 
     const val REVIVE_MILLIS = 60 * 60 * 1000L
 
-    /** A Max Revive leaves two minutes of the wait; a Revive takes half an hour off. */
-    const val MAX_REVIVE_MILLIS = 2 * 60 * 1000L
+    /** A Max Revive finishes revival right away; a Revive takes half an hour off. */
+    const val MAX_REVIVE_MILLIS = 0L
     const val REVIVE_CUT_MILLIS = 30 * 60 * 1000L
 
     /**

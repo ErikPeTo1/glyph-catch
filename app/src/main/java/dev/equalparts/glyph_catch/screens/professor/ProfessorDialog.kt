@@ -17,10 +17,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -88,7 +90,7 @@ sealed class DialogueAsk {
 /** Stands for the player's name in a page written before they gave it. */
 const val PLAYER_NAME = "\u0000player\u0000"
 
-class DialogueChoice(val label: String, val onPick: () -> Unit)
+class DialogueChoice(val label: String, val advances: Boolean = true, val onPick: () -> Unit)
 
 /**
  * A professor talking, in the style of the main games: tap to show the whole line, tap again
@@ -173,7 +175,7 @@ fun CharacterDialog(
                 if (page.choices.isNotEmpty() && shown >= page.text.length) {
                     ChoiceBox(page.choices) { choice ->
                         choice.onPick()
-                        next()
+                        if (choice.advances) next()
                     }
                 }
                 if (shown >= page.text.length) {
@@ -278,7 +280,9 @@ private fun ChoiceBox(choices: List<DialogueChoice>, onPick: (DialogueChoice) ->
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
         Column(
             modifier = Modifier
+                .heightIn(max = 260.dp)
                 .border(2.dp, Color.White, RoundedCornerShape(12.dp))
+                .verticalScroll(rememberScrollState())
                 .padding(vertical = 4.dp)
         ) {
             choices.forEach { choice ->

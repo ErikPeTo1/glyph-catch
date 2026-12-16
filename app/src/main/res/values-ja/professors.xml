@@ -342,7 +342,7 @@
     <string name="item_plume_fossil_name">はねのカセキ</string>
     <string name="item_max_revive_name">げんきのかたまり</string>
     <string name="item_fossil_description">鉱山で掘り出したカセキ。ポケギアの研究所に持っていくと、ポケモンがよみがえる。</string>
-    <string name="item_max_revive_description">研究所で復元中のカセキを急がせる。2分で復元が終わる。</string>
+    <string name="item_max_revive_description">研究所で復元中のカセキをすぐに復元完了させる。</string>
     <string name="item_revive_name">げんきのかけら</string>
     <string name="item_revive_description">研究所で復元中のカセキを急がせる。待ち時間が30分短くなる。</string>
     <string name="item_exp_share_toggle_label">がくしゅうそうちを使う</string>
@@ -466,15 +466,24 @@
     <plurals name="scientist_reviving">
         <item quantity="other">まだ作業中よ。残りだいたい%1$d分。</item>
     </plurals>
+    <plurals name="scientist_revive_used">
+        <item quantity="other">できたわ！げんきのかけらで残りだいたい%1$d分よ。</item>
+    </plurals>
     <string name="scientist_use_max_revive">げんきのかたまりを使う</string>
     <string name="scientist_use_revive">げんきのかけらを使う</string>
     <string name="scientist_keep_waiting">待つ</string>
     <string name="scientist_ready">元気によみがえったわ！Glyph Matrixに現れるから捕まえてね。ここで渡すこともできるわ。</string>
+    <string name="scientist_revive_instant">げんきのかけらですぐに完了したわ！元気によみがえったの。Glyph Matrixに現れるから捕まえてね。ここで渡すこともできるわ。</string>
     <string name="scientist_take_here">ここで受け取る</string>
     <string name="scientist_accept">%1$sを受け取る</string>
     <string name="scientist_wait_matrix">マトリックスで捕まえる</string>
+    <string name="scientist_another_fossil">ほかのカセキも解析機関にかけてみる？</string>
+    <string name="scientist_another_yes">はい</string>
+    <string name="scientist_not_now">今はやめておく</string>
     <string name="scientist_bye">また見つけたら、いつでも来てね。</string>
-    <string name="scientist_no_fossil">今はカセキがないの？鉱山のかけらに隠れていることがあるわ。見つけたらまた来てね！</string>
+    <string name="scientist_bye_waiting">わかったわ。できたら知らせるね。</string>
+    <string name="scientist_bye_matrix">了解。Glyph Matrixに出るよう準備しておくわ。</string>
+    <string name="scientist_no_fossil">今はカセキがないの？鉱山の探検で見つかることがあるわ。見つけたらまた来てね！</string>
     <string name="settings_discord_title">Discord</string>
     <string name="settings_discord_description">Glyph CatchのDiscordサーバーで、捕まえたポケモンを見せ合ったり、ほかのプレイヤーと話したりしよう</string>
     <string name="item_douse_drive_name">アクアカセット</string>

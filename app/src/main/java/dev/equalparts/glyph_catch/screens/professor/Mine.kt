@@ -560,8 +560,41 @@ private fun BoxWithCell(x: Int, y: Int, width: Int, height: Int, turns: Int, con
     }
 }
 
-/** What Ada's call is about: the first question, or changing Deoxys's or Rotom's form. */
-private enum class Topic { MENU, DEOXYS, ROTOM }
+/** Explicit state machine for Ada's call so accelerators and follow-up fossils flow without cutting off. */
+internal sealed interface AdaStep {
+    data object Menu : AdaStep
+    data object PickFossil : AdaStep
+    data object Started : AdaStep
+    data class Reviving(val minutes: Int, val afterRevive: Boolean = false) : AdaStep
+    data class Ready(val instant: Boolean = false) : AdaStep
+    data object AskAnother : AdaStep
+    data object NoFossil : AdaStep
+    data object Deoxys : AdaStep
+    data object Rotom : AdaStep
+    data class Bye(val messageRes: Int) : AdaStep
+}
+
+/** Pure transition rules for Ada's fossil lab dialogue, kept outside Compose so they are unit-tested. */
+internal object AdaFlow {
+    fun minutesLeft(readyAt: Long, now: Long): Int = ((readyAt - now + 59_999L) / 60_000L).coerceAtLeast(1).toInt()
+
+    fun fossilEntry(isReady: Boolean, isReviving: Boolean, readyAt: Long, now: Long, hasFossils: Boolean): AdaStep =
+        when {
+            isReady -> AdaStep.Ready(instant = false)
+            isReviving -> AdaStep.Reviving(minutesLeft(readyAt, now), afterRevive = false)
+            hasFossils -> AdaStep.PickFossil
+            else -> AdaStep.NoFossil
+        }
+
+    fun afterRevive(readyAt: Long, now: Long): AdaStep = if (readyAt <= now) {
+        AdaStep.Ready(instant = true)
+    } else {
+        AdaStep.Reviving(minutesLeft(readyAt, now), afterRevive = true)
+    }
+
+    fun afterHandOver(hasMoreFossils: Boolean, byeRes: Int): AdaStep =
+        if (hasMoreFossils) AdaStep.AskAnother else AdaStep.Bye(byeRes)
+}
 
 /** Deoxys's forms, with the names Ada offers them by. */
 private val DEOXYS_FORMS = listOf(
@@ -572,8 +605,8 @@ private val DEOXYS_FORMS = listOf(
 )
 
 /**
- * The scientist who revives fossils: one at a time, ready in two hours, then it shows up on the
- * Glyph Matrix like a wild Pokémon. With no Glyph Toy running, she hands it over here.
+ * The scientist who revives fossils: one at a time, ready in an hour, then it shows up on the
+ * Glyph Matrix like a wild Pokémon. With a Max Revive or once ready, she can hand it over here.
  */
 @Composable
 fun ScientistCall(db: PokemonDatabase, preferencesManager: PreferencesManager, onClose: () -> Unit) {
@@ -581,7 +614,6 @@ fun ScientistCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
     val inventory by db.inventoryDao().watchAllItems().collectAsStateWithLifecycle<List<InventoryItem>?>(null)
     val scope = rememberCoroutineScope()
     var revived by remember { mutableStateOf<CaughtPokemon?>(null) }
-    val now = System.currentTimeMillis()
     val formChangers by produceState<Pair<List<CaughtPokemon>, List<CaughtPokemon>>?>(null) {
         value = withContext(Dispatchers.IO) {
             db.pokemonDao().getCaughtOfSpecies(Forms.DEOXYS) to db.pokemonDao().getCaughtOfSpecies(Forms.ROTOM)
@@ -589,165 +621,294 @@ fun ScientistCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
     }
     // Waits for the Deoxys and Rotom checks, so the call doesn't change under the player's finger
     val (found, rotoms) = formChangers ?: return
-    val bag = inventory ?: return
-    var topic by remember { mutableStateOf(Topic.MENU) }
-    // Built once per topic: rebuilding on every Bag change sent the player back to the first question
-    val pages = remember(topic) {
-        val owned = bag.filter { it.quantity > 0 }.mapNotNull { Item.entries.getOrNull(it.itemId) }.toSet()
-        val fossils = owned.filter { it.isFossil }
+    val initialBag = inventory ?: return
 
-        // Every one of the species takes the chosen form
-        fun formPage(ask: Int, species: Int, of: List<CaughtPokemon>, forms: List<Pair<String, String>>) = listOf(
-            DialoguePage(
-                context.getString(ask),
-                choices = forms.map { (form, label) ->
-                    DialogueChoice(label) {
-                        CatchRecorder.scope.launch {
-                            of.forEach { db.pokemonDao().updateForm(it.id, form) }
-                            db.pokemonDao().insertForm(PokedexForm(species, form))
-                        }
-                    }
-                } + DialogueChoice(context.getString(R.string.scientist_deoxys_skip)) {}
-            ),
-            DialoguePage(context.getString(R.string.scientist_deoxys_bye))
+    fun List<InventoryItem>.toOwnedSet(): Set<Item> =
+        filter { it.quantity > 0 }.mapNotNull { Item.entries.getOrNull(it.itemId) }.toSet()
+
+    var owned by remember { mutableStateOf(initialBag.toOwnedSet()) }
+    var busy by remember { mutableStateOf(false) }
+
+    fun entryForFossils(items: Set<Item>): AdaStep {
+        val now = System.currentTimeMillis()
+        return AdaFlow.fossilEntry(
+            isReady = Revival.isReady(preferencesManager, now),
+            isReviving = Revival.isReviving(preferencesManager),
+            readyAt = preferencesManager.reviveReadyAt,
+            now = now,
+            hasFossils = items.any { it.isFossil }
         )
-        // With the Meteorite, she can also change Deoxys's form, like the meteorite in Emerald
-        val canDeoxys = Item.METEORITE in owned && found.isNotEmpty()
-        // Rotom moves into any appliance in the Bag, like the Rotom room in Platinum
-        val appliances = Forms.ROTOM_APPLIANCES.filterKeys { it in owned }
-        val canRotom = appliances.isNotEmpty() && rotoms.isNotEmpty()
-        val fossilPages = when {
-            Revival.isReady(preferencesManager, now) -> listOf(
-                DialoguePage(
-                    context.getString(R.string.scientist_ready),
-                    choices = listOf(
-                        DialogueChoice(context.getString(R.string.scientist_take_here)) {
-                            val species = Revival.take(preferencesManager) ?: return@DialogueChoice
-                            ReviveNotification.update(context)
-                            // Recorded outside the call, so closing it right away can't lose the fossil
-                            val recording = CatchRecorder.scope.async {
-                                CatchRecorder.record(
-                                    db,
-                                    preferencesManager,
-                                    PersistentSpawn(
-                                        pokemonId = species,
-                                        poolName = Mining.FOSSIL_POOL,
-                                        isSpecial = false,
-                                        isConditional = false,
-                                        screenOffDurationMinutes = 0,
-                                        isShiny = Revival.rollShiny(db, preferencesManager, species)
-                                    ),
-                                    canSpawn = spawnFilter(db, preferencesManager)
-                                )
-                            }
-                            scope.launch { revived = recording.await() }
-                        },
-                        DialogueChoice(context.getString(R.string.scientist_wait_matrix)) {}
-                    )
-                ),
-                DialoguePage(context.getString(R.string.scientist_bye))
-            )
-            Revival.isReviving(preferencesManager) -> {
-                val minutes = ((preferencesManager.reviveReadyAt - now) / 60_000L).coerceAtLeast(1).toInt()
-                fun use(item: Item, readyAt: (Long, Long) -> Long) {
-                    val app = context.applicationContext
-                    // Deducted outside the call's scope before updating the timer, so closing right away can't keep it
-                    CatchRecorder.scope.launch {
-                        labMutex.withLock {
-                            if (!Revival.isReviving(preferencesManager)) return@withLock
-                            if ((db.inventoryDao().getItem(item.ordinal)?.quantity ?: 0) < 1) return@withLock
-                            db.inventoryDao().useItems(item.ordinal, 1)
-                            preferencesManager.reviveReadyAt =
-                                readyAt(preferencesManager.reviveReadyAt, System.currentTimeMillis())
-                            ReviveNotification.update(app)
-                        }
-                    }
-                }
-                val items = listOfNotNull(
-                    if (Item.MAX_REVIVE in owned) {
-                        DialogueChoice(context.getString(R.string.scientist_use_max_revive)) {
-                            use(Item.MAX_REVIVE, Revival::hurriedReadyAt)
-                        }
-                    } else {
-                        null
-                    },
-                    if (Item.REVIVE in owned) {
-                        DialogueChoice(context.getString(R.string.scientist_use_revive)) {
-                            use(Item.REVIVE, Revival::revivedReadyAt)
-                        }
-                    } else {
-                        null
-                    }
-                )
-                val hurry = if (items.isEmpty()) {
-                    emptyList()
-                } else {
-                    items + DialogueChoice(context.getString(R.string.scientist_keep_waiting)) {}
-                }
-                listOf(
-                    DialoguePage(
-                        context.resources.getQuantityString(R.plurals.scientist_reviving, minutes, minutes),
-                        choices = hurry
-                    ),
-                    DialoguePage(context.getString(R.string.scientist_bye))
-                )
+    }
+
+    val canDeoxys = Item.METEORITE in owned && found.isNotEmpty()
+    val appliances = Forms.ROTOM_APPLIANCES.filterKeys { it in owned }
+    val canRotom = appliances.isNotEmpty() && rotoms.isNotEmpty()
+
+    var step by remember {
+        mutableStateOf(
+            if (canDeoxys || canRotom) AdaStep.Menu else entryForFossils(owned)
+        )
+    }
+    var stepVersion by remember { mutableIntStateOf(0) }
+
+    fun go(next: AdaStep) {
+        step = next
+        stepVersion++
+    }
+
+    suspend fun recordRevived(species: Int): CaughtPokemon = CatchRecorder.record(
+        db,
+        preferencesManager,
+        PersistentSpawn(
+            pokemonId = species,
+            poolName = Mining.FOSSIL_POOL,
+            isSpecial = false,
+            isConditional = false,
+            screenOffDurationMinutes = 0,
+            isShiny = Revival.rollShiny(db, preferencesManager, species)
+        ),
+        canSpawn = spawnFilter(db, preferencesManager)
+    )
+
+    fun startFossil(fossil: Item) {
+        if (busy) return
+        busy = true
+        val app = context.applicationContext
+        // Deducted outside the call's scope before starting, so closing right away can't duplicate it
+        val job = CatchRecorder.scope.async {
+            labMutex.withLock {
+                if (Revival.isReviving(preferencesManager)) return@withLock null
+                if ((db.inventoryDao().getItem(fossil.ordinal)?.quantity ?: 0) < 1) return@withLock null
+                db.inventoryDao().useItems(fossil.ordinal, 1)
+                Revival.start(preferencesManager, fossil)
+                ReviveNotification.update(app)
+                db.inventoryDao().getAllItems().toOwnedSet()
             }
-            fossils.isNotEmpty() -> listOf(
+        }
+        scope.launch {
+            val freshOwned = job.await()
+            busy = false
+            if (freshOwned != null) {
+                owned = freshOwned
+                go(AdaStep.Started)
+            }
+        }
+    }
+
+    fun useRevive() {
+        if (busy) return
+        busy = true
+        val app = context.applicationContext
+        val job = CatchRecorder.scope.async {
+            labMutex.withLock {
+                if (!Revival.isReviving(preferencesManager)) return@withLock null
+                if ((db.inventoryDao().getItem(Item.REVIVE.ordinal)?.quantity ?: 0) < 1) return@withLock null
+                db.inventoryDao().useItems(Item.REVIVE.ordinal, 1)
+                val now = System.currentTimeMillis()
+                val newReadyAt = Revival.revivedReadyAt(preferencesManager.reviveReadyAt, now)
+                preferencesManager.reviveReadyAt = newReadyAt
+                ReviveNotification.update(app)
+                Triple(newReadyAt, now, db.inventoryDao().getAllItems().toOwnedSet())
+            }
+        }
+        scope.launch {
+            val result = job.await()
+            busy = false
+            if (result != null) {
+                val (newReadyAt, now, freshOwned) = result
+                owned = freshOwned
+                go(AdaFlow.afterRevive(newReadyAt, now))
+            }
+        }
+    }
+
+    fun useMaxRevive() {
+        if (busy) return
+        busy = true
+        val app = context.applicationContext
+        // Finishes and hands over the fossil right away under the mutex, outside the call's scope
+        val job = CatchRecorder.scope.async {
+            labMutex.withLock {
+                if (!Revival.isReviving(preferencesManager)) return@withLock null
+                if ((db.inventoryDao().getItem(Item.MAX_REVIVE.ordinal)?.quantity ?: 0) < 1) return@withLock null
+                db.inventoryDao().useItems(Item.MAX_REVIVE.ordinal, 1)
+                val now = System.currentTimeMillis()
+                preferencesManager.reviveReadyAt = Revival.hurriedReadyAt(preferencesManager.reviveReadyAt, now)
+                val species = Revival.take(preferencesManager, now) ?: return@withLock null
+                ReviveNotification.update(app)
+                recordRevived(species) to db.inventoryDao().getAllItems().toOwnedSet()
+            }
+        }
+        scope.launch {
+            val result = job.await()
+            busy = false
+            if (result != null) {
+                val (caught, freshOwned) = result
+                owned = freshOwned
+                revived = caught
+            }
+        }
+    }
+
+    fun takeHere() {
+        if (busy) return
+        busy = true
+        val app = context.applicationContext
+        val job = CatchRecorder.scope.async {
+            labMutex.withLock {
+                val species = Revival.take(preferencesManager) ?: return@withLock null
+                ReviveNotification.update(app)
+                recordRevived(species) to db.inventoryDao().getAllItems().toOwnedSet()
+            }
+        }
+        scope.launch {
+            val result = job.await()
+            busy = false
+            if (result != null) {
+                val (caught, freshOwned) = result
+                owned = freshOwned
+                revived = caught
+            }
+        }
+    }
+
+    fun acceleratorChoices(items: Set<Item>): List<DialogueChoice> {
+        val actions = listOfNotNull(
+            if (Item.MAX_REVIVE in items) {
+                DialogueChoice(context.getString(R.string.scientist_use_max_revive), advances = false) {
+                    useMaxRevive()
+                }
+            } else {
+                null
+            },
+            if (Item.REVIVE in items) {
+                DialogueChoice(context.getString(R.string.scientist_use_revive), advances = false) {
+                    useRevive()
+                }
+            } else {
+                null
+            }
+        )
+        return if (actions.isEmpty()) {
+            emptyList()
+        } else {
+            actions + DialogueChoice(context.getString(R.string.scientist_keep_waiting), advances = false) {
+                go(AdaStep.Bye(R.string.scientist_bye_waiting))
+            }
+        }
+    }
+
+    fun formPages(ask: Int, species: Int, of: List<CaughtPokemon>, forms: List<Pair<String, String>>) = listOf(
+        DialoguePage(
+            context.getString(ask),
+            choices = forms.map { (form, label) ->
+                DialogueChoice(label) {
+                    CatchRecorder.scope.launch {
+                        of.forEach { db.pokemonDao().updateForm(it.id, form) }
+                        db.pokemonDao().insertForm(PokedexForm(species, form))
+                    }
+                }
+            } + DialogueChoice(context.getString(R.string.scientist_deoxys_skip)) {}
+        ),
+        DialoguePage(context.getString(R.string.scientist_deoxys_bye))
+    )
+
+    val pages = remember(step, stepVersion, owned) {
+        val fossils = owned.filter { it.isFossil }
+        when (val current = step) {
+            AdaStep.Menu -> listOf(
+                DialoguePage(
+                    context.getString(R.string.scientist_menu),
+                    choices = listOfNotNull(
+                        DialogueChoice(context.getString(R.string.scientist_menu_fossils), advances = false) {
+                            go(entryForFossils(owned))
+                        },
+                        DialogueChoice(context.getString(R.string.scientist_menu_deoxys), advances = false) {
+                            go(AdaStep.Deoxys)
+                        }.takeIf { canDeoxys },
+                        DialogueChoice(context.getString(R.string.scientist_menu_rotom), advances = false) {
+                            go(AdaStep.Rotom)
+                        }.takeIf { canRotom },
+                        DialogueChoice(context.getString(R.string.scientist_not_now), advances = false) {
+                            onClose()
+                        }
+                    )
+                )
+            )
+            AdaStep.PickFossil -> listOf(
                 DialoguePage(
                     context.getString(R.string.scientist_which),
                     choices = fossils.map { fossil ->
-                        DialogueChoice(context.getString(fossil.nameRes())) {
-                            val app = context.applicationContext
-                            // Deducted outside the call's scope before starting, so closing right away can't duplicate it
-                            CatchRecorder.scope.launch {
-                                labMutex.withLock {
-                                    if (Revival.isReviving(preferencesManager)) return@withLock
-                                    if ((db.inventoryDao().getItem(fossil.ordinal)?.quantity ?: 0) < 1) return@withLock
-                                    db.inventoryDao().useItems(fossil.ordinal, 1)
-                                    Revival.start(preferencesManager, fossil)
-                                    ReviveNotification.update(app)
-                                }
-                            }
+                        DialogueChoice(context.getString(fossil.nameRes()), advances = false) {
+                            startFossil(fossil)
                         }
+                    } + DialogueChoice(context.getString(R.string.scientist_not_now), advances = false) {
+                        onClose()
                     }
-                ),
-                DialoguePage(context.getString(R.string.scientist_started)),
-                DialoguePage(context.getString(R.string.scientist_bye))
+                )
             )
-            else -> listOf(DialoguePage(context.getString(R.string.scientist_no_fossil)))
-        }
-        when {
-            topic == Topic.DEOXYS -> formPage(
+            AdaStep.Started -> listOf(
+                DialoguePage(
+                    context.getString(R.string.scientist_started),
+                    choices = acceleratorChoices(owned)
+                )
+            )
+            is AdaStep.Reviving -> listOf(
+                DialoguePage(
+                    context.resources.getQuantityString(
+                        if (current.afterRevive) R.plurals.scientist_revive_used else R.plurals.scientist_reviving,
+                        current.minutes,
+                        current.minutes
+                    ),
+                    choices = acceleratorChoices(owned)
+                )
+            )
+            is AdaStep.Ready -> listOf(
+                DialoguePage(
+                    context.getString(
+                        if (current.instant) R.string.scientist_revive_instant else R.string.scientist_ready
+                    ),
+                    choices = listOf(
+                        DialogueChoice(context.getString(R.string.scientist_take_here), advances = false) {
+                            takeHere()
+                        },
+                        DialogueChoice(context.getString(R.string.scientist_wait_matrix), advances = false) {
+                            go(AdaStep.Bye(R.string.scientist_bye_matrix))
+                        }
+                    )
+                )
+            )
+            AdaStep.AskAnother -> listOf(
+                DialoguePage(
+                    context.getString(R.string.scientist_another_fossil),
+                    choices = listOf(
+                        DialogueChoice(context.getString(R.string.scientist_another_yes), advances = false) {
+                            go(AdaStep.PickFossil)
+                        },
+                        DialogueChoice(context.getString(R.string.scientist_not_now), advances = false) {
+                            go(AdaStep.Bye(R.string.scientist_bye))
+                        }
+                    )
+                )
+            )
+            AdaStep.NoFossil -> listOf(DialoguePage(context.getString(R.string.scientist_no_fossil)))
+            AdaStep.Deoxys -> formPages(
                 R.string.scientist_deoxys_ask,
                 Forms.DEOXYS,
                 found,
                 DEOXYS_FORMS.map { (form, label) -> form to context.getString(label) }
             )
-            topic == Topic.ROTOM -> formPage(
+            AdaStep.Rotom -> formPages(
                 R.string.scientist_rotom_ask,
                 Forms.ROTOM,
                 rotoms,
                 listOf("normal" to context.getString(R.string.deoxys_form_normal)) +
                     appliances.map { (item, form) -> form to context.getString(item.nameRes()) }
             )
-            !canDeoxys && !canRotom -> fossilPages
-            // "Fossils" just carries on to the next page; the others swap the call for their own pages
-            else -> listOf(
-                DialoguePage(
-                    context.getString(R.string.scientist_menu),
-                    choices = listOfNotNull(
-                        DialogueChoice(context.getString(R.string.scientist_menu_fossils)) {},
-                        DialogueChoice(context.getString(R.string.scientist_menu_deoxys)) {
-                            topic = Topic.DEOXYS
-                        }.takeIf { canDeoxys },
-                        DialogueChoice(context.getString(R.string.scientist_menu_rotom)) {
-                            topic = Topic.ROTOM
-                        }.takeIf { canRotom }
-                    )
-                )
-            ) + fossilPages
+            is AdaStep.Bye -> listOf(DialoguePage(context.getString(current.messageRes)))
         }
     }
+
     CharacterDialog(
         sprite = Npc.SCIENTIST.sprite,
         name = stringResource(Npc.SCIENTIST.nameRes),
@@ -755,7 +916,12 @@ fun ScientistCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
         onFinish = onClose,
         onDismiss = onClose
     )
-    revived?.let { GiftBubble(it) { revived = null } }
+    revived?.let { pokemon ->
+        GiftBubble(pokemon) {
+            revived = null
+            go(AdaFlow.afterHandOver(owned.any { it.isFossil }, R.string.scientist_bye))
+        }
+    }
 }
 
 /**

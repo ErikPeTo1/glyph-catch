@@ -347,7 +347,7 @@
     <string name="item_plume_fossil_name">Federfossil</string>
     <string name="item_max_revive_name">Top-Beleber</string>
     <string name="item_fossil_description">Ein in der Mine ausgegrabenes Fossil. Bring es ins Labor in deinem PokéCom, dann erwacht das Pokémon wieder zum Leben.</string>
-    <string name="item_max_revive_description">Beschleunigt das Fossil, das gerade im Labor wiederbelebt wird: In zwei Minuten ist es fertig.</string>
+    <string name="item_max_revive_description">Beendet die Wiederbelebung des Fossils im Labor sofort.</string>
     <string name="item_revive_name">Beleber</string>
     <string name="item_revive_description">Beschleunigt das Fossil, das gerade im Labor wiederbelebt wird: eine halbe Stunde weniger Wartezeit.</string>
     <string name="item_exp_share_toggle_label">EP-Teiler verwenden</string>
@@ -473,15 +473,25 @@
         <item quantity="one">Ich bin noch dran: etwa %1$d Minute fehlt noch.</item>
         <item quantity="other">Ich bin noch dran: etwa %1$d Minuten fehlen noch.</item>
     </plurals>
+    <plurals name="scientist_revive_used">
+        <item quantity="one">Erledigt! Mit dem Beleber fehlt noch etwa %1$d Minute.</item>
+        <item quantity="other">Erledigt! Mit dem Beleber fehlen noch etwa %1$d Minuten.</item>
+    </plurals>
     <string name="scientist_use_max_revive">Einen Top-Beleber benutzen</string>
     <string name="scientist_use_revive">Einen Beleber benutzen</string>
     <string name="scientist_keep_waiting">Ich warte</string>
     <string name="scientist_ready">Es ist lebendig und munter! Es erscheint auf deiner Glyph-Matrix zum Fangen, oder ich gebe es dir gleich hier.</string>
+    <string name="scientist_revive_instant">Mit dem Beleber war es sofort fertig! Es ist lebendig und munter – es erscheint auf deiner Glyph-Matrix, oder ich gebe es dir gleich hier.</string>
     <string name="scientist_take_here">Gib es mir hier</string>
     <string name="scientist_accept">%1$s annehmen</string>
     <string name="scientist_wait_matrix">Ich fange es auf der Matrix</string>
+    <string name="scientist_another_fossil">Sollen wir gleich noch ein Fossil in die Analytische Maschine legen?</string>
+    <string name="scientist_another_yes">Ja</string>
+    <string name="scientist_not_now">Jetzt nicht</string>
     <string name="scientist_bye">Komm vorbei, wenn du ein weiteres findest.</string>
-    <string name="scientist_no_fossil">Gerade keine Fossilien? In den Bruchstücken aus der Mine steckt manchmal eins. Komm wieder, wenn du es findest!</string>
+    <string name="scientist_bye_waiting">Alles klar, ich sage dir Bescheid, sobald es fertig ist.</string>
+    <string name="scientist_bye_matrix">Super, ich mache es für deine Glyph-Matrix bereit.</string>
+    <string name="scientist_no_fossil">Gerade keine Fossilien? Auf Minen-Expeditionen findet sich manchmal eins. Komm wieder, wenn du eins hast!</string>
     <string name="settings_discord_title">Discord</string>
     <string name="settings_discord_description">Teile deine Fänge und chatte mit anderen Spielern auf dem Discord-Server von Glyph Catch</string>
     <string name="item_douse_drive_name">Aquamodul</string>

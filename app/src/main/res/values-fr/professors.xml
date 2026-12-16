@@ -347,7 +347,7 @@
     <string name="item_plume_fossil_name">Fossile Plume</string>
     <string name="item_max_revive_name">Rappel Max</string>
     <string name="item_fossil_description">Un fossile déterré à la mine. Apporte-le au labo de ton Pokématos et le Pokémon reviendra à la vie.</string>
-    <string name="item_max_revive_description">Accélère le fossile en cours de résurrection au labo : il sera prêt dans deux minutes.</string>
+    <string name="item_max_revive_description">Termine aussitôt la résurrection du fossile au labo.</string>
     <string name="item_revive_name">Rappel</string>
     <string name="item_revive_description">Accélère le fossile en cours de résurrection au labo : une demi-heure d’attente en moins.</string>
     <string name="item_exp_share_toggle_label">Utiliser le Multi Exp</string>
@@ -473,15 +473,25 @@
         <item quantity="one">J’y travaille encore : il reste environ %1$d minute.</item>
         <item quantity="other">J’y travaille encore : il reste environ %1$d minutes.</item>
     </plurals>
+    <plurals name="scientist_revive_used">
+        <item quantity="one">C’est fait ! Avec le Rappel, il reste environ %1$d minute.</item>
+        <item quantity="other">C’est fait ! Avec le Rappel, il reste environ %1$d minutes.</item>
+    </plurals>
     <string name="scientist_use_max_revive">Utiliser un Rappel Max</string>
     <string name="scientist_use_revive">Utiliser un Rappel</string>
     <string name="scientist_keep_waiting">J’attends</string>
     <string name="scientist_ready">Il est bien vivant ! Il apparaîtra sur ta matrice Glyph pour que tu l’attrapes, ou je te le donne ici même.</string>
+    <string name="scientist_revive_instant">Ce Rappel a tout terminé sur-le-champ ! Il est bien vivant : il apparaîtra sur ta matrice Glyph, ou je te le donne ici même.</string>
     <string name="scientist_take_here">Donne-le-moi ici</string>
     <string name="scientist_accept">Accepter %1$s</string>
     <string name="scientist_wait_matrix">Je l’attraperai sur la matrice</string>
+    <string name="scientist_another_fossil">Veux-tu mettre un autre fossile dans la Machine analytique ?</string>
+    <string name="scientist_another_yes">Oui</string>
+    <string name="scientist_not_now">Pas maintenant</string>
     <string name="scientist_bye">Passe me voir quand tu en trouves un autre.</string>
-    <string name="scientist_no_fossil">Pas de fossile pour l’instant ? Les fragments de la mine en cachent parfois un. Reviens quand tu l’auras trouvé !</string>
+    <string name="scientist_bye_waiting">Très bien, je te préviens dès qu’il est prêt.</string>
+    <string name="scientist_bye_matrix">Parfait, je le prépare pour ta matrice Glyph.</string>
+    <string name="scientist_no_fossil">Pas de fossile pour l’instant ? Les expéditions dans la mine en cachent parfois un. Reviens quand tu en trouveras un !</string>
     <string name="settings_discord_title">Discord</string>
     <string name="settings_discord_description">Partage tes captures et discute avec d’autres joueurs sur le serveur Discord de Glyph Catch</string>
     <string name="item_douse_drive_name">Module Aqua</string>

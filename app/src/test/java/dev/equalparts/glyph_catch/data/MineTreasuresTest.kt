@@ -1,6 +1,8 @@
 ﻿package dev.equalparts.glyph_catch.data
 
 import dev.equalparts.glyph_catch.gameplay.spawner.Season
+import dev.equalparts.glyph_catch.screens.professor.AdaFlow
+import dev.equalparts.glyph_catch.screens.professor.AdaStep
 import dev.equalparts.glyph_catch.util.canUseItemOn
 import dev.equalparts.glyph_catch.util.findStoneEvolutionTarget
 import kotlin.random.Random
@@ -218,5 +220,44 @@ class MineTreasuresTest {
     fun `heart scales pay the collector`() {
         assertTrue(Item.HEART_SCALE in Collector.ACCEPTS)
         assertTrue(Item.SOOTHE_BELL.isHoldable && Item.LUCKY_EGG.isHoldable)
+    }
+
+    @Test
+    fun `ada flow stays open after revives and asks for another fossil after hand-over`() {
+        val now = 10_000_000L
+        val hourLater = now + MiningConfig.REVIVE_MILLIS
+
+        // First Revive cuts 60 min down to 30 min without closing
+        val afterFirst = Revival.revivedReadyAt(hourLater, now)
+        assertEquals(AdaStep.Reviving(30, afterRevive = true), AdaFlow.afterRevive(afterFirst, now))
+
+        // Second Revive finishes revival and transitions straight to Ready (instant)
+        val afterSecond = Revival.revivedReadyAt(afterFirst, now)
+        assertEquals(AdaStep.Ready(instant = true), AdaFlow.afterRevive(afterSecond, now))
+
+        // Max Revive finishes revival right away
+        assertEquals(now, Revival.hurriedReadyAt(hourLater, now))
+
+        // Hand-over offers another fossil when more remain, otherwise says goodbye
+        assertEquals(AdaStep.AskAnother, AdaFlow.afterHandOver(hasMoreFossils = true, byeRes = 1))
+        assertEquals(AdaStep.Bye(1), AdaFlow.afterHandOver(hasMoreFossils = false, byeRes = 1))
+
+        // Entry state picks Ready > Reviving > PickFossil > NoFossil
+        assertEquals(
+            AdaStep.Ready(instant = false),
+            AdaFlow.fossilEntry(isReady = true, isReviving = true, readyAt = now, now = now, hasFossils = true)
+        )
+        assertEquals(
+            AdaStep.Reviving(60, afterRevive = false),
+            AdaFlow.fossilEntry(isReady = false, isReviving = true, readyAt = hourLater, now = now, hasFossils = true)
+        )
+        assertEquals(
+            AdaStep.PickFossil,
+            AdaFlow.fossilEntry(isReady = false, isReviving = false, readyAt = 0L, now = now, hasFossils = true)
+        )
+        assertEquals(
+            AdaStep.NoFossil,
+            AdaFlow.fossilEntry(isReady = false, isReviving = false, readyAt = 0L, now = now, hasFossils = false)
+        )
     }
 }

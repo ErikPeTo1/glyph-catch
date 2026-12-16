@@ -118,13 +118,13 @@ class NpcEventsTest {
     }
 
     @Test
-    fun `a Max Revive only ever shortens the wait`() {
+    fun `a Max Revive finishes revival right away without pushing back past times`() {
         val now = 1_000_000L
         assertEquals(
-            now + MiningConfig.MAX_REVIVE_MILLIS,
+            now,
             Revival.hurriedReadyAt(now + MiningConfig.REVIVE_MILLIS, now)
         )
-        assertEquals(now + 30_000L, Revival.hurriedReadyAt(now + 30_000L, now))
+        assertEquals(now - 30_000L, Revival.hurriedReadyAt(now - 30_000L, now))
         assertEquals(0.5f, Revival.progress(0L, 100L, 50L))
     }
 

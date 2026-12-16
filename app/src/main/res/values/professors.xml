@@ -387,7 +387,7 @@
     <string name="item_plume_fossil_name">Plume Fossil</string>
     <string name="item_max_revive_name">Max Revive</string>
     <string name="item_fossil_description">A fossil dug up in the mine. Take it to the lab in your Pokégear and the Pokémon will come back to life.</string>
-    <string name="item_max_revive_description">Hurries up the fossil being revived at the lab: it\'s ready in two minutes.</string>
+    <string name="item_max_revive_description">Finishes reviving the fossil at the lab right away.</string>
     <string name="item_revive_name">Revive</string>
     <string name="item_revive_description">Hurries up the fossil being revived at the lab: half an hour less to wait.</string>
     <string name="item_exp_share_toggle_label">Use Exp. Share</string>
@@ -520,15 +520,25 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
         <item quantity="one">Still working on it: about %1$d minute left.</item>
         <item quantity="other">Still working on it: about %1$d minutes left.</item>
     </plurals>
+    <plurals name="scientist_revive_used">
+        <item quantity="one">Done! With the Revive, there\'s about %1$d minute left.</item>
+        <item quantity="other">Done! With the Revive, there are about %1$d minutes left.</item>
+    </plurals>
     <string name="scientist_use_max_revive">Use a Max Revive</string>
     <string name="scientist_use_revive">Use a Revive</string>
     <string name="scientist_keep_waiting">I\'ll wait</string>
     <string name="scientist_ready">It\'s alive and well! It\'ll show up on your Glyph Matrix to catch, or I can hand it over right here.</string>
+    <string name="scientist_revive_instant">That Revive finished it right away! It\'s alive and well—it\'ll show up on your Glyph Matrix to catch, or I can hand it over right here.</string>
     <string name="scientist_take_here">Hand it over here</string>
     <string name="scientist_accept">Accept %1$s</string>
     <string name="scientist_wait_matrix">I\'ll catch it on the matrix</string>
+    <string name="scientist_another_fossil">Want me to put another fossil in the Analytical Engine?</string>
+    <string name="scientist_another_yes">Yes</string>
+    <string name="scientist_not_now">Not now</string>
     <string name="scientist_bye">Come by whenever you find another one.</string>
-    <string name="scientist_no_fossil">No fossils at the moment? The miner\'s fragments sometimes hide one. Come back when you find it!</string>
+    <string name="scientist_bye_waiting">Alright, I\'ll let you know as soon as it\'s ready.</string>
+    <string name="scientist_bye_matrix">Great, I\'ll have it ready for your Glyph Matrix.</string>
+    <string name="scientist_no_fossil">No fossils at the moment? Mine expeditions sometimes turn one up. Come back when you find it!</string>
     <string name="settings_discord_title">Discord</string>
     <string name="settings_discord_description">Share your catches and chat with other players on the Glyph Catch Discord server</string>
     <string name="item_douse_drive_name">Douse Drive</string>
