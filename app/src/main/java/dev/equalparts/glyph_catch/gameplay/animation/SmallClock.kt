@@ -37,7 +37,7 @@ internal object SmallClock {
         frames.flatMap { frame -> frame.indices.filter { frame[it] > 0 } }.toSet()
     }
 
-    fun render(hour: Int, minute: Int, padHour: Boolean, brightness: Int = MAX_LED_BRIGHTNESS): IntArray {
+    fun render(hour: Int, minute: Int, padHour: Boolean, brightness: Int = MAX_LED_BRIGHTNESS / 2): IntArray {
         val frame = IntArray(SIZE * SIZE)
         val hourText = if (padHour) "%02d".format(hour) else hour.toString()
         drawNumber(frame, hourText, HOURS_TOP, brightness)

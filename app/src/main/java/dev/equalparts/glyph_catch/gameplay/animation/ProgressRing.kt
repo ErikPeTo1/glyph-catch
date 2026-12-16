@@ -8,10 +8,10 @@ import kotlin.math.atan2
  * the frame already shows (the clock). Dimmer than the time so the time stays easy to read.
  */
 internal object ProgressRing {
-    const val BRIGHTNESS = MAX_LED_BRIGHTNESS / 3
+    const val BRIGHTNESS = MAX_LED_BRIGHTNESS / 6
 
     /** The whole ring shows faintly from the start, so it's there before the first LED fills. */
-    const val TRACK = MAX_LED_BRIGHTNESS / 12
+    const val TRACK = MAX_LED_BRIGHTNESS / 24
 
     /** The outermost LEDs of a round matrix, in clockwise order from 12 o'clock. */
     fun ring(size: Int): List<Int> {

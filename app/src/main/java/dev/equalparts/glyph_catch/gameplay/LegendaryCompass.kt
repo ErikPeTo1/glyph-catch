@@ -71,7 +71,7 @@ object CompassMath {
         // Shaft
         var t = -length * 0.5f
         while (t <= length) {
-            plot(c + dx * t, c + dy * t, MAX_LED_BRIGHTNESS / 2)
+            plot(c + dx * t, c + dy * t, MAX_LED_BRIGHTNESS / 4)
             t += 0.5f
         }
         // Head: two strokes back from the tip, 35° either side
@@ -81,7 +81,7 @@ object CompassMath {
             val back = rad + Math.PI + side * Math.toRadians(35.0)
             var s = 0f
             while (s <= size * 0.22f * scale) {
-                plot(tipX + sin(back).toFloat() * s, tipY - cos(back).toFloat() * s, MAX_LED_BRIGHTNESS)
+                plot(tipX + sin(back).toFloat() * s, tipY - cos(back).toFloat() * s, MAX_LED_BRIGHTNESS / 2)
                 s += 0.5f
             }
         }
@@ -115,7 +115,7 @@ object CompassMath {
         }
         val lit = (closeness(angle) * 3).toInt().coerceIn(0, 2) + 1
         for (i in 0 until 3) {
-            val brightness = if (i < lit) MAX_LED_BRIGHTNESS else MAX_LED_BRIGHTNESS / 10
+            val brightness = if (i < lit) MAX_LED_BRIGHTNESS / 2 else MAX_LED_BRIGHTNESS / 20
             val tip = size * (0.04f + 0.18f * i)
             val tipX = c + dx * tip
             val tipY = c + dy * tip

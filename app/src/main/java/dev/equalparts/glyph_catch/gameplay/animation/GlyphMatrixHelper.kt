@@ -17,8 +17,8 @@ import dev.equalparts.glyph_catch.util.PokemonSpriteUtils
 private val DOTS_13 = listOf(6 to 1, 10 to 2, 11 to 6, 10 to 10, 6 to 11, 2 to 10, 1 to 6, 2 to 2)
 private val DOTS_25 = listOf(12 to 0, 20 to 3, 23 to 12, 20 to 20, 12 to 23, 3 to 20, 0 to 12, 3 to 3)
 
-/** Brightest value of a Glyph Matrix LED: frames hold one brightness per LED, not a color. */
-internal const val MAX_LED_BRIGHTNESS = 2047
+/** Brightest value of a Glyph Matrix LED (0..4095 in the SDK): frames hold one brightness per LED, not a color. */
+internal const val MAX_LED_BRIGHTNESS = 4095
 
 /**
  * Dims every LED of a frame by [factor]. Each value is scaled as a whole; treating it as a color
@@ -144,7 +144,7 @@ internal class GlyphMatrixHelper(private val context: Context, val matrixSize: I
                     val px = x + dx
                     val py = y + dy
                     if (px in 0 until matrixSize && py in 0 until matrixSize) {
-                        result[py * matrixSize + px] = MAX_LED_BRIGHTNESS / 2
+                        result[py * matrixSize + px] = MAX_LED_BRIGHTNESS / 4
                     }
                 }
             }
