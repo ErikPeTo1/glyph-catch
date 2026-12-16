@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wrapped_empty">Rien à montrer pour l’instant. Pose ton téléphone face cachée et reviens plus tard.</string>
+    <string name="wrapped_close">Fermer</string>
+    <string name="wrapped_save">Enregistrer l’image</string>
+    <string name="wrapped_saved">Enregistrée dans la Galerie</string>
+    <string name="wrapped_save_failed">Impossible d’enregistrer</string>
+    <string name="wrapped_summary_title">MON %1$d</string>
+    <string name="wrapped_footer">  GLYPH CATCH WRAPPED %1$d</string>
+    <string name="wrapped_since_december">depuis décembre</string>
+    <string name="wrapped_first_shiny">Premier : %1$s, %2$s</string>
+    <string name="wrapped_hours_value">%1$d h</string>
+    <string name="wrapped_days_value">%1$d jours</string>
+
+    <string name="wrapped_label_catches">CAPTURES</string>
+    <string name="wrapped_label_collection">COLLECTION</string>
+    <string name="wrapped_label_shinies">SHINIES</string>
+    <string name="wrapped_label_rarest">LE PLUS RARE</string>
+    <string name="wrapped_label_obsession">TON OBSESSION</string>
+    <string name="wrapped_label_hours">FACE CACHÉE</string>
+    <string name="wrapped_label_streak">SÉRIE</string>
+    <string name="wrapped_label_companion">TON COMPAGNON</string>
+    <string name="wrapped_label_team">TON ÉQUIPE</string>
+    <string name="wrapped_label_released">RELÂCHÉS</string>
+
+    <string name="wrapped_summary_catches">Captures</string>
+    <string name="wrapped_summary_collection">Collection</string>
+    <string name="wrapped_summary_shinies">Shinies</string>
+    <string name="wrapped_summary_obsession">Obsession</string>
+    <string name="wrapped_summary_hours">Face cachée</string>
+    <string name="wrapped_summary_streak">Série</string>
+    <string name="wrapped_summary_companion">Compagnon</string>
+    <string name="wrapped_summary_released">Relâchés</string>
+
+    <string-array name="wrapped_rarity_names">
+        <item>Commun</item>
+        <item>Peu commun</item>
+        <item>Rare</item>
+        <item>Très rare</item>
+        <item>Légendaire</item>
+    </string-array>
+</resources>

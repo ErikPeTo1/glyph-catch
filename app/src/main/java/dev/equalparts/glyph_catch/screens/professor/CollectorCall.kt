@@ -79,11 +79,16 @@ fun CollectorCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
 
     var step by remember { mutableStateOf(CollectorStep.TALK) }
     var chosen by remember { mutableStateOf(emptyMap<Item, Int>()) }
+    var busy by remember { mutableStateOf(false) }
     val name = stringResource(Npc.COLLECTOR.nameRes)
     val give: (Egg) -> Unit = { egg ->
-        scope.launch {
-            val done = withContext(Dispatchers.IO) { Collector.trade(db, chosen, egg) }
-            step = if (done) CollectorStep.THANKS else CollectorStep.PICK
+        if (!busy) {
+            busy = true
+            scope.launch {
+                val done = withContext(Dispatchers.IO) { Collector.trade(db, chosen, egg) }
+                busy = false
+                step = if (done) CollectorStep.THANKS else CollectorStep.PICK
+            }
         }
     }
 
@@ -141,8 +146,13 @@ fun CollectorCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
                             context.getString(R.string.collector_max_repel_ask, Collector.MAX_REPEL_PRICE),
                             choices = listOf(
                                 DialogueChoice(context.getString(R.string.collector_max_repel_yes)) {
+                                    if (busy) return@DialogueChoice
+                                    busy = true
                                     step = CollectorStep.MAX_REPEL
-                                    scope.launch { withContext(Dispatchers.IO) { Collector.tradeMaxRepel(db) } }
+                                    scope.launch {
+                                        withContext(Dispatchers.IO) { Collector.tradeMaxRepel(db) }
+                                        busy = false
+                                    }
                                 },
                                 DialogueChoice(context.getString(R.string.collector_not_now)) {}
                             )
@@ -165,9 +175,11 @@ fun CollectorCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
         CollectorStep.PICK -> CollectorPicker(
             stock = stock,
             chosen = chosen,
+            busy = busy,
             offerAvailable = { Collector.babies(it, allowed).isNotEmpty() },
             onChange = { chosen = it },
             onGive = { offer ->
+                if (busy) return@CollectorPicker
                 shiny = Eggs.rollShiny()
                 if (offer == Collector.Offer.CHOICE) {
                     step = CollectorStep.CHOOSE_BABY
@@ -180,6 +192,7 @@ fun CollectorCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
         CollectorStep.CHOOSE_BABY -> BabyChoice(
             babies = Collector.babies(Collector.Offer.CHOICE, allowed),
             shiny = shiny,
+            busy = busy,
             onPick = { speciesId -> give(Collector.eggOf(speciesId, shiny)) },
             onBack = { step = CollectorStep.PICK }
         )
@@ -196,11 +209,12 @@ fun CollectorCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
     }
 }
 
-/** The stones and cords in the Bag: tap one to add it, tap it again in the pile to take it back. */
+/** The stones and cords in the Bag: tap an item to add one, or tap − under it to take one back. */
 @Composable
 private fun CollectorPicker(
     stock: Map<Item, Int>,
     chosen: Map<Item, Int>,
+    busy: Boolean,
     offerAvailable: (Collector.Offer) -> Boolean,
     onChange: (Map<Item, Int>) -> Unit,
     onGive: (Collector.Offer) -> Unit,
@@ -256,7 +270,7 @@ private fun CollectorPicker(
                                         Modifier
                                     }
                                 )
-                                .clickable(enabled = left > 0 && count < Collector.Offer.MAX) {
+                                .clickable(enabled = !busy && left > 0 && count < Collector.Offer.MAX) {
                                     onChange(chosen + (item to given + 1))
                                 }
                                 .alpha(if (left > 0 || given > 0) 1f else 0.35f)
@@ -268,6 +282,20 @@ private fun CollectorPicker(
                                 style = MaterialTheme.typography.labelMedium,
                                 textAlign = TextAlign.Center
                             )
+                            if (given > 0) {
+                                Text(
+                                    text = "−",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .clickable(enabled = !busy) {
+                                            onChange(if (given <= 1) chosen - item else chosen + (item to given - 1))
+                                        }
+                                        .padding(horizontal = AppSizes.spacingSmall, vertical = AppSizes.spacingMicro)
+                                )
+                            }
                         }
                     }
                 }
@@ -298,7 +326,7 @@ private fun CollectorPicker(
             }
         },
         confirmButton = {
-            Button(onClick = { offer?.let(onGive) }, enabled = offer != null) {
+            Button(onClick = { offer?.let(onGive) }, enabled = !busy && offer != null) {
                 Text(stringResource(R.string.collector_give, count))
             }
         },
@@ -308,7 +336,7 @@ private fun CollectorPicker(
 
 /** For thirty items, the baby is yours to pick. Once in a long while, they all show up shiny. */
 @Composable
-private fun BabyChoice(babies: List<Int>, shiny: Boolean, onPick: (Int) -> Unit, onBack: () -> Unit) {
+private fun BabyChoice(babies: List<Int>, shiny: Boolean, busy: Boolean, onPick: (Int) -> Unit, onBack: () -> Unit) {
     AlertDialog(
         onDismissRequest = onBack,
         title = { Text(stringResource(R.string.collector_choose_title)) },
@@ -325,7 +353,7 @@ private fun BabyChoice(babies: List<Int>, shiny: Boolean, onPick: (Int) -> Unit,
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
-                            .clickable { onPick(speciesId) }
+                            .clickable(enabled = !busy) { onPick(speciesId) }
                             .padding(AppSizes.spacingTiny)
                     ) {
                         PokemonSpriteCircle(

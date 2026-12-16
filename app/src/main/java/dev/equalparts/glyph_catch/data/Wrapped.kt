@@ -1,11 +1,29 @@
 package dev.equalparts.glyph_catch.data
 
+import android.content.Context
+import androidx.annotation.ArrayRes
+import dev.equalparts.glyph_catch.R
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.random.Random
+
+enum class WrappedCardKind {
+    INTRO,
+    TOTAL,
+    COLLECTION,
+    SHINIES,
+    RAREST,
+    OBSESSION,
+    HOURS,
+    STREAK,
+    COMPANION,
+    TEAM,
+    RELEASED,
+    SUMMARY
+}
 
 /**
  * One full-screen card of the Wrapped. Only game stats: no player name, nicknames or device.
@@ -17,7 +35,8 @@ data class WrappedCard(
     val phrase: String,
     val sprites: List<WrappedLog.Buddy> = emptyList(),
     /** The line for the summary card; null keeps it out. */
-    val summary: Pair<String, String>? = null
+    val summary: Pair<String, String>? = null,
+    val kind: WrappedCardKind = WrappedCardKind.INTRO
 )
 
 enum class Tier { LOW, MID, HIGH }
@@ -53,6 +72,7 @@ object Wrapped {
     fun currentYear(today: LocalDate = LocalDate.now()): Int = if (today.monthValue == 1) today.year - 1 else today.year
 
     suspend fun cards(
+        context: Context,
         db: PokemonDatabase,
         preferences: PreferencesManager,
         year: Int,
@@ -69,109 +89,135 @@ object Wrapped {
         val total = catches.values.sum()
         if (total == 0 && inYear.isEmpty()) return emptyList()
 
-        val phrases = Phrases(random)
+        val res = context.resources
+        val phrases = Phrases(context, random)
+        val rarityNames = res.getStringArray(R.array.wrapped_rarity_names)
+        val dateFormatter = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
+        fun shortDate(date: LocalDate) = date.format(dateFormatter).removeSuffix(".")
+
         val cards = mutableListOf<WrappedCard>()
-        cards += WrappedCard(label = "GLYPH CATCH WRAPPED", value = "$year", phrase = phrases.intro())
+        cards += WrappedCard(
+            label = "GLYPH CATCH WRAPPED",
+            value = "$year",
+            phrase = phrases.intro(),
+            kind = WrappedCardKind.INTRO
+        )
 
         cards += WrappedCard(
-            label = "CAPTURAS",
+            label = context.getString(R.string.wrapped_label_catches),
             value = "$total",
             phrase = phrases.pick(Phrases.TOTAL, tier(total, 100, 500), total),
-            summary = "Capturas" to "$total"
+            summary = context.getString(R.string.wrapped_summary_catches) to "$total",
+            kind = WrappedCardKind.TOTAL
         )
 
         val owned = dao.getUniqueSpeciesCount()
         cards += WrappedCard(
-            label = "COLECCIÓN",
+            label = context.getString(R.string.wrapped_label_collection),
             value = "$owned/${Pokemon.POKEDEX_SIZE}",
             phrase = phrases.pick(Phrases.COLLECTION, tier(owned, 150, 400), owned),
-            summary = "Colección" to "$owned/${Pokemon.POKEDEX_SIZE}"
+            summary = context.getString(R.string.wrapped_summary_collection) to "$owned/${Pokemon.POKEDEX_SIZE}",
+            kind = WrappedCardKind.COLLECTION
         )
 
         val shinies = inYear.filter { it.isShiny }.sortedBy { it.caughtAt }
         val firstShiny = shinies.firstOrNull()
         cards += WrappedCard(
-            label = "SHINIES",
+            label = context.getString(R.string.wrapped_label_shinies),
             value = "${shinies.size}",
-            subject = firstShiny?.let { "El primero: ${nameOf(it.speciesId)}, ${shortDate(dateOf(it.caughtAt))}" },
+            subject = firstShiny?.let {
+                context.getString(R.string.wrapped_first_shiny, nameOf(it.speciesId), shortDate(dateOf(it.caughtAt)))
+            },
             phrase = phrases.pick(Phrases.SHINIES, tier(shinies.size, 2, 6), shinies.size),
             sprites = listOfNotNull(firstShiny?.buddy()),
-            summary = "Shinies" to "${shinies.size}"
+            summary = context.getString(R.string.wrapped_summary_shinies) to "${shinies.size}",
+            kind = WrappedCardKind.SHINIES
         )
 
         inYear.maxWithOrNull(compareBy<CaughtPokemon> { rarityRank(it) }.thenByDescending { it.caughtAt })
             ?.let { rarest ->
                 val rank = rarityRank(rarest)
                 val name = nameOf(rarest.speciesId)
+                val rarity = rarityNames[rank.coerceIn(rarityNames.indices)]
+                val date = shortDate(dateOf(rarest.caughtAt))
                 cards += WrappedCard(
-                    label = "LA MÁS RARA",
+                    label = context.getString(R.string.wrapped_label_rarest),
                     value = name,
-                    subject = "${RARITY_NAMES[rank]} · ${shortDate(dateOf(rarest.caughtAt))}",
+                    subject = "$rarity · $date",
                     phrase = phrases.pick(Phrases.RAREST, tier(rank, 2, 4), rank, name),
-                    sprites = listOf(rarest.buddy())
+                    sprites = listOf(rarest.buddy()),
+                    kind = WrappedCardKind.RAREST
                 )
             }
 
         catches.maxByOrNull { it.value }?.let { (species, count) ->
             val name = nameOf(species)
             cards += WrappedCard(
-                label = "TU OBSESIÓN",
+                label = context.getString(R.string.wrapped_label_obsession),
                 value = "x$count",
                 subject = name,
                 phrase = phrases.pick(Phrases.OBSESSION, tier(count, 10, 30), count, name),
                 sprites = listOf(WrappedLog.Buddy(species)),
-                summary = "Obsesión" to "$name x$count"
+                summary = context.getString(R.string.wrapped_summary_obsession) to "$name x$count",
+                kind = WrappedCardKind.OBSESSION
             )
         }
 
         val minutes = if (fullYear) log.minutes else preferences.dailyStats.total(Stat.MINUTES)
         val hours = minutes / 60
+        val hoursText = context.getString(R.string.wrapped_hours_value, hours)
         cards += WrappedCard(
-            label = "BOCA ABAJO",
-            value = "$hours h",
+            label = context.getString(R.string.wrapped_label_hours),
+            value = hoursText,
             phrase = phrases.pick(Phrases.HOURS, tier(hours, 50, 300), hours),
-            summary = "Boca abajo" to "$hours h"
+            summary = context.getString(R.string.wrapped_summary_hours) to hoursText,
+            kind = WrappedCardKind.HOURS
         )
 
         val streak = longestStreak(catchDays(preferences, inYear.map { dateOf(it.caughtAt) }, log, year))
+        val streakText = context.getString(R.string.wrapped_days_value, streak)
         cards += WrappedCard(
-            label = "RACHA",
-            value = "$streak días",
+            label = context.getString(R.string.wrapped_label_streak),
+            value = streakText,
             phrase = phrases.pick(Phrases.STREAK, tier(streak, 5, 20), streak),
-            summary = "Racha" to "$streak días"
+            summary = context.getString(R.string.wrapped_summary_streak) to streakText,
+            kind = WrappedCardKind.STREAK
         )
 
-        val since = if (fullYear) null else "desde diciembre"
+        val since = if (fullYear) null else context.getString(R.string.wrapped_since_december)
         log.companion.values.maxByOrNull { it.minutes }?.takeIf { it.minutes >= 60 }?.let { buddy ->
             val name = nameOf(buddy.members.first().species)
             val h = buddy.minutes / 60
             cards += WrappedCard(
-                label = "TU COLEGA",
-                value = "$h h",
+                label = context.getString(R.string.wrapped_label_companion),
+                value = context.getString(R.string.wrapped_hours_value, h),
                 subject = listOfNotNull(name, since).joinToString(" · "),
                 phrase = phrases.pick(Phrases.COMPANION, tier(h, 24, 200), h, name),
                 sprites = buddy.members,
-                summary = "Compañero" to name
+                summary = context.getString(R.string.wrapped_summary_companion) to name,
+                kind = WrappedCardKind.COMPANION
             )
         }
 
         log.team.values.maxByOrNull { it.minutes }?.takeIf { it.minutes >= 60 }?.let { team ->
             val h = team.minutes / 60
             cards += WrappedCard(
-                label = "TU EQUIPO",
-                value = "$h h",
+                label = context.getString(R.string.wrapped_label_team),
+                value = context.getString(R.string.wrapped_hours_value, h),
                 subject = since,
                 phrase = phrases.pick(Phrases.TEAM, tier(h, 24, 200), h),
-                sprites = team.members
+                sprites = team.members,
+                kind = WrappedCardKind.TEAM
             )
         }
 
         val released = if (fullYear) log.released else preferences.releasedCount
         cards += WrappedCard(
-            label = "ABANDONADOS",
+            label = context.getString(R.string.wrapped_label_released),
             value = "$released",
             phrase = phrases.pick(Phrases.RELEASED, tier(released, 20, 150), released),
-            summary = "Liberados" to "$released"
+            summary = context.getString(R.string.wrapped_summary_released) to "$released",
+            kind = WrappedCardKind.RELEASED
         )
 
         return cards
@@ -193,10 +239,6 @@ object Wrapped {
         return days
     }
 
-    private val RARITY_NAMES = listOf("Común", "Poco común", "Rara", "Muy rara", "Legendaria")
-    private val DATE = DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag("es"))
-
-    private fun shortDate(date: LocalDate) = date.format(DATE).removeSuffix(".")
     private fun nameOf(species: Int) = Pokemon[species]?.displayName ?: "???"
     private fun CaughtPokemon.buddy() = WrappedLog.Buddy(speciesId, isShiny, form)
 }
@@ -205,187 +247,64 @@ object Wrapped {
  * Cheeky lines by how good the number is. One is picked at random per card each time the
  * Wrapped opens, so the saved image matches the screen. {n} = the number, {s} = the species.
  */
-private class Phrases(private val random: Random) {
-    fun intro() = INTRO.random(random)
+private class Phrases(private val context: Context, private val random: Random) {
+    fun intro() = array(R.array.wrapped_intro).random(random)
 
-    fun pick(table: Map<Tier, List<String>>, tier: Tier, n: Int, s: String = "") =
-        table.getValue(tier).random(random).replace("{n}", "$n").replace("{s}", s)
+    fun pick(table: Map<Tier, Int>, tier: Tier, n: Int, s: String = "") =
+        array(table.getValue(tier)).random(random).replace("{n}", "$n").replace("{s}", s)
+
+    private fun array(@ArrayRes id: Int): Array<String> = context.resources.getStringArray(id)
 
     companion object {
-        val INTRO = listOf(
-            "Tu año boca abajo, resumido. Ponte cómodo.",
-            "Han pasado cosas. Muchas, boca abajo.",
-            "Agárrate, que vienen datos."
-        )
         val TOTAL = mapOf(
-            Tier.LOW to listOf(
-                "Ánimo, campeón, que esto es una maratón.",
-                "Algo es algo. El año que viene, más.",
-                "Calentando motores, ¿no?"
-            ),
-            Tier.MID to listOf(
-                "Nada mal, nada mal.",
-                "{n} bichos a la saca. Respeto.",
-                "Se nota que el móvil pasa tiempo boca abajo."
-            ),
-            Tier.HIGH to listOf(
-                "{n} capturas. ¿Tú duermes?",
-                "Esto ya no es un hobby, es un trabajo.",
-                "Los bichos te tienen miedo."
-            )
+            Tier.LOW to R.array.wrapped_total_low,
+            Tier.MID to R.array.wrapped_total_mid,
+            Tier.HIGH to R.array.wrapped_total_high
         )
         val COLLECTION = mapOf(
-            Tier.LOW to listOf(
-                "Queda tela, pero vas.",
-                "Colección en construcción.",
-                "Hay que empezar por algún sitio."
-            ),
-            Tier.MID to listOf(
-                "Esto empieza a tener buena pinta.",
-                "Coleccionista de verdad.",
-                "Ya no te sorprende cualquier bicho."
-            ),
-            Tier.HIGH to listOf(
-                "Ya casi no quedan bichos que no conozcas.",
-                "Enciclopedia andante.",
-                "A estas alturas los bichos te piden autógrafos."
-            )
+            Tier.LOW to R.array.wrapped_collection_low,
+            Tier.MID to R.array.wrapped_collection_mid,
+            Tier.HIGH to R.array.wrapped_collection_high
         )
         val SHINIES = mapOf(
-            Tier.LOW to listOf(
-                "La suerte no se compra… todavía.",
-                "Los brillos se hacen de rogar.",
-                "Paciencia, que el año que viene brillas."
-            ),
-            Tier.MID to listOf(
-                "Brillas un poco.",
-                "Nada mal para no hacer trampas.",
-                "La suerte te mira de reojo."
-            ),
-            Tier.HIGH to listOf(
-                "¿Has hecho un pacto con alguien?",
-                "Esto es brillar y lo demás es tontería.",
-                "El resto de jugadores te odia."
-            )
+            Tier.LOW to R.array.wrapped_shinies_low,
+            Tier.MID to R.array.wrapped_shinies_mid,
+            Tier.HIGH to R.array.wrapped_shinies_high
         )
         val RAREST = mapOf(
-            Tier.LOW to listOf(
-                "Bueno… es lo que hay.",
-                "Raro, raro, no es, pero te quiere.",
-                "Algún día saldrá algo gordo."
-            ),
-            Tier.MID to listOf(
-                "Esto no le sale a cualquiera.",
-                "Lo enseñas y la gente pregunta.",
-                "Un buen golpe de suerte."
-            ),
-            Tier.HIGH to listOf(
-                "Legendario. Ni más ni menos.",
-                "Esto no te sale ni en sueños… ah, que sí.",
-                "Ponlo en un cuadro."
-            )
+            Tier.LOW to R.array.wrapped_rarest_low,
+            Tier.MID to R.array.wrapped_rarest_mid,
+            Tier.HIGH to R.array.wrapped_rarest_high
         )
         val OBSESSION = mapOf(
-            Tier.LOW to listOf(
-                "Obsesión suave, de momento.",
-                "Te gusta {s}, se nota.",
-                "Empezó como un juego…"
-            ),
-            Tier.MID to listOf(
-                "{n} {s}. ¿Está todo bien en casa?",
-                "Ya le pones nombre a cada uno, ¿no?",
-                "Esto ya es una relación."
-            ),
-            Tier.HIGH to listOf(
-                "{n} {s}. Necesitas ayuda.",
-                "Tienes un problema y se llama {s}.",
-                "Podrías montar una granja."
-            )
+            Tier.LOW to R.array.wrapped_obsession_low,
+            Tier.MID to R.array.wrapped_obsession_mid,
+            Tier.HIGH to R.array.wrapped_obsession_high
         )
         val HOURS = mapOf(
-            Tier.LOW to listOf(
-                "Ese móvil necesita más descanso.",
-                "Suelta el móvil, que no muerde.",
-                "El Glyph se aburre."
-            ),
-            Tier.MID to listOf(
-                "Tu tiempo de pantalla te lo agradece.",
-                "Desconectar también es jugar.",
-                "Nivel zen: intermedio."
-            ),
-            Tier.HIGH to listOf(
-                "Monje tibetano desbloqueado.",
-                "Tu móvil descansa más que tú.",
-                "Desintoxicación digital nivel experto."
-            )
+            Tier.LOW to R.array.wrapped_hours_low,
+            Tier.MID to R.array.wrapped_hours_mid,
+            Tier.HIGH to R.array.wrapped_hours_high
         )
         val STREAK = mapOf(
-            Tier.LOW to listOf(
-                "La constancia no es lo tuyo, ¿eh?",
-                "Hay que darle más caña.",
-                "Corta pero intensa."
-            ),
-            Tier.MID to listOf(
-                "Disciplina de gimnasio.",
-                "{n} días sin fallar. Respeto.",
-                "Eso es compromiso."
-            ),
-            Tier.HIGH to listOf(
-                "Esto ya es una religión.",
-                "Ni el gimnasio te ve tanto.",
-                "Imparable."
-            )
+            Tier.LOW to R.array.wrapped_streak_low,
+            Tier.MID to R.array.wrapped_streak_mid,
+            Tier.HIGH to R.array.wrapped_streak_high
         )
         val COMPANION = mapOf(
-            Tier.LOW to listOf(
-                "Os estáis conociendo.",
-                "Una amistad que empieza.",
-                "Primera cita."
-            ),
-            Tier.MID to listOf(
-                "Inseparables.",
-                "Más tiempo que con tus amigos.",
-                "Esto es amor."
-            ),
-            Tier.HIGH to listOf(
-                "Ya sois familia.",
-                "{s} sabe todos tus secretos.",
-                "{s} pide la custodia."
-            )
+            Tier.LOW to R.array.wrapped_companion_low,
+            Tier.MID to R.array.wrapped_companion_mid,
+            Tier.HIGH to R.array.wrapped_companion_high
         )
         val TEAM = mapOf(
-            Tier.LOW to listOf(
-                "Un equipo en rodaje.",
-                "Todavía os estáis aprendiendo los nombres.",
-                "Hay futuro."
-            ),
-            Tier.MID to listOf(
-                "Equipazo.",
-                "Se entienden sin hablar.",
-                "La alineación titular."
-            ),
-            Tier.HIGH to listOf(
-                "Equipo de leyenda.",
-                "Nadie toca a este equipo.",
-                "{n} horas juntos. Ni los Beatles."
-            )
+            Tier.LOW to R.array.wrapped_team_low,
+            Tier.MID to R.array.wrapped_team_mid,
+            Tier.HIGH to R.array.wrapped_team_high
         )
         val RELEASED = mapOf(
-            Tier.LOW to listOf(
-                "Corazón de oro.",
-                "Te cuesta soltar, ¿eh?",
-                "Casi un santo."
-            ),
-            Tier.MID to listOf(
-                "Sin remordimientos.",
-                "Ellos no te olvidan.",
-                "Por los caramelos, claro."
-            ),
-            Tier.HIGH to listOf(
-                "Frío como el hielo.",
-                "Sin pestañear.",
-                "Tu PC es una puerta giratoria."
-            )
+            Tier.LOW to R.array.wrapped_released_low,
+            Tier.MID to R.array.wrapped_released_mid,
+            Tier.HIGH to R.array.wrapped_released_high
         )
     }
 }

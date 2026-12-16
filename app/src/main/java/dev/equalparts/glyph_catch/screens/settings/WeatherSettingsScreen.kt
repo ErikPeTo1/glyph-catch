@@ -77,7 +77,7 @@ private data class WeatherActions(
 
 private data class WeatherForm(val locationName: String, val latitude: Float, val longitude: Float) {
     fun trimmed(): WeatherForm = copy(locationName = locationName.trim())
-    fun hasCoordinates(): Boolean = latitude != 0f && longitude != 0f
+    fun hasCoordinates(): Boolean = latitude != 0f || longitude != 0f
 }
 
 private fun PreferencesManager.toWeatherForm() = WeatherForm(
@@ -124,7 +124,15 @@ fun WeatherSettingsScreen(modifier: Modifier) {
         lastUpdateMillis = 0L
 
         if (syncNow && prefs.hasValidWeatherConfig()) {
-            WeatherProviderFactory.create(context).getCurrentWeather()
+            coroutineScope.launch {
+                val provider = WeatherProviderFactory.create(context)
+                try {
+                    provider.awaitReady()
+                    provider.getCurrentWeather()
+                } finally {
+                    provider.close()
+                }
+            }
         }
     }
 
@@ -202,7 +210,7 @@ fun WeatherSettingsScreen(modifier: Modifier) {
         isLoadingLocation = isLoadingLocation,
         locationError = locationError,
         showConfiguration = useLiveWeather,
-        saveEnabled = isDirty
+        saveEnabled = isDirty && form.hasCoordinates() && !isLoadingLocation
     )
 
     val actions = WeatherActions(
@@ -251,7 +259,16 @@ private fun WeatherSettingsContent(state: WeatherUiState, actions: WeatherAction
 private fun LiveWeatherConfigurationSection(state: WeatherUiState, actions: WeatherActions) {
     ConfigureLiveWeatherCard(
         locationName = state.form.locationName,
-        onLocationNameChange = { value -> actions.onFormChange(state.form.copy(locationName = value)) },
+        onLocationNameChange = { value ->
+            val clearCoords = value != state.form.locationName
+            actions.onFormChange(
+                if (clearCoords) {
+                    state.form.copy(locationName = value, latitude = 0f, longitude = 0f)
+                } else {
+                    state.form.copy(locationName = value)
+                }
+            )
+        },
         isLoadingLocation = state.isLoadingLocation,
         locationError = state.locationError,
         onSearchCity = actions.onSearchCity,

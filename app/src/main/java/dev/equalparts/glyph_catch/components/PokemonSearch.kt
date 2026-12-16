@@ -212,10 +212,12 @@ object PokemonSearch {
 
     /** "25" or "1-151"; open ranges like "100-" or "-50" too. */
     private fun numbers(text: String): IntRange? {
-        if (number.matches(text)) return text.toInt().let { it..it }
+        if (number.matches(text)) return text.toIntOrNull()?.let { it..it }
         val (from, to) = range.matchEntire(text)?.destructured ?: return null
         if (from.isEmpty() && to.isEmpty()) return null
-        return (from.toIntOrNull() ?: 0)..(to.toIntOrNull() ?: Int.MAX_VALUE)
+        val start = if (from.isEmpty()) 0 else from.toIntOrNull() ?: return null
+        val end = if (to.isEmpty()) Int.MAX_VALUE else to.toIntOrNull() ?: return null
+        return start..end
     }
 
     private fun CaughtPokemon.has(keyword: Keyword): Boolean = when (keyword) {

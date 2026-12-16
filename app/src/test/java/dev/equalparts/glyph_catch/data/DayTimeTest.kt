@@ -4,6 +4,8 @@ import dev.equalparts.glyph_catch.gameplay.OpenMeteoProvider
 import dev.equalparts.glyph_catch.gameplay.spawner.Weather
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DayTimeTest {
@@ -42,5 +44,12 @@ class DayTimeTest {
         assertEquals(Weather.SNOW, OpenMeteoProvider.weatherFromCode(73))
         assertEquals(Weather.SNOW, OpenMeteoProvider.weatherFromCode(86))
         assertEquals(Weather.THUNDERSTORM, OpenMeteoProvider.weatherFromCode(95))
+    }
+
+    @Test
+    fun `equator and prime meridian coordinates are accepted`() {
+        assertFalse(WeatherConfig(useLiveWeather = true, latitude = 0f, longitude = 0f).hasValidCoordinates)
+        assertTrue(WeatherConfig(useLiveWeather = true, latitude = 39.98f, longitude = 0f).hasValidCoordinates)
+        assertTrue(WeatherConfig(useLiveWeather = true, latitude = 0f, longitude = -78.5f).hasValidCoordinates)
     }
 }

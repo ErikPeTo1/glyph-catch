@@ -46,6 +46,7 @@ import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.displayName
 import dev.equalparts.glyph_catch.data.isHoldable
 import dev.equalparts.glyph_catch.data.nameRes
+import dev.equalparts.glyph_catch.screens.professor.GiftBubble
 import dev.equalparts.glyph_catch.screens.rememberDayTime
 import dev.equalparts.glyph_catch.util.CandyEvolution
 import dev.equalparts.glyph_catch.util.ItemUsageError
@@ -77,9 +78,12 @@ fun InventoryItemDetailScreen(
     val inventoryItems by inventoryFlow.collectAsStateWithLifecycle(initialValue = null)
     val item = remember(itemId) { Item.entries.getOrNull(itemId) }
     val inventoryEntry = remember(inventoryItems) { inventoryItems?.firstOrNull { it.itemId == itemId } }
-    // Once the last one is used (or it was never there), go back to the Bag
+    var summoned by remember { mutableStateOf<CaughtPokemon?>(null) }
+    var summoning by remember { mutableStateOf(false) }
+    // Once the last one is used (or it was never there), go back to the Bag — unless Spiritomb's
+    // GiftBubble is being shown (exact 108 Odd Keystones drop quantity to 0 right as it appears).
     val gone = inventoryItems != null && (item == null || inventoryEntry == null || inventoryEntry.quantity <= 0)
-    LaunchedEffect(gone) { if (gone) onItemGone() }
+    LaunchedEffect(gone, summoned, summoning) { if (gone && summoned == null && !summoning) onItemGone() }
 
     val pokemonDao = remember(db) { db.pokemonDao() }
     val context = LocalContext.current
@@ -135,11 +139,15 @@ fun InventoryItemDetailScreen(
                     item = item,
                     quantity = inventoryEntry.quantity,
                     preferencesManager = preferencesManager,
-                    onSelectPokemonClick = onSelectPokemonClick
+                    onSelectPokemonClick = onSelectPokemonClick,
+                    onSummoningChange = { summoning = it },
+                    onSummoned = { summoned = it }
                 )
             }
         }
     }
+
+    summoned?.let { GiftBubble(it) { summoned = null } }
 
     val selectedPokemon = pendingPokemon
     if (showConfirmation && selectedPokemon != null && item != null) {

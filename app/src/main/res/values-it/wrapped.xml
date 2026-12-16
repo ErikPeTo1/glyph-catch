@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wrapped_empty">Niente da mostrare ancora. Appoggia il telefono a schermo in giù e torna più tardi.</string>
+    <string name="wrapped_close">Chiudi</string>
+    <string name="wrapped_save">Salva immagine</string>
+    <string name="wrapped_saved">Salvata nella Galleria</string>
+    <string name="wrapped_save_failed">Impossibile salvare</string>
+    <string name="wrapped_summary_title">IL MIO %1$d</string>
+    <string name="wrapped_footer">  GLYPH CATCH WRAPPED %1$d</string>
+    <string name="wrapped_since_december">da dicembre</string>
+    <string name="wrapped_first_shiny">Il primo: %1$s, %2$s</string>
+    <string name="wrapped_hours_value">%1$d h</string>
+    <string name="wrapped_days_value">%1$d giorni</string>
+
+    <string name="wrapped_label_catches">CATTURE</string>
+    <string name="wrapped_label_collection">COLLEZIONE</string>
+    <string name="wrapped_label_shinies">SHINY</string>
+    <string name="wrapped_label_rarest">IL PIÙ RARO</string>
+    <string name="wrapped_label_obsession">LA TUA OSSESSIONE</string>
+    <string name="wrapped_label_hours">A SCHERMO IN GIÙ</string>
+    <string name="wrapped_label_streak">SERIE</string>
+    <string name="wrapped_label_companion">IL TUO COMPAGNO</string>
+    <string name="wrapped_label_team">LA TUA SQUADRA</string>
+    <string name="wrapped_label_released">LIBERATI</string>
+
+    <string name="wrapped_summary_catches">Catture</string>
+    <string name="wrapped_summary_collection">Collezione</string>
+    <string name="wrapped_summary_shinies">Shiny</string>
+    <string name="wrapped_summary_obsession">Ossessione</string>
+    <string name="wrapped_summary_hours">Schermo in giù</string>
+    <string name="wrapped_summary_streak">Serie</string>
+    <string name="wrapped_summary_companion">Compagno</string>
+    <string name="wrapped_summary_released">Liberati</string>
+
+    <string-array name="wrapped_rarity_names">
+        <item>Comune</item>
+        <item>Non comune</item>
+        <item>Raro</item>
+        <item>Molto raro</item>
+        <item>Leggendario</item>
+    </string-array>
+</resources>

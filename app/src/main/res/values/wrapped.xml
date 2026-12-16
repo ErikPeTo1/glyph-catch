@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wrapped_empty">Nothing to show yet. Leave your phone face down and come back later.</string>
+    <string name="wrapped_close">Close</string>
+    <string name="wrapped_save">Save image</string>
+    <string name="wrapped_saved">Saved to Gallery</string>
+    <string name="wrapped_save_failed">Could not save</string>
+    <string name="wrapped_summary_title">MY %1$d</string>
+    <string name="wrapped_footer">  GLYPH CATCH WRAPPED %1$d</string>
+    <string name="wrapped_since_december">since December</string>
+    <string name="wrapped_first_shiny">First: %1$s, %2$s</string>
+    <string name="wrapped_hours_value">%1$d h</string>
+    <string name="wrapped_days_value">%1$d days</string>
+
+    <string name="wrapped_label_catches">CATCHES</string>
+    <string name="wrapped_label_collection">COLLECTION</string>
+    <string name="wrapped_label_shinies">SHINIES</string>
+    <string name="wrapped_label_rarest">THE RAREST</string>
+    <string name="wrapped_label_obsession">YOUR OBSESSION</string>
+    <string name="wrapped_label_hours">FACE DOWN</string>
+    <string name="wrapped_label_streak">STREAK</string>
+    <string name="wrapped_label_companion">YOUR BUDDY</string>
+    <string name="wrapped_label_team">YOUR TEAM</string>
+    <string name="wrapped_label_released">RELEASED</string>
+
+    <string name="wrapped_summary_catches">Catches</string>
+    <string name="wrapped_summary_collection">Collection</string>
+    <string name="wrapped_summary_shinies">Shinies</string>
+    <string name="wrapped_summary_obsession">Obsession</string>
+    <string name="wrapped_summary_hours">Face down</string>
+    <string name="wrapped_summary_streak">Streak</string>
+    <string name="wrapped_summary_companion">Companion</string>
+    <string name="wrapped_summary_released">Released</string>
+
+    <string-array name="wrapped_rarity_names">
+        <item>Common</item>
+        <item>Uncommon</item>
+        <item>Rare</item>
+        <item>Very Rare</item>
+        <item>Legendary</item>
+    </string-array>
+
+    <string-array name="wrapped_intro">
+        <item>Your year face down, summed up. Get comfortable.</item>
+        <item>Things happened. Mostly face down.</item>
+        <item>Hold on, here come the numbers.</item>
+    </string-array>
+    <string-array name="wrapped_total_low">
+        <item>Keep at it, champ—this is a marathon.</item>
+        <item>It\'s a start. Next year, more.</item>
+        <item>Just warming up, right?</item>
+    </string-array>
+    <string-array name="wrapped_total_mid">
+        <item>Not bad at all.</item>
+        <item>{n} critters in the bag. Respect.</item>
+        <item>Your phone clearly spends time face down.</item>
+    </string-array>
+    <string-array name="wrapped_total_high">
+        <item>{n} catches. Do you even sleep?</item>
+        <item>This isn\'t a hobby anymore, it\'s a full-time job.</item>
+        <item>Wild Pokémon are afraid of you.</item>
+    </string-array>
+    <string-array name="wrapped_collection_low">
+        <item>Long way to go, but you\'re moving.</item>
+        <item>Collection under construction.</item>
+        <item>Gotta start somewhere.</item>
+    </string-array>
+    <string-array name="wrapped_collection_mid">
+        <item>This is starting to look serious.</item>
+        <item>A proper collector.</item>
+        <item>Hardly anything surprises you anymore.</item>
+    </string-array>
+    <string-array name="wrapped_collection_high">
+        <item>Hardly any species left you haven\'t met.</item>
+        <item>Walking encyclopedia.</item>
+        <item>At this point they ask you for autographs.</item>
+    </string-array>
+    <string-array name="wrapped_shinies_low">
+        <item>You can\'t buy luck… yet.</item>
+        <item>The sparkles are playing hard to get.</item>
+        <item>Patience—next year you\'ll shine.</item>
+    </string-array>
+    <string-array name="wrapped_shinies_mid">
+        <item>A bit of sparkle.</item>
+        <item>Not bad without cheating.</item>
+        <item>Luck is eyeing you sideways.</item>
+    </string-array>
+    <string-array name="wrapped_shinies_high">
+        <item>Did you make a deal with someone?</item>
+        <item>Now that\'s shining.</item>
+        <item>Every other player hates you right now.</item>
+    </string-array>
+    <string-array name="wrapped_rarest_low">
+        <item>Well… it is what it is.</item>
+        <item>Not exactly rare, but it loves you.</item>
+        <item>Something huge will show up eventually.</item>
+    </string-array>
+    <string-array name="wrapped_rarest_mid">
+        <item>Not everyone pulls this off.</item>
+        <item>Show this off and people will ask questions.</item>
+        <item>A great stroke of luck.</item>
+    </string-array>
+    <string-array name="wrapped_rarest_high">
+        <item>Legendary. Plain and simple.</item>
+        <item>Not even in your dreams… oh wait, yes.</item>
+        <item>Frame this one.</item>
+    </string-array>
+    <string-array name="wrapped_obsession_low">
+        <item>Mild obsession, for now.</item>
+        <item>You like {s}, it shows.</item>
+        <item>It started out as a game…</item>
+    </string-array>
+    <string-array name="wrapped_obsession_mid">
+        <item>{n} {s}. Is everything okay at home?</item>
+        <item>Do you name every single one?</item>
+        <item>This is officially a relationship.</item>
+    </string-array>
+    <string-array name="wrapped_obsession_high">
+        <item>{n} {s}. You need help.</item>
+        <item>You have a problem and its name is {s}.</item>
+        <item>You could start a farm.</item>
+    </string-array>
+    <string-array name="wrapped_hours_low">
+        <item>That phone needs more rest.</item>
+        <item>Put the phone down, it won\'t bite.</item>
+        <item>The Glyph Matrix is getting bored.</item>
+    </string-array>
+    <string-array name="wrapped_hours_mid">
+        <item>Your screen time thanks you.</item>
+        <item>Unplugging counts as playing too.</item>
+        <item>Zen level: intermediate.</item>
+    </string-array>
+    <string-array name="wrapped_hours_high">
+        <item>Tibetan monk unlocked.</item>
+        <item>Your phone rests more than you do.</item>
+        <item>Expert-level digital detox.</item>
+    </string-array>
+    <string-array name="wrapped_streak_low">
+        <item>Consistency isn\'t your strong suit, huh?</item>
+        <item>Time to pick up the pace.</item>
+        <item>Short and sweet.</item>
+    </string-array>
+    <string-array name="wrapped_streak_mid">
+        <item>Gym-level discipline.</item>
+        <item>{n} days without missing a beat. Respect.</item>
+        <item>Now that\'s commitment.</item>
+    </string-array>
+    <string-array name="wrapped_streak_high">
+        <item>At this point it\'s a ritual.</item>
+        <item>Not even the gym sees you this often.</item>
+        <item>Unstoppable.</item>
+    </string-array>
+    <string-array name="wrapped_companion_low">
+        <item>Just getting to know each other.</item>
+        <item>The start of a friendship.</item>
+        <item>First date.</item>
+    </string-array>
+    <string-array name="wrapped_companion_mid">
+        <item>Inseparable.</item>
+        <item>More time together than with your friends.</item>
+        <item>This is true love.</item>
+    </string-array>
+    <string-array name="wrapped_companion_high">
+        <item>Basically family now.</item>
+        <item>{s} knows all your secrets.</item>
+        <item>{s} is filing for custody.</item>
+    </string-array>
+    <string-array name="wrapped_team_low">
+        <item>A squad still warming up.</item>
+        <item>Still learning each other\'s names.</item>
+        <item>There\'s real potential here.</item>
+    </string-array>
+    <string-array name="wrapped_team_mid">
+        <item>Solid squad.</item>
+        <item>They don\'t even need words.</item>
+        <item>The starting lineup.</item>
+    </string-array>
+    <string-array name="wrapped_team_high">
+        <item>Legendary squad.</item>
+        <item>Nobody touches this team.</item>
+        <item>{n} hours together. Not even the Beatles.</item>
+    </string-array>
+    <string-array name="wrapped_released_low">
+        <item>Heart of gold.</item>
+        <item>Hard to let go, huh?</item>
+        <item>Practically a saint.</item>
+    </string-array>
+    <string-array name="wrapped_released_mid">
+        <item>No regrets.</item>
+        <item>They won\'t forget you.</item>
+        <item>For the candies, obviously.</item>
+    </string-array>
+    <string-array name="wrapped_released_high">
+        <item>Cold as ice.</item>
+        <item>Didn\'t even blink.</item>
+        <item>Your PC is a revolving door.</item>
+    </string-array>
+</resources>

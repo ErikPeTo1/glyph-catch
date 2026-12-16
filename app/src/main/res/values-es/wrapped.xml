@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wrapped_empty">Nada que enseñar todavía. Pon el móvil boca abajo y vuelve.</string>
+    <string name="wrapped_close">Cerrar</string>
+    <string name="wrapped_save">Guardar imagen</string>
+    <string name="wrapped_saved">Guardada en Galería</string>
+    <string name="wrapped_save_failed">No se pudo guardar</string>
+    <string name="wrapped_summary_title">MI %1$d</string>
+    <string name="wrapped_footer">  GLYPH CATCH WRAPPED %1$d</string>
+    <string name="wrapped_since_december">desde diciembre</string>
+    <string name="wrapped_first_shiny">El primero: %1$s, %2$s</string>
+    <string name="wrapped_hours_value">%1$d h</string>
+    <string name="wrapped_days_value">%1$d días</string>
+
+    <string name="wrapped_label_catches">CAPTURAS</string>
+    <string name="wrapped_label_collection">COLECCIÓN</string>
+    <string name="wrapped_label_shinies">SHINIES</string>
+    <string name="wrapped_label_rarest">LA MÁS RARA</string>
+    <string name="wrapped_label_obsession">TU OBSESIÓN</string>
+    <string name="wrapped_label_hours">BOCA ABAJO</string>
+    <string name="wrapped_label_streak">RACHA</string>
+    <string name="wrapped_label_companion">TU COLEGA</string>
+    <string name="wrapped_label_team">TU EQUIPO</string>
+    <string name="wrapped_label_released">ABANDONADOS</string>
+
+    <string name="wrapped_summary_catches">Capturas</string>
+    <string name="wrapped_summary_collection">Colección</string>
+    <string name="wrapped_summary_shinies">Shinies</string>
+    <string name="wrapped_summary_obsession">Obsesión</string>
+    <string name="wrapped_summary_hours">Boca abajo</string>
+    <string name="wrapped_summary_streak">Racha</string>
+    <string name="wrapped_summary_companion">Compañero</string>
+    <string name="wrapped_summary_released">Liberados</string>
+
+    <string-array name="wrapped_rarity_names">
+        <item>Común</item>
+        <item>Poco común</item>
+        <item>Rara</item>
+        <item>Muy rara</item>
+        <item>Legendaria</item>
+    </string-array>
+
+    <string-array name="wrapped_intro">
+        <item>Tu año boca abajo, resumido. Ponte cómodo.</item>
+        <item>Han pasado cosas. Muchas, boca abajo.</item>
+        <item>Agárrate, que vienen datos.</item>
+    </string-array>
+    <string-array name="wrapped_total_low">
+        <item>Ánimo, campeón, que esto es una maratón.</item>
+        <item>Algo es algo. El año que viene, más.</item>
+        <item>Calentando motores, ¿no?</item>
+    </string-array>
+    <string-array name="wrapped_total_mid">
+        <item>Nada mal, nada mal.</item>
+        <item>{n} bichos a la saca. Respeto.</item>
+        <item>Se nota que el móvil pasa tiempo boca abajo.</item>
+    </string-array>
+    <string-array name="wrapped_total_high">
+        <item>{n} capturas. ¿Tú duermes?</item>
+        <item>Esto ya no es un hobby, es un trabajo.</item>
+        <item>Los bichos te tienen miedo.</item>
+    </string-array>
+    <string-array name="wrapped_collection_low">
+        <item>Queda tela, pero vas.</item>
+        <item>Colección en construcción.</item>
+        <item>Hay que empezar por algún sitio.</item>
+    </string-array>
+    <string-array name="wrapped_collection_mid">
+        <item>Esto empieza a tener buena pinta.</item>
+        <item>Coleccionista de verdad.</item>
+        <item>Ya no te sorprende cualquier bicho.</item>
+    </string-array>
+    <string-array name="wrapped_collection_high">
+        <item>Ya casi no quedan bichos que no conozcas.</item>
+        <item>Enciclopedia andante.</item>
+        <item>A estas alturas los bichos te piden autógrafos.</item>
+    </string-array>
+    <string-array name="wrapped_shinies_low">
+        <item>La suerte no se compra… todavía.</item>
+        <item>Los brillos se hacen de rogar.</item>
+        <item>Paciencia, que el año que viene brillas.</item>
+    </string-array>
+    <string-array name="wrapped_shinies_mid">
+        <item>Brillas un poco.</item>
+        <item>Nada mal para no hacer trampas.</item>
+        <item>La suerte te mira de reojo.</item>
+    </string-array>
+    <string-array name="wrapped_shinies_high">
+        <item>¿Has hecho un pacto con alguien?</item>
+        <item>Esto es brillar y lo demás es tontería.</item>
+        <item>El resto de jugadores te odia.</item>
+    </string-array>
+    <string-array name="wrapped_rarest_low">
+        <item>Bueno… es lo que hay.</item>
+        <item>Raro, raro, no es, pero te quiere.</item>
+        <item>Algún día saldrá algo gordo.</item>
+    </string-array>
+    <string-array name="wrapped_rarest_mid">
+        <item>Esto no le sale a cualquiera.</item>
+        <item>Lo enseñas y la gente pregunta.</item>
+        <item>Un buen golpe de suerte.</item>
+    </string-array>
+    <string-array name="wrapped_rarest_high">
+        <item>Legendario. Ni más ni menos.</item>
+        <item>Esto no te sale ni en sueños… ah, que sí.</item>
+        <item>Ponlo en un cuadro.</item>
+    </string-array>
+    <string-array name="wrapped_obsession_low">
+        <item>Obsesión suave, de momento.</item>
+        <item>Te gusta {s}, se nota.</item>
+        <item>Empezó como un juego…</item>
+    </string-array>
+    <string-array name="wrapped_obsession_mid">
+        <item>{n} {s}. ¿Está todo bien en casa?</item>
+        <item>Ya le pones nombre a cada uno, ¿no?</item>
+        <item>Esto ya es una relación.</item>
+    </string-array>
+    <string-array name="wrapped_obsession_high">
+        <item>{n} {s}. Necesitas ayuda.</item>
+        <item>Tienes un problema y se llama {s}.</item>
+        <item>Podrías montar una granja.</item>
+    </string-array>
+    <string-array name="wrapped_hours_low">
+        <item>Ese móvil necesita más descanso.</item>
+        <item>Suelta el móvil, que no muerde.</item>
+        <item>El Glyph se aburre.</item>
+    </string-array>
+    <string-array name="wrapped_hours_mid">
+        <item>Tu tiempo de pantalla te lo agradece.</item>
+        <item>Desconectar también es jugar.</item>
+        <item>Nivel zen: intermedio.</item>
+    </string-array>
+    <string-array name="wrapped_hours_high">
+        <item>Monje tibetano desbloqueado.</item>
+        <item>Tu móvil descansa más que tú.</item>
+        <item>Desintoxicación digital nivel experto.</item>
+    </string-array>
+    <string-array name="wrapped_streak_low">
+        <item>La constancia no es lo tuyo, ¿eh?</item>
+        <item>Hay que darle más caña.</item>
+        <item>Corta pero intensa.</item>
+    </string-array>
+    <string-array name="wrapped_streak_mid">
+        <item>Disciplina de gimnasio.</item>
+        <item>{n} días sin fallar. Respeto.</item>
+        <item>Eso es compromiso.</item>
+    </string-array>
+    <string-array name="wrapped_streak_high">
+        <item>Esto ya es una religión.</item>
+        <item>Ni el gimnasio te ve tanto.</item>
+        <item>Imparable.</item>
+    </string-array>
+    <string-array name="wrapped_companion_low">
+        <item>Os estáis conociendo.</item>
+        <item>Una amistad que empieza.</item>
+        <item>Primera cita.</item>
+    </string-array>
+    <string-array name="wrapped_companion_mid">
+        <item>Inseparables.</item>
+        <item>Más tiempo que con tus amigos.</item>
+        <item>Esto es amor.</item>
+    </string-array>
+    <string-array name="wrapped_companion_high">
+        <item>Ya sois familia.</item>
+        <item>{s} sabe todos tus secretos.</item>
+        <item>{s} pide la custodia.</item>
+    </string-array>
+    <string-array name="wrapped_team_low">
+        <item>Un equipo en rodaje.</item>
+        <item>Todavía os estáis aprendiendo los nombres.</item>
+        <item>Hay futuro.</item>
+    </string-array>
+    <string-array name="wrapped_team_mid">
+        <item>Equipazo.</item>
+        <item>Se entienden sin hablar.</item>
+        <item>La alineación titular.</item>
+    </string-array>
+    <string-array name="wrapped_team_high">
+        <item>Equipo de leyenda.</item>
+        <item>Nadie toca a este equipo.</item>
+        <item>{n} horas juntos. Ni los Beatles.</item>
+    </string-array>
+    <string-array name="wrapped_released_low">
+        <item>Corazón de oro.</item>
+        <item>Te cuesta soltar, ¿eh?</item>
+        <item>Casi un santo.</item>
+    </string-array>
+    <string-array name="wrapped_released_mid">
+        <item>Sin remordimientos.</item>
+        <item>Ellos no te olvidan.</item>
+        <item>Por los caramelos, claro.</item>
+    </string-array>
+    <string-array name="wrapped_released_high">
+        <item>Frío como el hielo.</item>
+        <item>Sin pestañear.</item>
+        <item>Tu PC es una puerta giratoria.</item>
+    </string-array>
+</resources>

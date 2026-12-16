@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wrapped_empty">まだ記録がありません。スマホを伏せて、また後で来てね。</string>
+    <string name="wrapped_close">閉じる</string>
+    <string name="wrapped_save">画像を保存</string>
+    <string name="wrapped_saved">ギャラリーに保存しました</string>
+    <string name="wrapped_save_failed">保存できませんでした</string>
+    <string name="wrapped_summary_title">%1$d年のまとめ</string>
+    <string name="wrapped_footer">  GLYPH CATCH WRAPPED %1$d</string>
+    <string name="wrapped_since_december">12月から</string>
+    <string name="wrapped_first_shiny">最初：%1$s（%2$s）</string>
+    <string name="wrapped_hours_value">%1$d時間</string>
+    <string name="wrapped_days_value">%1$d日</string>
+
+    <string name="wrapped_label_catches">捕まえた数</string>
+    <string name="wrapped_label_collection">図鑑</string>
+    <string name="wrapped_label_shinies">色違い</string>
+    <string name="wrapped_label_rarest">いちばんレア</string>
+    <string name="wrapped_label_obsession">いちばん夢中</string>
+    <string name="wrapped_label_hours">伏せていた時間</string>
+    <string name="wrapped_label_streak">連続記録</string>
+    <string name="wrapped_label_companion">相棒</string>
+    <string name="wrapped_label_team">チーム</string>
+    <string name="wrapped_label_released">逃がした数</string>
+
+    <string name="wrapped_summary_catches">捕獲数</string>
+    <string name="wrapped_summary_collection">図鑑</string>
+    <string name="wrapped_summary_shinies">色違い</string>
+    <string name="wrapped_summary_obsession">夢中</string>
+    <string name="wrapped_summary_hours">伏せ時間</string>
+    <string name="wrapped_summary_streak">連続</string>
+    <string name="wrapped_summary_companion">相棒</string>
+    <string name="wrapped_summary_released">逃がした数</string>
+
+    <string-array name="wrapped_rarity_names">
+        <item>コモン</item>
+        <item>アンコモン</item>
+        <item>レア</item>
+        <item>とてもレア</item>
+        <item>伝説</item>
+    </string-array>
+</resources>

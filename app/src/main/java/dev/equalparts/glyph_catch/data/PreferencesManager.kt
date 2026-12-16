@@ -896,7 +896,7 @@ class PreferencesManager(context: Context) {
         }
     }.distinctUntilChanged()
 
-    fun hasValidWeatherConfig(): Boolean = weatherLatitude != 0f && weatherLongitude != 0f
+    fun hasValidWeatherConfig(): Boolean = weatherLatitude != 0f || weatherLongitude != 0f
 
     fun getWeatherConfig(): WeatherConfig = WeatherConfig(
         useLiveWeather = useLiveWeather,

@@ -117,4 +117,11 @@ class PokemonSearchTest {
         assertEquals(PokemonSearch.normalize("electrico"), PokemonSearch.normalize("Eléctrico"))
         assertEquals("oeuf", PokemonSearch.normalize("Œuf"))
     }
+
+    @Test
+    fun `overflowing numbers and ranges do not crash search`() {
+        assertEquals(emptySet<Int>(), dex("99999999999"))
+        assertEquals(emptySet<Int>(), dex("99999999999-"))
+        assertEquals(emptySet<Int>(), dex("1-99999999999"))
+    }
 }

@@ -106,6 +106,10 @@ fun CaughtPokemonDetailScreen(
     val ids = remember(pokemonId) { PokemonBrowse.ids.takeIf { pokemonId in it } ?: listOf(pokemonId) }
     val pager = rememberPagerState(initialPage = ids.indexOf(pokemonId).coerceAtLeast(0)) { ids.size }
     val scope = rememberCoroutineScope()
+    // Shared across pager pages so toggling team/companion on one page doesn't leave neighbors stale
+    var team by remember { mutableStateOf(preferencesManager.team) }
+    var companionId by remember { mutableStateOf(preferencesManager.companionId) }
+    var idleDisplay by remember { mutableStateOf(preferencesManager.glyphIdleDisplay) }
 
     AppScaffoldWithTopBar(
         title = if (ids.size > 1) {
@@ -132,6 +136,17 @@ fun CaughtPokemonDetailScreen(
                 db = db,
                 pokemonDao = pokemonDao,
                 preferencesManager = preferencesManager,
+                team = team,
+                onTeamChange = {
+                    preferencesManager.team = it
+                    team = preferencesManager.team
+                },
+                companionId = companionId,
+                idleDisplay = idleDisplay,
+                onCompanionRefresh = {
+                    companionId = preferencesManager.companionId
+                    idleDisplay = preferencesManager.glyphIdleDisplay
+                },
                 onRelease = { pokemon ->
                     scope.launch {
                         releasePokemon(db, preferencesManager, listOf(pokemon.id))
@@ -171,6 +186,11 @@ private fun CaughtPokemonDetailContent(
     db: PokemonDatabase,
     pokemonDao: PokemonDao,
     preferencesManager: PreferencesManager,
+    team: List<String>,
+    onTeamChange: (List<String>) -> Unit,
+    companionId: String?,
+    idleDisplay: String,
+    onCompanionRefresh: () -> Unit,
     onRelease: (CaughtPokemon) -> Unit,
     onOpenPokedex: (Int) -> Unit
 ) {
@@ -196,10 +216,7 @@ private fun CaughtPokemonDetailContent(
 
             // Training, team and the Glyph Matrix: filled when it's on
             val context = LocalContext.current
-            var team by remember { mutableStateOf(preferencesManager.team) }
             val inTeam = pokemon.id in team
-            var companionId by remember { mutableStateOf(preferencesManager.companionId) }
-            var idleDisplay by remember { mutableStateOf(preferencesManager.glyphIdleDisplay) }
             // Without a companion picked, the matrix shows the training partner
             val isCompanion = companionId == pokemon.id ||
                 (companionId == null && pokemon.isTraining && idleDisplay == PreferencesManager.IDLE_COMPANION)
@@ -233,8 +250,7 @@ private fun CaughtPokemonDetailContent(
                     enabled = inTeam || team.size < PreferencesManager.TEAM_SIZE,
                     modifier = Modifier.weight(1f)
                 ) {
-                    preferencesManager.team = if (inTeam) team - pokemon.id else team + pokemon.id
-                    team = preferencesManager.team
+                    onTeamChange(if (inTeam) team - pokemon.id else team + pokemon.id)
                 }
                 // No Pokémon fits the (4a) Pro's small matrix, so there's no companion to show there
                 if (!GlyphDevice.isPhone4aPro) {
@@ -262,8 +278,7 @@ private fun CaughtPokemonDetailContent(
                             preferencesManager.companionId = pokemon.id
                             preferencesManager.glyphIdleDisplay = PreferencesManager.IDLE_COMPANION
                         }
-                        companionId = preferencesManager.companionId
-                        idleDisplay = preferencesManager.glyphIdleDisplay
+                        onCompanionRefresh()
                     }
                 }
             }

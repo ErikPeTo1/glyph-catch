@@ -61,7 +61,6 @@ import dev.equalparts.glyph_catch.gameplay.PersistentSpawn
 import dev.equalparts.glyph_catch.gameplay.spawner.LURE_POOLS
 import dev.equalparts.glyph_catch.gameplay.spawner.SPIRITOMB_POOL
 import dev.equalparts.glyph_catch.ndotFontFamily
-import dev.equalparts.glyph_catch.screens.professor.GiftBubble
 import dev.equalparts.glyph_catch.screens.professor.ownedItems
 import dev.equalparts.glyph_catch.util.EventHelpers
 import dev.equalparts.glyph_catch.util.rememberActiveItemStatus
@@ -77,7 +76,9 @@ fun InventoryItemContent(
     item: Item,
     quantity: Int,
     preferencesManager: PreferencesManager,
-    onSelectPokemonClick: (Item) -> Unit
+    onSelectPokemonClick: (Item) -> Unit,
+    onSummoningChange: (Boolean) -> Unit = {},
+    onSummoned: (CaughtPokemon) -> Unit = {}
 ) {
     val name = stringResource(item.nameRes())
     val description = itemDescription(item)
@@ -125,7 +126,13 @@ fun InventoryItemContent(
         item.isFossil || item == Item.MAX_REVIVE || item == Item.REVIVE -> Unit
         // Heart Scales pay the Collector, and Howard takes the Gems, both in the Pokégear
         item == Item.HEART_SCALE || item.isGem -> Unit
-        item == Item.ODD_KEYSTONE -> OddKeystoneActions(db, preferencesManager, quantity)
+        item == Item.ODD_KEYSTONE -> OddKeystoneActions(
+            db,
+            preferencesManager,
+            quantity,
+            onSummoningChange = onSummoningChange,
+            onSummoned = onSummoned
+        )
         else -> UseOnPokemonButton(
             stringResource(
                 if (item.isHoldable) R.string.held_give_bag_button else R.string.inventory_item_use_on_pokemon_button,
@@ -307,12 +314,17 @@ private fun RepelToggleCard(preferencesManager: PreferencesManager) {
 }
 
 @Composable
-private fun OddKeystoneActions(db: PokemonDatabase, preferences: PreferencesManager, quantity: Int) {
+private fun OddKeystoneActions(
+    db: PokemonDatabase,
+    preferences: PreferencesManager,
+    quantity: Int,
+    onSummoningChange: (Boolean) -> Unit,
+    onSummoned: (CaughtPokemon) -> Unit
+) {
     val scope = rememberCoroutineScope()
     // Only a Spiritomb from before this update can still be waiting for the Glyph Matrix
     val pending = remember { preferences.spiritombPending }
     var busy by remember { mutableStateOf(false) }
-    var summoned by remember { mutableStateOf<CaughtPokemon?>(null) }
     Text(
         text = if (pending) {
             stringResource(R.string.odd_keystone_pending)
@@ -330,6 +342,7 @@ private fun OddKeystoneActions(db: PokemonDatabase, preferences: PreferencesMana
     Button(
         onClick = {
             busy = true
+            onSummoningChange(true)
             // Handed over here, like Ada's fossils, so a shiny hunt doesn't wait on the Glyph Matrix.
             // Outside the screen's scope: leaving the Bag right away can't lose the stones or Spiritomb.
             // Spiritomb first, then the stones: if the app dies in between, the worst case is a free one
@@ -353,8 +366,10 @@ private fun OddKeystoneActions(db: PokemonDatabase, preferences: PreferencesMana
                 }
             }
             scope.launch {
-                summoned = summoning.await()
+                val caught = summoning.await()
+                onSummoned(caught)
                 busy = false
+                onSummoningChange(false)
             }
         },
         enabled = !pending && !busy && quantity >= ODD_KEYSTONES_FOR_SPIRITOMB,
@@ -362,7 +377,6 @@ private fun OddKeystoneActions(db: PokemonDatabase, preferences: PreferencesMana
     ) {
         Text(stringResource(R.string.odd_keystone_summon, ODD_KEYSTONES_FOR_SPIRITOMB))
     }
-    summoned?.let { GiftBubble(it) { summoned = null } }
 }
 
 @Composable

@@ -40,6 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -801,17 +802,19 @@ private fun EvolutionNotificationOverlay(notification: EvolutionNotification, on
     val context = LocalContext.current
     val previousSpecies = Pokemon[notification.previousSpeciesId]
     val newSpecies = Pokemon[notification.newSpeciesId]
-    val dismissState = rememberSwipeToDismissBoxState(
-        positionalThreshold = { distance -> distance * 0.25f },
-        confirmValueChange = { value ->
-            if (value != SwipeToDismissBoxValue.Settled) {
-                onDismiss()
-                true
-            } else {
-                false
+    val dismissState = key(notification) {
+        rememberSwipeToDismissBoxState(
+            positionalThreshold = { distance -> distance * 0.25f },
+            confirmValueChange = { value ->
+                if (value != SwipeToDismissBoxValue.Settled) {
+                    onDismiss()
+                    true
+                } else {
+                    false
+                }
             }
-        }
-    )
+        )
+    }
 
     Box(
         modifier = Modifier

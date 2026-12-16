@@ -291,9 +291,15 @@ private fun PokemonFilterChips(
         selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary
     )
     val invertedColors = FilterChipDefaults.filterChipColors(
-        selectedContainerColor = MaterialTheme.colorScheme.error,
-        selectedLabelColor = MaterialTheme.colorScheme.onError,
-        selectedLeadingIconColor = MaterialTheme.colorScheme.onError
+        selectedContainerColor = MaterialTheme.colorScheme.surface,
+        selectedLabelColor = MaterialTheme.colorScheme.primary,
+        selectedLeadingIconColor = MaterialTheme.colorScheme.primary
+    )
+    val invertedBorder = FilterChipDefaults.filterChipBorder(
+        enabled = true,
+        selected = true,
+        selectedBorderColor = MaterialTheme.colorScheme.primary,
+        selectedBorderWidth = AppSizes.strokeWidthThin
     )
     val onState = stringResource(R.string.filter_state_on)
     val invertedState = stringResource(R.string.filter_state_inverted)
@@ -359,6 +365,14 @@ private fun PokemonFilterChips(
                                     }
                                 },
                                 colors = if (filter.mode == FilterMode.INVERTED) invertedColors else chipColors,
+                                border = if (filter.mode == FilterMode.INVERTED) {
+                                    invertedBorder
+                                } else {
+                                    FilterChipDefaults.filterChipBorder(
+                                        enabled = true,
+                                        selected = filter.mode != FilterMode.OFF
+                                    )
+                                },
                                 modifier = Modifier.semantics {
                                     when (filter.mode) {
                                         FilterMode.ON -> stateDescription = onState

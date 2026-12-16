@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -57,6 +58,7 @@ import dev.equalparts.glyph_catch.data.PokemonDatabase
 import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.Wrapped
 import dev.equalparts.glyph_catch.data.WrappedCard
+import dev.equalparts.glyph_catch.data.WrappedCardKind
 import dev.equalparts.glyph_catch.ndotFontFamily
 import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
@@ -78,6 +80,7 @@ fun WrappedDialog(onDismiss: () -> Unit) {
         val cards by produceState<List<WrappedCard>?>(null) {
             value = withContext(Dispatchers.IO) {
                 Wrapped.cards(
+                    context,
                     PokemonDatabase.getInstance(context),
                     PreferencesManager(context),
                     year,
@@ -89,24 +92,33 @@ fun WrappedDialog(onDismiss: () -> Unit) {
             val list = cards
             when {
                 list == null -> Unit
-                list.isEmpty() -> Text(
-                    "Nada que enseñar todavía. Pon el móvil boca abajo y vuelve.",
-                    color = CatchColors.White,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.align(Alignment.Center).padding(32.dp)
-                )
-                else -> WrappedStories(list + summaryCard(list, year), year, onDismiss)
+                list.isEmpty() -> Column(
+                    modifier = Modifier.align(Alignment.Center).padding(32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(24.dp)
+                ) {
+                    Text(
+                        stringResource(R.string.wrapped_empty),
+                        color = CatchColors.White,
+                        textAlign = TextAlign.Center
+                    )
+                    TextButton(onClick = onDismiss) {
+                        Text(stringResource(R.string.wrapped_close), color = CatchColors.LightGray)
+                    }
+                }
+                else -> WrappedStories(list + summaryCard(context, list, year), year, onDismiss)
             }
         }
     }
 }
 
-private fun summaryCard(cards: List<WrappedCard>, year: Int) = WrappedCard(
-    label = "MI $year",
+private fun summaryCard(context: Context, cards: List<WrappedCard>, year: Int) = WrappedCard(
+    label = context.getString(R.string.wrapped_summary_title, year),
     value = "",
     phrase = cards.mapNotNull { it.summary }.joinToString("\n") { (k, v) -> "$k  ·  $v" },
-    sprites = cards.firstOrNull { it.label == "TU COLEGA" }?.sprites
-        ?: cards.firstOrNull { it.label == "TU OBSESIÓN" }?.sprites.orEmpty()
+    sprites = cards.firstOrNull { it.kind == WrappedCardKind.COMPANION }?.sprites
+        ?: cards.firstOrNull { it.kind == WrappedCardKind.OBSESSION }?.sprites.orEmpty(),
+    kind = WrappedCardKind.SUMMARY
 )
 
 @Composable
@@ -155,7 +167,9 @@ private fun WrappedStories(cards: List<WrappedCard>, year: Int, onDismiss: () ->
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(onClick = onDismiss) { Text("Cerrar", color = CatchColors.LightGray) }
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.wrapped_close), color = CatchColors.LightGray)
+            }
             Button(
                 onClick = {
                     scope.launch {
@@ -165,13 +179,13 @@ private fun WrappedStories(cards: List<WrappedCard>, year: Int, onDismiss: () ->
                         }
                         Toast.makeText(
                             context,
-                            if (saved) "Guardada en Galería" else "No se pudo guardar",
+                            context.getString(if (saved) R.string.wrapped_saved else R.string.wrapped_save_failed),
                             Toast.LENGTH_SHORT
                         ).show()
                     }
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = CatchColors.Red, contentColor = CatchColors.White)
-            ) { Text("Guardar imagen") }
+            ) { Text(stringResource(R.string.wrapped_save)) }
         }
     }
 }
@@ -225,7 +239,7 @@ private fun CardContent(card: WrappedCard, year: Int) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(8.dp).clip(RoundedCornerShape(4.dp)).background(CatchColors.Red))
             Text(
-                "  GLYPH CATCH WRAPPED $year",
+                stringResource(R.string.wrapped_footer, year),
                 color = CatchColors.White,
                 fontFamily = ndotFontFamily,
                 fontSize = 14.sp

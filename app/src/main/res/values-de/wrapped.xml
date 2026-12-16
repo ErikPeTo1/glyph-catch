@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wrapped_empty">Noch nichts zu zeigen. Leg das Handy umgedreht hin und schau später wieder vorbei.</string>
+    <string name="wrapped_close">Schließen</string>
+    <string name="wrapped_save">Bild speichern</string>
+    <string name="wrapped_saved">In Galerie gespeichert</string>
+    <string name="wrapped_save_failed">Speichern fehlgeschlagen</string>
+    <string name="wrapped_summary_title">MEIN %1$d</string>
+    <string name="wrapped_footer">  GLYPH CATCH WRAPPED %1$d</string>
+    <string name="wrapped_since_december">seit Dezember</string>
+    <string name="wrapped_first_shiny">Erstes: %1$s, %2$s</string>
+    <string name="wrapped_hours_value">%1$d h</string>
+    <string name="wrapped_days_value">%1$d Tage</string>
+
+    <string name="wrapped_label_catches">FÄNGE</string>
+    <string name="wrapped_label_collection">SAMMLUNG</string>
+    <string name="wrapped_label_shinies">SHINIES</string>
+    <string name="wrapped_label_rarest">AM SELTENSTEN</string>
+    <string name="wrapped_label_obsession">DEINE OBSESSION</string>
+    <string name="wrapped_label_hours">UMGEDREHT</string>
+    <string name="wrapped_label_streak">SERIE</string>
+    <string name="wrapped_label_companion">DEIN PARTNER</string>
+    <string name="wrapped_label_team">DEIN TEAM</string>
+    <string name="wrapped_label_released">FREIGELASSEN</string>
+
+    <string name="wrapped_summary_catches">Fänge</string>
+    <string name="wrapped_summary_collection">Sammlung</string>
+    <string name="wrapped_summary_shinies">Shinies</string>
+    <string name="wrapped_summary_obsession">Obsession</string>
+    <string name="wrapped_summary_hours">Umgedreht</string>
+    <string name="wrapped_summary_streak">Serie</string>
+    <string name="wrapped_summary_companion">Partner</string>
+    <string name="wrapped_summary_released">Freigelassen</string>
+
+    <string-array name="wrapped_rarity_names">
+        <item>Häufig</item>
+        <item>Ungewöhnlich</item>
+        <item>Selten</item>
+        <item>Sehr selten</item>
+        <item>Legendär</item>
+    </string-array>
+</resources>
