@@ -18,7 +18,9 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -44,9 +46,10 @@ import dev.equalparts.glyph_catch.AppCard
 import dev.equalparts.glyph_catch.AppEmptyState
 import dev.equalparts.glyph_catch.AppScreenHeader
 import dev.equalparts.glyph_catch.AppSizes
-import dev.equalparts.glyph_catch.CatchColors
 import dev.equalparts.glyph_catch.PokedexSpriteCircle
 import dev.equalparts.glyph_catch.R
+import dev.equalparts.glyph_catch.ScenicCardBackdrop
+import dev.equalparts.glyph_catch.ScenicForegroundSprite
 import dev.equalparts.glyph_catch.components.PokemonFilterSearchField
 import dev.equalparts.glyph_catch.components.PokemonSearch
 import dev.equalparts.glyph_catch.data.Pokemon
@@ -58,12 +61,15 @@ import dev.equalparts.glyph_catch.data.Rumor
 import dev.equalparts.glyph_catch.data.Rumors
 import dev.equalparts.glyph_catch.data.displayName
 import dev.equalparts.glyph_catch.ndotFontFamily
+import dev.equalparts.glyph_catch.rememberScenicBackdrop
 import dev.equalparts.glyph_catch.screens.professor.ownedItems
+import dev.equalparts.glyph_catch.util.PokemonSpriteUtils
 
 private data class PokedexScreenState(
     val region: PokedexRegion,
     val caughtSpeciesIds: Set<Int>,
-    val shinySpeciesIds: Set<Int>
+    val shinySpeciesIds: Set<Int>,
+    val maxedSpeciesIds: Set<Int> = emptySet()
 ) {
     val progress: Int get() = caughtSpeciesIds.count { it in region.range }
     val shinyProgress: Int get() = shinySpeciesIds.count { it in region.range }
@@ -83,15 +89,20 @@ fun PokedexScreen(db: PokemonDatabase, onPokemonClick: (Int) -> Unit = {}) {
     var region by rememberSaveable { mutableStateOf(PokedexRegion.ALL) }
     var query by rememberSaveable { mutableStateOf("") }
     var undiscovered by rememberSaveable { mutableStateOf(false) }
-    val caughtSpeciesIds by db.pokemonDao().watchCaughtSpeciesIds().collectAsStateWithLifecycle(emptyList())
+    val caughtSpeciesIds by remember(db) { db.pokemonDao().watchCaughtSpeciesIds() }
+        .collectAsStateWithLifecycle(emptyList())
     val caughtSpeciesSet = remember(caughtSpeciesIds) {
         caughtSpeciesIds.toSet()
     }
 
-    val shinySpeciesIds by db.pokemonDao().watchShinySpeciesIds().collectAsStateWithLifecycle(emptyList())
+    val shinySpeciesIds by remember(db) { db.pokemonDao().watchShinySpeciesIds() }
+        .collectAsStateWithLifecycle(emptyList())
     val shinySpeciesSet = remember(shinySpeciesIds) { shinySpeciesIds.toSet() }
+    val maxedSpeciesIds by remember(db) { db.pokemonDao().watchMaxedSpeciesIds() }
+        .collectAsStateWithLifecycle(emptyList())
+    val maxedSpeciesSet = remember(maxedSpeciesIds) { maxedSpeciesIds.toSet() }
     // Rumors already heard, by species: each counts from when its region opened
-    val inventory by db.inventoryDao().watchAllItems().collectAsStateWithLifecycle(emptyList())
+    val inventory by remember(db) { db.inventoryDao().watchAllItems() }.collectAsStateWithLifecycle(emptyList())
     val context = LocalContext.current
     val rumors = remember(inventory, caughtSpeciesIds) {
         val path = PreferencesManager(context).regionPath(inventory.ownedItems())
@@ -100,7 +111,12 @@ fun PokedexScreen(db: PokemonDatabase, onPokemonClick: (Int) -> Unit = {}) {
     }
     var openRumor by remember { mutableStateOf<Rumor?>(null) }
     val state =
-        PokedexScreenState(region = region, caughtSpeciesIds = caughtSpeciesSet, shinySpeciesIds = shinySpeciesSet)
+        PokedexScreenState(
+            region = region,
+            caughtSpeciesIds = caughtSpeciesSet,
+            shinySpeciesIds = shinySpeciesSet,
+            maxedSpeciesIds = maxedSpeciesSet
+        )
 
     Column(
         modifier = Modifier
@@ -214,6 +230,7 @@ private fun PokedexGrid(
                 species = species,
                 caught = caught,
                 shinyCaught = pokemonId in state.shinySpeciesIds,
+                maxed = pokemonId in state.maxedSpeciesIds,
                 showShiny = showShiny,
                 rumored = rumor != null,
                 onClick = when {
@@ -236,6 +253,7 @@ private fun PokedexEntryCard(
     species: PokemonSpecies,
     caught: Boolean,
     shinyCaught: Boolean,
+    maxed: Boolean,
     showShiny: Boolean,
     rumored: Boolean,
     onClick: (() -> Unit)?
@@ -244,6 +262,68 @@ private fun PokedexEntryCard(
         Modifier.clickable { onClick() }
     } else {
         Modifier
+    }
+
+    val backdropRes = rememberScenicBackdrop(pokemonId, unlocked = caught && !rumored && maxed)
+    if (backdropRes != 0) {
+        val shinyActive = showShiny && shinyCaught
+        Card(
+            modifier = Modifier
+                .aspectRatio(0.85f)
+                .then(clickModifier),
+            shape = RoundedCornerShape(AppSizes.cardCornerRadius)
+        ) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                ScenicCardBackdrop(backdropRes = backdropRes, modifier = Modifier.fillMaxSize())
+                if (shinyCaught) {
+                    Text(
+                        text = "✨",
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(AppSizes.spacingExtraSmall)
+                    )
+                }
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(AppSizes.spacingExtraSmall),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    ScenicForegroundSprite(
+                        pokemonId = pokemonId,
+                        pokemonName = species.displayName,
+                        posture = PokemonSpriteUtils.getCardPosture(pokemonId),
+                        shiny = shinyActive,
+                        modifier = Modifier
+                            .fillMaxWidth(0.76f)
+                            .aspectRatio(1f)
+                    )
+                    Spacer(modifier = Modifier.height(AppSizes.spacingMicro))
+                    val fontSize = when {
+                        species.displayName.length >= 10 -> MaterialTheme.typography.labelMedium.fontSize
+                        else -> MaterialTheme.typography.labelLarge.fontSize
+                    }
+                    Text(
+                        text = species.displayName,
+                        fontFamily = ndotFontFamily,
+                        fontSize = fontSize,
+                        color = Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Text(
+                        text = stringResource(R.string.pokedex_entry_number, pokemonId),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Color.White.copy(alpha = 0.82f)
+                    )
+                }
+            }
+        }
+        return
     }
 
     AppCard(
@@ -262,11 +342,11 @@ private fun PokedexEntryCard(
             verticalArrangement = Arrangement.Center
         ) {
             val circle = Modifier
-                .fillMaxWidth(0.65f)
+                .fillMaxWidth(0.76f)
                 .aspectRatio(1f)
             if (rumored) {
                 Box(
-                    modifier = circle.clip(CircleShape).background(CatchColors.MediumGray),
+                    modifier = circle.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -274,7 +354,7 @@ private fun PokedexEntryCard(
                         text = "?",
                         fontFamily = ndotFontFamily,
                         style = MaterialTheme.typography.headlineMedium,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             } else {

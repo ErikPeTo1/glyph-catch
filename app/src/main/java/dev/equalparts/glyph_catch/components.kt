@@ -1,7 +1,10 @@
 package dev.equalparts.glyph_catch
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,8 +34,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
@@ -51,6 +58,7 @@ import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.nameRes
 import dev.equalparts.glyph_catch.data.usesFemaleSprite
 import dev.equalparts.glyph_catch.gameplay.LevelCalculator
+import dev.equalparts.glyph_catch.util.CardPosture
 import dev.equalparts.glyph_catch.util.ItemSpriteUtils
 import dev.equalparts.glyph_catch.util.PokemonSpriteUtils
 
@@ -145,6 +153,20 @@ fun AppCard(
 }
 
 @Composable
+private fun spriteCircleStyle(isGlyphMode: Boolean, caught: Boolean = true): Pair<Color, Color?> {
+    val dark = isSystemInDarkTheme()
+    if (!caught) {
+        return if (dark) CatchColors.MediumGray to null else LIGHT_UNCAUGHT_BG to LIGHT_UNCAUGHT_BORDER
+    }
+    return if (dark || isGlyphMode) CatchColors.Black to null else LIGHT_SPRITE_BG to LIGHT_SPRITE_BORDER
+}
+
+private val LIGHT_SPRITE_BG = Color(0xFFF0F0F0)
+private val LIGHT_SPRITE_BORDER = Color(0xFFE0E0E0)
+private val LIGHT_UNCAUGHT_BG = Color(0xFFE4E4E4)
+private val LIGHT_UNCAUGHT_BORDER = Color(0xFFD6D6D6)
+
+@Composable
 fun PokedexSpriteCircle(
     modifier: Modifier = Modifier,
     pokemonId: Int,
@@ -154,12 +176,10 @@ fun PokedexSpriteCircle(
     shinyCaught: Boolean = false,
     showShiny: Boolean = false
 ) {
-    val background = if (caught) CatchColors.Black else CatchColors.MediumGray
     PokemonSpriteCircle(
         modifier = modifier,
         pokemonId = pokemonId,
         pokemonName = pokemonName,
-        backgroundColor = background,
         showSprite = caught,
         size = size,
         shiny = showShiny && shinyCaught,
@@ -172,26 +192,36 @@ fun ItemGlyphCircle(
     item: Item,
     contentDescription: String,
     modifier: Modifier = Modifier,
-    backgroundColor: Color = CatchColors.Black,
+    backgroundColor: Color? = null,
     size: Dp? = AppSizes.pokemonImageSize
 ) {
+    val context = LocalContext.current
+    val resourceId = remember(item, context) {
+        ItemSpriteUtils.getMatrixResourceId(context, item)
+    }
+    val colorResourceId = remember(item, context) {
+        ItemSpriteUtils.getColorResourceId(context, item)
+    }
+    val color = LocalColorSprites.current
+    val usesColorOrGray = (color || !LocalGlyphSprites.current) && colorResourceId != 0
+    val (adaptiveBg, borderColor) = spriteCircleStyle(isGlyphMode = !usesColorOrGray)
+    val circleBg = backgroundColor ?: adaptiveBg
+
     Box(
         modifier = modifier
             .then(if (size != null) Modifier.size(size) else Modifier)
             .clip(CircleShape)
-            .background(backgroundColor),
+            .background(circleBg)
+            .then(
+                if (backgroundColor == null && borderColor != null) {
+                    Modifier.border(1.dp, borderColor, CircleShape)
+                } else {
+                    Modifier
+                }
+            ),
         contentAlignment = Alignment.Center
     ) {
-        val context = LocalContext.current
-        val resourceId = remember(item, context) {
-            ItemSpriteUtils.getMatrixResourceId(context, item)
-        }
-        val colorResourceId = remember(item, context) {
-            ItemSpriteUtils.getColorResourceId(context, item)
-        }
-
-        val color = LocalColorSprites.current
-        if ((color || !LocalGlyphSprites.current) && colorResourceId != 0) {
+        if (usesColorOrGray) {
             Image(
                 bitmap = ImageBitmap.imageResource(colorResourceId),
                 contentDescription = contentDescription,
@@ -252,14 +282,122 @@ val LocalColorSprites = compositionLocalOf { false }
 /** Without color, whether sprites are the Glyph Matrix dots (true) or plain black and white. */
 val LocalGlyphSprites = compositionLocalOf { true }
 
+/** A shiny's name is written in this gold instead of a ✨. */
+val ShinyGold = Color(0xFFE0B030)
+
+/** Hidden setting: show scenic habitat backdrops behind iconic Pokémon cards. */
+val LocalScenicCards = compositionLocalOf { true }
+
 private val GrayFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+private val MutedBackdropFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.76f) })
+
+/** The scenic backdrop for [pokemonId] once [unlocked] (level 100), or 0 if locked / disabled / Glyph mode / no art. */
+@Composable
+fun rememberScenicBackdrop(pokemonId: Int, unlocked: Boolean): Int {
+    if (!unlocked || !LocalScenicCards.current) return 0
+    if (!LocalColorSprites.current && LocalGlyphSprites.current) return 0
+    val context = LocalContext.current
+    return remember(pokemonId, context) { PokemonSpriteUtils.getCardBackdropResourceId(context, pokemonId) }
+}
+
+/**
+ * Full-bleed scenic pixel-art habitat kept slightly calmer in contrast so the real Gen 5 sprite
+ * in front pops cleanly, with a bottom scrim for crisp white labels.
+ */
+@Composable
+fun ScenicCardBackdrop(@androidx.annotation.DrawableRes backdropRes: Int, modifier: Modifier = Modifier) {
+    val colorSprites = LocalColorSprites.current
+    Box(modifier = modifier) {
+        Image(
+            bitmap = ImageBitmap.imageResource(backdropRes),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            filterQuality = FilterQuality.Medium,
+            colorFilter = if (colorSprites) MutedBackdropFilter else GrayFilter,
+            modifier = Modifier.fillMaxSize()
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0f to Color.Black.copy(alpha = 0.14f),
+                        0.56f to Color.Black.copy(alpha = 0.16f),
+                        0.82f to Color.Black.copy(alpha = 0.55f),
+                        1f to Color.Black.copy(alpha = 0.8f)
+                    )
+                )
+        )
+    }
+}
+
+/**
+ * Crisp foreground Gen 5 sprite lifted cleanly off a [ScenicCardBackdrop], anchored by [posture]:
+ * grounded Pokémon stand on a soft elliptical contact shadow; flying/floating/swimming ones float
+ * over a subtle radial halo.
+ */
+@Composable
+fun ScenicForegroundSprite(
+    pokemonId: Int,
+    pokemonName: String,
+    modifier: Modifier = Modifier,
+    posture: CardPosture = CardPosture.FLOAT,
+    shiny: Boolean = false,
+    form: String? = null,
+    female: Boolean = false
+) {
+    val context = LocalContext.current
+    val colorSprites = LocalColorSprites.current
+    val colorResourceId = remember(pokemonId, shiny, form, female, context) {
+        PokemonSpriteUtils.getColorResourceId(context, pokemonId, shiny, form, female)
+    }
+    val spriteAlignment = when (posture) {
+        CardPosture.GROUND -> Alignment.BottomCenter
+        CardPosture.SKY -> BiasAlignment(0f, -0.2f)
+        CardPosture.FLOAT, CardPosture.WATER -> Alignment.Center
+    }
+    val haloModifier = if (posture == CardPosture.GROUND) {
+        modifier
+    } else {
+        modifier.background(
+            Brush.radialGradient(
+                0f to Color.Black.copy(alpha = 0.42f),
+                0.68f to Color.Black.copy(alpha = 0.14f),
+                1f to Color.Transparent
+            )
+        )
+    }
+    Box(modifier = haloModifier, contentAlignment = spriteAlignment) {
+        if (posture == CardPosture.GROUND) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val shadowW = size.width * 0.68f
+                val shadowH = size.height * 0.16f
+                drawOval(
+                    color = Color.Black.copy(alpha = 0.48f),
+                    topLeft = Offset((size.width - shadowW) / 2f, size.height - shadowH * 0.9f),
+                    size = Size(shadowW, shadowH)
+                )
+            }
+        }
+        if (colorResourceId != 0) {
+            Image(
+                bitmap = ImageBitmap.imageResource(colorResourceId),
+                contentDescription = pokemonName,
+                modifier = Modifier.fillMaxSize(0.88f),
+                contentScale = ContentScale.Fit,
+                filterQuality = FilterQuality.None,
+                colorFilter = if (colorSprites) null else GrayFilter
+            )
+        }
+    }
+}
 
 @Composable
 fun PokemonSpriteCircle(
     modifier: Modifier = Modifier,
     pokemonId: Int,
     pokemonName: String,
-    backgroundColor: Color = CatchColors.Black,
+    backgroundColor: Color? = null,
     showSprite: Boolean = true,
     contentPadding: Dp = AppSizes.spacingTiny,
     size: Dp? = AppSizes.pokemonImageSize,
@@ -293,43 +431,53 @@ fun PokemonSpriteCircle(
 private fun PokemonSpriteCircleContent(
     pokemonId: Int,
     pokemonName: String,
-    backgroundColor: Color,
+    backgroundColor: Color?,
     showSprite: Boolean,
     contentPadding: Dp,
     shiny: Boolean,
     form: String?,
     female: Boolean
 ) {
+    val context = LocalContext.current
+    val colorSprites = LocalColorSprites.current
+    val glyphSprites = LocalGlyphSprites.current
+    val colorResourceId = remember(pokemonId, shiny, form, female, context) {
+        PokemonSpriteUtils.getColorResourceId(context, pokemonId, shiny, form, female)
+    }
+    val resourceId = remember(pokemonId, form, context) {
+        PokemonSpriteUtils.getMatrixResourceId(context, pokemonId, form)
+    }
+    val usesColorOrGray = showSprite && (colorSprites || !glyphSprites) && colorResourceId != 0
+    val usesGlyph = showSprite && !usesColorOrGray && resourceId != 0
+    val (adaptiveBg, borderColor) = spriteCircleStyle(isGlyphMode = usesGlyph, caught = showSprite)
+    val circleBg = backgroundColor ?: adaptiveBg
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .clip(CircleShape)
-            .background(backgroundColor),
+            .background(circleBg)
+            .then(
+                if (backgroundColor == null && borderColor != null) {
+                    Modifier.border(1.dp, borderColor, CircleShape)
+                } else {
+                    Modifier
+                }
+            ),
         contentAlignment = Alignment.Center
     ) {
-        val context = LocalContext.current
-        val colorSprites = LocalColorSprites.current
-        val glyphSprites = LocalGlyphSprites.current
-        val colorResourceId = remember(pokemonId, shiny, form, female, context) {
-            PokemonSpriteUtils.getColorResourceId(context, pokemonId, shiny, form, female)
-        }
-        val resourceId = remember(pokemonId, form, context) {
-            PokemonSpriteUtils.getMatrixResourceId(context, pokemonId, form)
-        }
-
-        if (showSprite && (colorSprites || !glyphSprites) && colorResourceId != 0) {
+        if (usesColorOrGray) {
             Image(
                 bitmap = ImageBitmap.imageResource(colorResourceId),
                 contentDescription = pokemonName,
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(contentPadding)
-                    .padding(AppSizes.spacingSmall),
+                    // Inscribed square (~0.71) plus sprite margin keeps wings/tails inside CircleShape at any size
+                    .fillMaxSize(0.78f),
                 contentScale = ContentScale.Fit,
                 filterQuality = FilterQuality.None,
                 colorFilter = if (colorSprites) null else GrayFilter
             )
-        } else if (showSprite && resourceId != 0) {
+        } else if (usesGlyph) {
             Image(
                 painter = painterResource(resourceId),
                 contentDescription = pokemonName,

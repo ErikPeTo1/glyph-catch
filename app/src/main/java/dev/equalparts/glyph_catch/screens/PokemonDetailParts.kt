@@ -1,6 +1,7 @@
 package dev.equalparts.glyph_catch.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -40,6 +40,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -51,6 +52,8 @@ import dev.equalparts.glyph_catch.PokemonExpChip
 import dev.equalparts.glyph_catch.PokemonLevelChip
 import dev.equalparts.glyph_catch.PokemonTypeChips
 import dev.equalparts.glyph_catch.R
+import dev.equalparts.glyph_catch.ScenicCardBackdrop
+import dev.equalparts.glyph_catch.ShinyGold
 import dev.equalparts.glyph_catch.components.GenderSymbol
 import dev.equalparts.glyph_catch.data.CaughtPokemon
 import dev.equalparts.glyph_catch.data.FriendshipRules
@@ -60,6 +63,8 @@ import dev.equalparts.glyph_catch.data.Type
 import dev.equalparts.glyph_catch.data.displayName
 import dev.equalparts.glyph_catch.data.nameRes
 import dev.equalparts.glyph_catch.data.usesFemaleSprite
+import dev.equalparts.glyph_catch.gameplay.LevelCalculator
+import dev.equalparts.glyph_catch.rememberScenicBackdrop
 
 /** The usual colours of each type in the games, for the background behind the sprite. */
 internal fun Type.color(): Color = when (this) {
@@ -100,17 +105,21 @@ fun PokemonHero(
     var renaming by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val female = remember(pokemon.id, pokemon.speciesId) { pokemon.usesFemaleSprite(context) }
+    val backdropRes = rememberScenicBackdrop(pokemon.speciesId, unlocked = pokemon.level >= LevelCalculator.MAX_LEVEL)
 
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(220.dp)
+                    .height(if (backdropRes != 0) 260.dp else 220.dp)
                     .background(
                         Brush.verticalGradient(colors.map { it.copy(alpha = 0.55f) } + Color.Transparent)
                     )
             ) {
+                if (backdropRes != 0) {
+                    ScenicCardBackdrop(backdropRes = backdropRes, modifier = Modifier.matchParentSize())
+                }
                 AnimatedPokemonSprite(
                     speciesId = pokemon.speciesId,
                     shiny = pokemon.isShiny,
@@ -167,30 +176,37 @@ fun PokemonHero(
                 modifier = Modifier.padding(AppSizes.spacingLarge),
                 verticalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Row(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(AppSizes.spacingSmall))
-                            .clickable { renaming = true },
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)
-                    ) {
-                        Text(
-                            text = (pokemon.nickname ?: speciesName) + if (pokemon.isShiny) " ✨" else "",
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                        GenderSymbol(pokemon, style = MaterialTheme.typography.headlineSmall)
-                        Icon(
-                            imageVector = Icons.Filled.Edit,
-                            contentDescription = stringResource(R.string.nickname_title),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp)
-                        )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)
+                ) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        Row(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(AppSizes.spacingSmall))
+                                .clickable { renaming = true }
+                                .padding(end = AppSizes.spacingTiny),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)
+                        ) {
+                            Text(
+                                text = pokemon.nickname ?: speciesName,
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = if (pokemon.isShiny) ShinyGold else Color.Unspecified,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
+                            GenderSymbol(pokemon, style = MaterialTheme.typography.headlineSmall)
+                            Icon(
+                                painter = painterResource(R.drawable.ic_action_edit),
+                                contentDescription = stringResource(R.string.nickname_title),
+                                tint = Color.Unspecified,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
                     PokemonLevelChip(level = pokemon.level)
                 }
@@ -298,6 +314,10 @@ fun DetailAction(
             onClick = onClick,
             enabled = enabled,
             modifier = modifier,
+            border = BorderStroke(
+                1.dp,
+                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (enabled) 0.45f else 0.2f)
+            ),
             contentPadding = ButtonDefaults.TextButtonContentPadding
         ) {
             Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -17,7 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.FilterChip
@@ -35,12 +35,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.data.CaughtPokemon
@@ -48,6 +51,8 @@ import dev.equalparts.glyph_catch.data.LEGENDARY_SPECIES
 import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.displayName
+import dev.equalparts.glyph_catch.gameplay.LevelCalculator
+import dev.equalparts.glyph_catch.gameplay.spawner.isEventCatch
 
 /**
  * Sort orders for Pokémon lists, modelled after the box sorting options of the main games.
@@ -83,13 +88,14 @@ data class PokemonFilterState(
     val team: FilterMode = FilterMode.OFF,
     val legendary: FilterMode = FilterMode.OFF,
     val event: FilterMode = FilterMode.OFF,
+    val maxed: FilterMode = FilterMode.OFF,
     /** The team's ids, for [team]. */
     val teamIds: Set<String> = emptySet(),
     val sort: PokemonSort = PokemonSort.RECENT
 ) {
     val hasActiveFilters: Boolean
         get() = searchQuery.isNotBlank() ||
-            listOf(favorites, shiny, duplicates, team, legendary, event).any { it != FilterMode.OFF }
+            listOf(favorites, shiny, duplicates, team, legendary, event, maxed).any { it != FilterMode.OFF }
 }
 
 private fun CaughtPokemon.sortName(): String = nickname ?: Pokemon[speciesId]?.displayName.orEmpty()
@@ -130,7 +136,8 @@ fun List<CaughtPokemon>.applyFilters(state: PokemonFilterState): List<CaughtPoke
             state.duplicates.matches((copies[pokemon.copyKey] ?: 0) > 1) &&
             state.team.matches(pokemon.id in state.teamIds) &&
             state.legendary.matches(pokemon.speciesId in LEGENDARY_SPECIES) &&
-            state.event.matches(pokemon.isSpecialSpawn || pokemon.isConditionalSpawn)
+            state.event.matches(pokemon.isEventCatch) &&
+            state.maxed.matches(pokemon.level >= LevelCalculator.MAX_LEVEL)
     }.sortedWith(state.sort.comparator(copies))
 }
 
@@ -147,6 +154,7 @@ fun PokemonFilterControls(
     onToggleTeam: (() -> Unit)? = null,
     onToggleLegendary: (() -> Unit)? = null,
     onToggleEvent: (() -> Unit)? = null,
+    onToggleMaxed: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
     Column(modifier = modifier) {
@@ -173,6 +181,9 @@ fun PokemonFilterControls(
                     onToggleEvent?.let { FilterOption("event", R.string.caught_screen_filter_event, state.event, it) },
                     onToggleLegendary?.let {
                         FilterOption("legendary", R.string.caught_screen_filter_legendary, state.legendary, it)
+                    },
+                    onToggleMaxed?.let {
+                        FilterOption("level100", R.string.caught_screen_filter_maxed, state.maxed, it)
                     },
                     onToggleTeam?.let { FilterOption("team", R.string.caught_screen_filter_team, state.team, it) },
                     onToggleDuplicates?.let {
@@ -221,9 +232,10 @@ fun PokemonFilterSearchField(
             {
                 IconButton(onClick = { showHelp = true }) {
                     Icon(
-                        imageVector = Icons.Default.Info,
+                        painter = painterResource(R.drawable.ic_action_info),
                         contentDescription = stringResource(R.string.search_help_title),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = Color.Unspecified,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }

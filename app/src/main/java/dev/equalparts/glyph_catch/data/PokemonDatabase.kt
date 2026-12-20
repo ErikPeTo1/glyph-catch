@@ -225,6 +225,10 @@ interface PokemonDao {
     @Query("SELECT speciesId FROM pokedex_records WHERE shinyCaught = 1")
     fun watchShinySpeciesIds(): Flow<List<Int>>
 
+    /** Species with a copy at level 100, which unlocks their scenic card. */
+    @Query("SELECT DISTINCT speciesId FROM caught_pokemon WHERE level >= 100")
+    fun watchMaxedSpeciesIds(): Flow<List<Int>>
+
     @Query("UPDATE caught_pokemon SET evolutionLocked = :locked WHERE id = :pokemonId")
     suspend fun updateEvolutionLocked(pokemonId: String, locked: Boolean)
 

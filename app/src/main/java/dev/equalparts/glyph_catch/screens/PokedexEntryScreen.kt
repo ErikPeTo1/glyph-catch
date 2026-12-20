@@ -60,6 +60,7 @@ import dev.equalparts.glyph_catch.AppScaffoldWithTopBar
 import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.LocalColorSprites
 import dev.equalparts.glyph_catch.R
+import dev.equalparts.glyph_catch.ScenicCardBackdrop
 import dev.equalparts.glyph_catch.components.formLabel
 import dev.equalparts.glyph_catch.data.DayTime
 import dev.equalparts.glyph_catch.data.EvolutionRequirement
@@ -75,6 +76,7 @@ import dev.equalparts.glyph_catch.data.evolutionStages
 import dev.equalparts.glyph_catch.data.nameRes
 import dev.equalparts.glyph_catch.data.requiredGender
 import dev.equalparts.glyph_catch.data.types
+import dev.equalparts.glyph_catch.rememberScenicBackdrop
 import dev.equalparts.glyph_catch.util.PokemonCries
 import dev.equalparts.glyph_catch.util.PokemonSpriteUtils
 import java.util.Locale
@@ -89,8 +91,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun PokedexEntryScreen(db: PokemonDatabase, speciesId: Int, onSeeInPc: (Int) -> Unit, onNavigateUp: () -> Unit) {
     val dao = remember(db) { db.pokemonDao() }
-    val registered by dao.watchCaughtSpeciesIds().collectAsStateWithLifecycle(null)
-    val shinies by dao.watchShinySpeciesIds().collectAsStateWithLifecycle(emptyList())
+    val registered by remember(dao) { dao.watchCaughtSpeciesIds() }.collectAsStateWithLifecycle(null)
+    val shinies by remember(dao) { dao.watchShinySpeciesIds() }.collectAsStateWithLifecycle(emptyList())
     val ids = registered?.sorted() ?: return
     // Opened from the grid it's always registered; if not, show it on its own
     val pages = if (speciesId in ids) ids else listOf(speciesId)
@@ -98,6 +100,7 @@ fun PokedexEntryScreen(db: PokemonDatabase, speciesId: Int, onSeeInPc: (Int) -> 
     val scope = rememberCoroutineScope()
     val registeredSet = remember(ids) { ids.toSet() }
     val shinySet = remember(shinies) { shinies.toSet() }
+    val maxed by remember(dao) { dao.watchMaxedSpeciesIds() }.collectAsStateWithLifecycle(emptyList())
 
     AppScaffoldWithTopBar(title = stringResource(R.string.pokedex_title), onBackClick = onNavigateUp) { padding ->
         HorizontalPager(
@@ -109,11 +112,12 @@ fun PokedexEntryScreen(db: PokemonDatabase, speciesId: Int, onSeeInPc: (Int) -> 
                 .padding(padding)
         ) { page ->
             val id = pages[page]
-            val forms by dao.watchFormsFound(id).collectAsStateWithLifecycle(emptyList())
+            val forms by remember(dao, id) { dao.watchFormsFound(id) }.collectAsStateWithLifecycle(emptyList())
             PokedexEntryContent(
                 speciesId = id,
                 registered = registeredSet,
                 shinyCaught = id in shinySet,
+                maxed = id in maxed,
                 forms = forms,
                 onOpen = { target ->
                     pages.indexOf(target).takeIf { it >= 0 }?.let { scope.launch { pager.animateScrollToPage(it) } }
@@ -129,6 +133,7 @@ private fun PokedexEntryContent(
     speciesId: Int,
     registered: Set<Int>,
     shinyCaught: Boolean,
+    maxed: Boolean,
     forms: List<String>,
     onOpen: (Int) -> Unit,
     onSeeInPc: () -> Unit
@@ -143,7 +148,7 @@ private fun PokedexEntryContent(
             .padding(AppSizes.spacingLarge),
         verticalArrangement = Arrangement.spacedBy(AppSizes.spacingMedium)
     ) {
-        EntryHero(species = species, entry = entry, shinyCaught = shinyCaught, forms = forms)
+        EntryHero(species = species, entry = entry, shinyCaught = shinyCaught, maxed = maxed, forms = forms)
         if (entry != null && entry.description.isNotBlank()) {
             AppCard(modifier = Modifier.fillMaxWidth()) {
                 Text(
@@ -168,7 +173,14 @@ private fun PokedexEntryContent(
  * (once caught) and the forms you've found. Then number, name, category and types.
  */
 @Composable
-private fun EntryHero(species: PokemonSpecies, entry: PokedexData.Entry?, shinyCaught: Boolean, forms: List<String>) {
+private fun EntryHero(
+    species: PokemonSpecies,
+    entry: PokedexData.Entry?,
+    shinyCaught: Boolean,
+    maxed: Boolean,
+    forms: List<String>
+) {
+    val backdropRes = rememberScenicBackdrop(species.id, unlocked = maxed)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var female by rememberSaveable(species.id) { mutableStateOf(false) }
@@ -183,9 +195,12 @@ private fun EntryHero(species: PokemonSpecies, entry: PokedexData.Entry?, shinyC
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(220.dp)
+                    .height(if (backdropRes != 0) 260.dp else 220.dp)
                     .background(Brush.verticalGradient(colors.map { it.copy(alpha = 0.55f) } + Color.Transparent))
             ) {
+                if (backdropRes != 0) {
+                    ScenicCardBackdrop(backdropRes = backdropRes, modifier = Modifier.matchParentSize())
+                }
                 AnimatedPokemonSprite(
                     speciesId = species.id,
                     shiny = shiny,
@@ -208,7 +223,9 @@ private fun EntryHero(species: PokemonSpecies, entry: PokedexData.Entry?, shinyC
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.icon_cry),
-                        contentDescription = stringResource(R.string.pokedex_cry)
+                        contentDescription = stringResource(R.string.pokedex_cry),
+                        tint = Color.Unspecified,
+                        modifier = Modifier.size(24.dp)
                     )
                 }
             }

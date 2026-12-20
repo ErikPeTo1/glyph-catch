@@ -75,13 +75,16 @@ class MainActivity : ComponentActivity() {
         setContent {
             AppTheme {
                 val preferencesManager = remember { PreferencesManager(this) }
-                val colorSprites by preferencesManager.watchColorSprites()
+                val colorSprites by remember(preferencesManager) { preferencesManager.watchColorSprites() }
                     .collectAsStateWithLifecycle(initialValue = preferencesManager.colorSprites)
-                val glyphSprites by preferencesManager.watchGlyphSprites()
+                val glyphSprites by remember(preferencesManager) { preferencesManager.watchGlyphSprites() }
                     .collectAsStateWithLifecycle(initialValue = preferencesManager.glyphSprites)
+                val scenicCards by remember(preferencesManager) { preferencesManager.watchScenicCards() }
+                    .collectAsStateWithLifecycle(initialValue = preferencesManager.scenicCards)
                 CompositionLocalProvider(
                     LocalColorSprites provides colorSprites,
-                    LocalGlyphSprites provides glyphSprites
+                    LocalGlyphSprites provides glyphSprites,
+                    LocalScenicCards provides scenicCards
                 ) {
                     MainScreen(db)
                 }
@@ -165,9 +168,10 @@ private fun MainContent(db: PokemonDatabase, navController: NavHostController, m
 
 @Composable
 private fun MainBottomBar(currentDestination: NavDestination?, onNavigate: (String) -> Unit) {
+    val barColor = MaterialTheme.colorScheme.background
     NavigationBar(
-        containerColor = CatchColors.Black,
-        contentColor = CatchColors.White,
+        containerColor = barColor,
+        contentColor = MaterialTheme.colorScheme.onBackground,
         tonalElevation = AppSizes.none
     ) {
         AppScreen.bottomNavItems.forEach { screen ->
@@ -192,11 +196,11 @@ private fun MainBottomBar(currentDestination: NavDestination?, onNavigate: (Stri
                 selected = selected,
                 onClick = { onNavigate(targetRoute) },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = CatchColors.Red,
-                    selectedTextColor = CatchColors.Red,
-                    unselectedIconColor = CatchColors.White.copy(alpha = 0.6f),
-                    unselectedTextColor = CatchColors.White.copy(alpha = 0.6f),
-                    indicatorColor = CatchColors.Black
+                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    indicatorColor = barColor
                 )
             )
         }

@@ -41,6 +41,7 @@ fun HiddenSettingsScreen(modifier: Modifier, onHide: () -> Unit = {}) {
     var playWhileInUse by remember { mutableStateOf(prefs.playWhileInUse) }
     var catchAllButton by remember { mutableStateOf(prefs.catchAllButton) }
     var simulate4aPro by remember { mutableStateOf(prefs.simulatePhone4aPro) }
+    var scenicCards by remember { mutableStateOf(prefs.scenicCards) }
 
     Column(
         modifier = modifier.verticalScroll(rememberScrollState()).padding(vertical = AppSizes.spacingLarge),
@@ -73,6 +74,16 @@ fun HiddenSettingsScreen(modifier: Modifier, onHide: () -> Unit = {}) {
             onCheckedChange = {
                 simulate4aPro = it
                 prefs.simulatePhone4aPro = it
+            }
+        )
+
+        VisualToggleCard(
+            title = stringResource(R.string.hidden_scenic_cards_title),
+            subtitle = stringResource(R.string.hidden_scenic_cards_subtitle),
+            checked = scenicCards,
+            onCheckedChange = {
+                scenicCards = it
+                prefs.scenicCards = it
             }
         )
 

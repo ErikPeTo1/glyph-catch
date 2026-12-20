@@ -184,9 +184,9 @@ class PreferencesManager(context: Context) {
         get() = prefs.getBoolean(KEY_LEGENDARY_COMPASS, true)
         set(value) = prefs.edit { putBoolean(KEY_LEGENDARY_COMPASS, value) }
 
-    /** How the compass looks on the Glyph Matrix: [COMPASS_ARROW] or [COMPASS_CHEVRONS]. */
+    /** How the compass looks on the Glyph Matrix: arrow, chevrons, radar or dial. */
     var compassStyle: String
-        get() = prefs.getString(KEY_COMPASS_STYLE, COMPASS_ARROW) ?: COMPASS_ARROW
+        get() = prefs.getString(KEY_COMPASS_STYLE, COMPASS_RADAR) ?: COMPASS_RADAR
         set(value) = prefs.edit { putString(KEY_COMPASS_STYLE, value) }
 
     /** Whether Erik has called the players who use the app in Japanese (see NpcEvent.JapaneseThanks). */
@@ -529,6 +529,16 @@ class PreferencesManager(context: Context) {
             WidgetUpdater.refresh(appContext)
             PokemonGlyphToyService.refreshIdleDisplay()
         }
+
+    /** Hidden setting: show scenic habitat backdrops behind iconic Pokémon cards. */
+    var scenicCards: Boolean
+        get() = prefs.getBoolean(KEY_SCENIC_CARDS, true)
+        set(value) = prefs.edit { putBoolean(KEY_SCENIC_CARDS, value) }
+
+    fun watchScenicCards(): Flow<Boolean> = preferenceFlow(
+        shouldEmit = { key -> key == null || key == KEY_SCENIC_CARDS },
+        currentValue = { scenicCards }
+    )
 
     /** When the Eggs last warmed up (see [Eggs.warmUp]). */
     var lastEggTickAt: Long
@@ -959,6 +969,8 @@ class PreferencesManager(context: Context) {
         const val PROGRESS_RING = "ring"
         const val COMPASS_ARROW = "arrow"
         const val COMPASS_CHEVRONS = "chevrons"
+        const val COMPASS_RADAR = "radar"
+        const val COMPASS_DIAL = "dial"
         const val PROGRESS_NOTHING = "nothing"
         const val PROGRESS_OFF = "off"
         private const val KEY_GLYPH_IDLE_DISPLAY = "glyph_idle_display"
@@ -980,6 +992,7 @@ class PreferencesManager(context: Context) {
         private const val KEY_REPEL_LEAVES_NOTHING = "repel_leaves_nothing"
         private val REPEL_TOGGLE_KEYS = setOf(KEY_REPEL_ACTIVE, KEY_SUPER_REPEL_ACTIVE)
         private const val KEY_SIMULATE_4A_PRO = "simulate_4a_pro"
+        private const val KEY_SCENIC_CARDS = "scenic_cards"
         private const val KEY_WEATHER_OVERRIDE = "weather_override"
         private const val KEY_SEASON_OVERRIDE = "season_override"
         private const val KEY_CATCH_ALL_BUTTON = "catch_all_button"

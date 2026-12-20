@@ -24,7 +24,13 @@ class AllButOneTest {
             caught("d", 19, level = 50),
             caught("e", 19, level = 3, shiny = true)
         )
-        assertEquals(setOf("a", "c", "d"), allButOneOfEach(pc, pc, emptySet()))
+        assertEquals(setOf("a", "c"), allButOneOfEach(pc, pc, emptySet()))
+    }
+
+    @Test
+    fun `level 100 copies are never selected`() {
+        val pc = listOf(caught("a", 16, level = 100), caught("b", 16, level = 100), caught("c", 16, level = 40))
+        assertEquals(setOf("c"), allButOneOfEach(pc, pc, emptySet()))
     }
 
     @Test
@@ -45,6 +51,37 @@ class AllButOneTest {
     fun `shinies are never selected in bulk`() {
         val pc = listOf(caught("a", 16, favorite = true), caught("b", 16, shiny = true), caught("c", 16, shiny = true))
         assertEquals(emptySet<String>(), allButOneOfEach(pc, pc, emptySet()))
+    }
+
+    @Test
+    fun `shiny does not count as the kept copy`() {
+        val pc = listOf(
+            caught("s", 16, level = 50, shiny = true),
+            caught("a", 16, level = 5),
+            caught("b", 16, level = 30),
+            caught("c", 16, level = 12)
+        )
+        assertEquals(setOf("a", "c"), allButOneOfEach(pc, pc, emptySet()))
+    }
+
+    @Test
+    fun `shiny on team does not count as the kept copy`() {
+        val pc = listOf(
+            caught("s", 25, level = 40, shiny = true),
+            caught("a", 25, level = 5),
+            caught("b", 25, level = 20)
+        )
+        assertEquals(setOf("a"), allButOneOfEach(pc, pc, setOf("s")))
+    }
+
+    @Test
+    fun `protected normal counts as the kept copy`() {
+        val pc = listOf(
+            caught("p", 16, level = 5, favorite = true),
+            caught("a", 16, level = 30),
+            caught("b", 16, level = 12)
+        )
+        assertEquals(setOf("a", "b"), allButOneOfEach(pc, pc, emptySet()))
     }
 
     @Test

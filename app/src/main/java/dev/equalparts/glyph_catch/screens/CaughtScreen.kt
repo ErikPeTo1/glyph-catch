@@ -8,6 +8,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,12 +25,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -52,6 +51,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -68,6 +68,9 @@ import dev.equalparts.glyph_catch.PokemonExpChip
 import dev.equalparts.glyph_catch.PokemonLevelChip
 import dev.equalparts.glyph_catch.PokemonSpriteCircle
 import dev.equalparts.glyph_catch.R
+import dev.equalparts.glyph_catch.ScenicCardBackdrop
+import dev.equalparts.glyph_catch.ScenicForegroundSprite
+import dev.equalparts.glyph_catch.ShinyGold
 import dev.equalparts.glyph_catch.components.FilterMode
 import dev.equalparts.glyph_catch.components.GenderSymbol
 import dev.equalparts.glyph_catch.components.PokemonFilterControls
@@ -83,7 +86,11 @@ import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.displayName
 import dev.equalparts.glyph_catch.data.isGift
 import dev.equalparts.glyph_catch.data.releasePokemon
+import dev.equalparts.glyph_catch.gameplay.LevelCalculator
+import dev.equalparts.glyph_catch.gameplay.spawner.isEventCatch
 import dev.equalparts.glyph_catch.rememberFemaleSprite
+import dev.equalparts.glyph_catch.rememberScenicBackdrop
+import dev.equalparts.glyph_catch.util.PokemonSpriteUtils
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -107,6 +114,7 @@ private data class CaughtActions(
     val onToggleTeam: () -> Unit,
     val onToggleLegendary: () -> Unit,
     val onToggleEvent: () -> Unit,
+    val onToggleMaxed: () -> Unit,
     val onSortChange: (PokemonSort) -> Unit,
     val onToggleFavorite: (CaughtPokemon) -> Unit,
     val onPokemonClick: (CaughtPokemon) -> Unit,
@@ -122,21 +130,25 @@ private data class CaughtActions(
  */
 private val CaughtPokemon.isProtected: Boolean get() = isFavorite || isTraining || isGift
 
+/** Level 100 copies are never selected in bulk, like shinies. */
+private val CaughtPokemon.isMaxed get() = level >= LevelCalculator.MAX_LEVEL
+
 /**
  * Selects every copy but one of each species (and form) in [shown], so clearing out duplicates never
- * loses one. If a copy is protected or in [keep] (team, companion), that one stays; otherwise the
- * shiny, then the highest level, then the first caught. Shinies are never selected in bulk, only by hand.
+ * loses one. Shinies are ignored completely (never selected in bulk and never count as the kept copy).
+ * Among non-shinies, a protected copy or one in [keep] (team, companion) stays; otherwise the highest
+ * level, then the first caught. Level 100 copies are never selected either.
  */
 internal fun allButOneOfEach(shown: List<CaughtPokemon>, pc: List<CaughtPokemon>, keep: Set<String>): Set<String> {
     val copies = pc.groupBy { it.copyKey }
     val keepers = shown.map { it.copyKey }.distinct().mapNotNull { key ->
-        val all = copies[key].orEmpty()
+        val all = copies[key].orEmpty().filterNot { it.isShiny }
         all.firstOrNull { it.isProtected || it.id in keep }
             ?: all.maxWithOrNull(
-                compareBy<CaughtPokemon> { it.isShiny }.thenBy { it.level }.thenByDescending { it.caughtAt }
+                compareBy<CaughtPokemon> { it.level }.thenByDescending { it.caughtAt }
             )
     }.map { it.id }.toSet()
-    return shown.filter { !it.isProtected && !it.isShiny && it.id !in keepers }.map { it.id }.toSet()
+    return shown.filter { !it.isProtected && !it.isShiny && !it.isMaxed && it.id !in keepers }.map { it.id }.toSet()
 }
 
 @Composable
@@ -144,8 +156,8 @@ fun CaughtScreen(db: PokemonDatabase, initialSearchQuery: String = "", onPokemon
     val context = LocalContext.current
     val pokemonDao = remember(db) { db.pokemonDao() }
     val preferencesManager = remember(context) { PreferencesManager(context) }
-    val caughtPokemon by pokemonDao.watchAllCaught().collectAsStateWithLifecycle(emptyList())
-    val totalCaught by pokemonDao.watchTotalCaughtCount().collectAsStateWithLifecycle(0)
+    val caughtPokemon by remember(pokemonDao) { pokemonDao.watchAllCaught() }.collectAsStateWithLifecycle(emptyList())
+    val totalCaught by remember(pokemonDao) { pokemonDao.watchTotalCaughtCount() }.collectAsStateWithLifecycle(0)
     val scope = rememberCoroutineScope()
 
     var searchQuery by rememberSaveable(initialSearchQuery) { mutableStateOf(initialSearchQuery) }
@@ -155,6 +167,7 @@ fun CaughtScreen(db: PokemonDatabase, initialSearchQuery: String = "", onPokemon
     var team by rememberSaveable { mutableStateOf(FilterMode.OFF) }
     var legendary by rememberSaveable { mutableStateOf(FilterMode.OFF) }
     var event by rememberSaveable { mutableStateOf(FilterMode.OFF) }
+    var maxed by rememberSaveable { mutableStateOf(FilterMode.OFF) }
     var sort by rememberSaveable { mutableStateOf(PokemonSort.RECENT) }
     var selectedIds by remember { mutableStateOf(emptySet<String>()) }
     var showReleaseConfirmation by remember { mutableStateOf(false) }
@@ -171,6 +184,7 @@ fun CaughtScreen(db: PokemonDatabase, initialSearchQuery: String = "", onPokemon
         team = team,
         legendary = legendary,
         event = event,
+        maxed = maxed,
         teamIds = if (team != FilterMode.OFF) preferencesManager.team.toSet() else emptySet(),
         sort = sort
     )
@@ -203,6 +217,7 @@ fun CaughtScreen(db: PokemonDatabase, initialSearchQuery: String = "", onPokemon
         onToggleTeam = { team = team.next() },
         onToggleLegendary = { legendary = legendary.next() },
         onToggleEvent = { event = event.next() },
+        onToggleMaxed = { maxed = maxed.next() },
         onSortChange = { sort = it },
         onToggleFavorite = toggleFavorite,
         onPokemonClick = { pokemon ->
@@ -222,7 +237,7 @@ fun CaughtScreen(db: PokemonDatabase, initialSearchQuery: String = "", onPokemon
                 allButOneOfEach(filteredPokemon, caughtPokemon, keep)
             } else {
                 preferencesManager.dailyStats.bump("select_all")
-                filteredPokemon.filterNot { it.isProtected || it.isShiny }.map { it.id }.toSet()
+                filteredPokemon.filterNot { it.isProtected || it.isShiny || it.isMaxed }.map { it.id }.toSet()
             }
         },
         onClearSelection = { selectedIds = emptySet() },
@@ -305,6 +320,7 @@ private fun CaughtScreenContent(state: CaughtUiState, actions: CaughtActions) {
             onToggleTeam = actions.onToggleTeam,
             onToggleLegendary = actions.onToggleLegendary,
             onToggleEvent = actions.onToggleEvent,
+            onToggleMaxed = actions.onToggleMaxed,
             trailing = {
                 IconButton(onClick = {
                     gridView = !gridView
@@ -312,8 +328,10 @@ private fun CaughtScreenContent(state: CaughtUiState, actions: CaughtActions) {
                 }) {
                     if (gridView) {
                         Icon(
-                            Icons.AutoMirrored.Filled.List,
-                            contentDescription = stringResource(R.string.caught_screen_list_view)
+                            painter = painterResource(R.drawable.ic_view_list),
+                            contentDescription = stringResource(R.string.caught_screen_list_view),
+                            tint = Color.Unspecified,
+                            modifier = Modifier.size(24.dp)
                         )
                     } else {
                         Icon(
@@ -452,6 +470,7 @@ private fun CaughtPokemonGridCell(
 ) {
     val species = Pokemon[pokemon.speciesId] ?: return
     val dimmed = isSelecting && pokemon.isProtected
+    val backdropRes = rememberScenicBackdrop(pokemon.speciesId, unlocked = pokemon.level >= LevelCalculator.MAX_LEVEL)
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -460,45 +479,70 @@ private fun CaughtPokemonGridCell(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .combinedClickable(onClick = { onClick(pokemon) }, onLongClick = { onLongClick(pokemon) })
-                .padding(AppSizes.spacingSmall),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(AppSizes.spacingTiny)
-        ) {
-            Box {
-                PokemonSpriteCircle(
-                    pokemonId = pokemon.speciesId,
-                    pokemonName = species.displayName,
-                    shiny = pokemon.isShiny,
-                    form = pokemon.form,
-                    female = rememberFemaleSprite(pokemon)
-                )
-                HeldItems.of(pokemon)?.let { HeldItemBadge(it, Modifier.align(Alignment.TopStart)) }
-                if (pokemon.isFavorite) {
-                    Icon(
-                        imageVector = Icons.Filled.Favorite,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .size(16.dp)
-                    )
+        // Exact same height as standard cards: backdrop stretches to match the shared Column content
+        Box(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+            if (backdropRes != 0) {
+                ScenicCardBackdrop(backdropRes = backdropRes, modifier = Modifier.matchParentSize())
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .combinedClickable(onClick = { onClick(pokemon) }, onLongClick = { onLongClick(pokemon) })
+                    .padding(AppSizes.spacingSmall),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(AppSizes.spacingTiny)
+            ) {
+                Box {
+                    if (backdropRes != 0) {
+                        ScenicForegroundSprite(
+                            pokemonId = pokemon.speciesId,
+                            pokemonName = species.displayName,
+                            posture = PokemonSpriteUtils.getCardPosture(pokemon.speciesId, pokemon.form),
+                            shiny = pokemon.isShiny,
+                            form = pokemon.form,
+                            female = rememberFemaleSprite(pokemon),
+                            modifier = Modifier.size(72.dp)
+                        )
+                    } else {
+                        PokemonSpriteCircle(
+                            pokemonId = pokemon.speciesId,
+                            pokemonName = species.displayName,
+                            size = 72.dp,
+                            shiny = pokemon.isShiny,
+                            showShinyBadge = false,
+                            form = pokemon.form,
+                            female = rememberFemaleSprite(pokemon)
+                        )
+                    }
+                    HeldItems.of(pokemon)?.let { HeldItemBadge(it, Modifier.align(Alignment.TopStart)) }
+                    if (pokemon.isFavorite) {
+                        Icon(
+                            imageVector = Icons.Filled.Favorite,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .size(16.dp)
+                        )
+                    }
                 }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = pokemon.nickname ?: species.displayName,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = when {
+                            pokemon.isShiny -> ShinyGold
+                            backdropRes != 0 -> Color.White
+                            else -> MaterialTheme.colorScheme.onSurface
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    GenderSymbol(pokemon, style = MaterialTheme.typography.labelLarge)
+                }
+                PokemonLevelChip(level = pokemon.level)
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = pokemon.nickname ?: species.displayName,
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                GenderSymbol(pokemon, style = MaterialTheme.typography.labelLarge)
-            }
-            PokemonLevelChip(level = pokemon.level)
         }
     }
 }
@@ -548,6 +592,7 @@ fun CaughtPokemonCard(
                 pokemonId = pokemon.speciesId,
                 pokemonName = species.displayName,
                 shiny = pokemon.isShiny,
+                showShinyBadge = false,
                 form = pokemon.form,
                 female = rememberFemaleSprite(pokemon)
             )
@@ -563,7 +608,7 @@ fun CaughtPokemonCard(
                     Text(
                         text = pokemon.nickname ?: species.displayName,
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = if (pokemon.isShiny) ShinyGold else MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Medium
                     )
                     GenderSymbol(pokemon)
@@ -591,7 +636,7 @@ fun CaughtPokemonCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
-                    if (pokemon.isSpecialSpawn || pokemon.isConditionalSpawn) {
+                    if (pokemon.isEventCatch) {
                         Text(
                             text = "★",
                             style = MaterialTheme.typography.labelMedium,
@@ -603,10 +648,10 @@ fun CaughtPokemonCard(
 
             when {
                 isSelecting && pokemon.isProtected -> Icon(
-                    imageVector = Icons.Filled.Lock,
+                    painter = painterResource(R.drawable.ic_lock),
                     contentDescription = stringResource(R.string.caught_screen_protected_content_description),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(AppSizes.spacingMedium)
+                    tint = Color.Unspecified,
+                    modifier = Modifier.padding(AppSizes.spacingMedium).size(22.dp)
                 )
                 isSelecting -> Icon(
                     imageVector = Icons.Filled.CheckCircle,
