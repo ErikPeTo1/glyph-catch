@@ -1,5 +1,6 @@
 package dev.equalparts.glyph_catch.screens.professor
 
+import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -50,6 +51,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -110,7 +112,8 @@ private val labMutex = Mutex()
  */
 @Composable
 fun MiningScreen(db: PokemonDatabase, preferencesManager: PreferencesManager, onBackClick: () -> Unit) {
-    val inventory by db.inventoryDao().watchAllItems().collectAsStateWithLifecycle(emptyList())
+    val inventory by remember(db) { db.inventoryDao().watchAllItems() }.collectAsStateWithLifecycle(emptyList())
+    val view = LocalView.current
     val maxCracks = remember { MiningConfig.maxCracks(preferencesManager.sturdyWall) }
     var dig by remember { mutableStateOf(preferencesManager.miningDig) }
     var fragments by remember { mutableIntStateOf(preferencesManager.miningFragments) }
@@ -210,6 +213,13 @@ fun MiningScreen(db: PokemonDatabase, preferencesManager: PreferencesManager, on
                 )
                 CrackBar(activeDig.cracks, maxCracks)
                 MineWall(activeDig) { x, y ->
+                    view.performHapticFeedback(
+                        if (tool == MiningTool.HAMMER) {
+                            HapticFeedbackConstants.LONG_PRESS
+                        } else {
+                            HapticFeedbackConstants.CLOCK_TICK
+                        }
+                    )
                     val next = Mining.hit(activeDig, x, y, tool, maxCracks)
                     // Saved before anything else: leaving now loses nothing
                     preferencesManager.miningDig = next
@@ -257,7 +267,8 @@ private const val CRACK_DOTS = 25
 /** How many cracks the wall can take, as a row of dots that light up like the Glyph Matrix. */
 @Composable
 private fun CrackBar(cracks: Int, maxCracks: Int) {
-    val lit = MaterialTheme.colorScheme.onSurface
+    val critical = maxCracks > 0 && cracks * 5 >= maxCracks * 4
+    val lit = if (critical) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
@@ -611,7 +622,8 @@ private val DEOXYS_FORMS = listOf(
 @Composable
 fun ScientistCall(db: PokemonDatabase, preferencesManager: PreferencesManager, onClose: () -> Unit) {
     val context = LocalContext.current
-    val inventory by db.inventoryDao().watchAllItems().collectAsStateWithLifecycle<List<InventoryItem>?>(null)
+    val inventory by remember(db) { db.inventoryDao().watchAllItems() }
+        .collectAsStateWithLifecycle<List<InventoryItem>?>(null)
     val scope = rememberCoroutineScope()
     var revived by remember { mutableStateOf<CaughtPokemon?>(null) }
     val formChangers by produceState<Pair<List<CaughtPokemon>, List<CaughtPokemon>>?>(null) {

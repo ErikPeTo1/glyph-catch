@@ -121,13 +121,8 @@ fun CharacterDialog(
         raw.copy(text = text)
     }
     fun next() = if (index < pages.lastIndex) index++ else onFinish()
-    var shown by remember(pages, index) { mutableIntStateOf(0) }
-    LaunchedEffect(pages, index) {
-        while (shown < page.text.length) {
-            delay(TYPE_DELAY_MILLIS)
-            shown++
-        }
-    }
+    var finished by remember(pages, index) { mutableStateOf(page.text.isEmpty()) }
+    var skipTrigger by remember(pages, index) { mutableIntStateOf(0) }
 
     Dialog(
         onDismissRequest = { onDismiss?.invoke() },
@@ -143,7 +138,7 @@ fun CharacterDialog(
                 .background(Color.Black)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
                     when {
-                        shown < page.text.length -> shown = page.text.length
+                        !finished -> skipTrigger++
                         page.choices.isNotEmpty() || page.ask != null -> Unit
                         else -> next()
                     }
@@ -172,13 +167,13 @@ fun CharacterDialog(
                     if (page.egg) EggBadge()
                     page.pokemon?.let { PokemonBadge(it) }
                 }
-                if (page.choices.isNotEmpty() && shown >= page.text.length) {
+                if (page.choices.isNotEmpty() && finished) {
                     ChoiceBox(page.choices) { choice ->
                         choice.onPick()
                         if (choice.advances) next()
                     }
                 }
-                if (shown >= page.text.length) {
+                if (finished) {
                     when (val ask = page.ask) {
                         is DialogueAsk.Name -> NameEntry { name ->
                             ask.onDone(name)
@@ -194,27 +189,51 @@ fun CharacterDialog(
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.fillMaxWidth()
                 )
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 132.dp)
-                        .border(2.dp, Color.White, RoundedCornerShape(12.dp))
-                        .padding(16.dp)
-                ) {
-                    Text(
-                        text = page.text.take(shown),
-                        color = Color.White,
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    if (shown >= page.text.length && page.choices.isEmpty() && page.ask == null) {
-                        Text(
-                            text = "▼",
-                            color = Color.White,
-                            modifier = Modifier.align(Alignment.BottomEnd)
-                        )
-                    }
-                }
+                TypewriterTextBox(
+                    text = page.text,
+                    showNextArrow = finished && page.choices.isEmpty() && page.ask == null,
+                    skipTrigger = skipTrigger,
+                    onFinished = { finished = true }
+                )
             }
+        }
+    }
+}
+
+/** Isolated typewriter state so only the text box recomposes while characters appear. */
+@Composable
+private fun TypewriterTextBox(text: String, showNextArrow: Boolean, skipTrigger: Int, onFinished: () -> Unit) {
+    var shown by remember(text) { mutableIntStateOf(0) }
+    LaunchedEffect(text, skipTrigger) {
+        if (skipTrigger > 0) {
+            shown = text.length
+            onFinished()
+            return@LaunchedEffect
+        }
+        while (shown < text.length) {
+            delay(TYPE_DELAY_MILLIS)
+            shown++
+        }
+        onFinished()
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 132.dp)
+            .border(2.dp, Color.White, RoundedCornerShape(12.dp))
+            .padding(16.dp)
+    ) {
+        Text(
+            text = text.take(shown),
+            color = Color.White,
+            style = MaterialTheme.typography.bodyLarge
+        )
+        if (showNextArrow) {
+            Text(
+                text = "▼",
+                color = Color.White,
+                modifier = Modifier.align(Alignment.BottomEnd)
+            )
         }
     }
 }

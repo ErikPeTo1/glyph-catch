@@ -56,10 +56,11 @@ fun PokemonSelectionScreen(
     onBackClick: () -> Unit
 ) {
     val pokemonDao = remember(db) { db.pokemonDao() }
-    val caughtPokemon by pokemonDao.watchAllCaught().collectAsStateWithLifecycle(emptyList())
-    val pokedexIds by pokemonDao.watchCaughtSpeciesIds().collectAsStateWithLifecycle(emptyList())
+    val caughtPokemon by remember(pokemonDao) { pokemonDao.watchAllCaught() }.collectAsStateWithLifecycle(emptyList())
+    val pokedexIds by remember(pokemonDao) { pokemonDao.watchCaughtSpeciesIds() }
+        .collectAsStateWithLifecycle(emptyList())
     val discovered = remember(pokedexIds) { pokedexIds.toSet() }
-    val shinyIds by pokemonDao.watchShinySpeciesIds().collectAsStateWithLifecycle(emptyList())
+    val shinyIds by remember(pokemonDao) { pokemonDao.watchShinySpeciesIds() }.collectAsStateWithLifecycle(emptyList())
     val shiniesSeen = remember(shinyIds) { shinyIds.toSet() }
 
     var searchQuery by rememberSaveable { mutableStateOf("") }

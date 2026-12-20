@@ -173,12 +173,12 @@
 
     <!-- Settings -->
     <string name="settings_appearance_title">Appearance and alerts</string>
-    <string name="settings_section_appearance_description">Sprites and the waiting Pokémon notification</string>
-    <string name="settings_section_toy_description">Clock, companion and brightness on the Glyph Matrix</string>
+    <string name="settings_section_appearance_description">Sprite style and Home encounter card</string>
+    <string name="settings_section_toy_description">Clock, companion, brightness and legendary compass</string>
     <string name="settings_section_report_description">Logs to report a problem</string>
     <string name="settings_forum_title">Ideas and feedback</string>
     <string name="settings_game_title">Game</string>
-    <string name="settings_section_game_description">Spawn pace, compass, the mine, sleep and weather</string>
+    <string name="settings_section_game_description">Trainer name, spawns, alerts, mine, sleep and weather</string>
     <string name="settings_community_title">Community</string>
     <string name="settings_section_community_description">Ideas, feedback and thanks</string>
     <string name="settings_thanks_title">Thanks</string>
@@ -280,6 +280,7 @@
     <string name="detail_section_evolution">Evolution</string>
     <string name="caught_screen_filter_more">Filters</string>
     <string name="caught_screen_filter_legendary">Legendaries</string>
+    <string name="caught_screen_filter_maxed">Lv. 100</string>
     <string name="detail_section_items">Items</string>
     <string name="pokedex_filter_undiscovered">Undiscovered</string>
     <string name="detail_section_capture">Capture</string>
@@ -589,6 +590,14 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     <string name="settings_compass_try">Try it on the Glyph Matrix</string>
     <string name="settings_compass_style_arrow">Arrow</string>
     <string name="settings_compass_style_chevrons">Chevrons</string>
+    <string name="settings_compass_style_radar">Radar</string>
+    <string name="settings_compass_style_dial">Dial</string>
+    <string name="settings_trainer_name_title">Trainer name</string>
+    <string name="settings_trainer_name_subtitle">How professors call you</string>
+    <string name="settings_trainer_name_save">Save</string>
+    <string name="settings_wrapped_description">Your year in catches and moments</string>
+    <string name="hidden_scenic_cards_title">Scenic Pokémon cards</string>
+    <string name="hidden_scenic_cards_subtitle">Show pixel-art habitat backdrops behind iconic Pokémon cards</string>
     <string name="settings_compass_no_toy">Pick Glyph Catch as your Glyph Toy first</string>
     <string name="oak_compass_1">I have news! Legendary Pokémon don\'t just show up on your Glyph Matrix: they hide somewhere around you.</string>
     <string name="oak_compass_2">When one appears, the Glyph Matrix shows an arrow instead of the Pokémon. Leave your phone lying flat, face-down on a table.</string>
@@ -596,7 +605,7 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     <string name="oak_compass_4">Shall we practise now? Put the phone face-down and watch the back for 30 seconds.</string>
     <string name="oak_compass_try">Let\'s try</string>
     <string name="oak_compass_later">Maybe later</string>
-    <string name="oak_compass_5">You can practise again whenever you like in Settings → Game. Good luck!</string>
+    <string name="oak_compass_5">You can practise again whenever you like in Settings → Glyph Matrix. Good luck!</string>
     <string name="bag_pocket_evolution">Consumables</string>
     <string name="bag_pocket_encounters">Toggles</string>
     <string name="bag_pocket_fossils">Fossils</string>

@@ -148,12 +148,12 @@
     <string name="caught_screen_grid_view">グリッド表示</string>
     <string name="caught_screen_list_view">リスト表示</string>
     <string name="settings_appearance_title">見た目と通知</string>
-    <string name="settings_section_appearance_description">スプライト、待っているポケモンの通知</string>
-    <string name="settings_section_toy_description">Glyph Matrixの時計、相棒、明るさ</string>
+    <string name="settings_section_appearance_description">スプライト表示とホームの出現カード</string>
+    <string name="settings_section_toy_description">Glyph Matrixの時計、相棒、明るさ、コンパス</string>
     <string name="settings_section_report_description">問題を報告するためのログ</string>
     <string name="settings_forum_title">アイデアと感想</string>
     <string name="settings_game_title">ゲーム</string>
-    <string name="settings_section_game_description">出現ペース、コンパス、鉱山、睡眠、天気</string>
+    <string name="settings_section_game_description">トレーナー名、出現ペース、通知、鉱山、睡眠、天気</string>
     <string name="settings_community_title">コミュニティ</string>
     <string name="settings_section_community_description">アイデア、感想、感謝</string>
     <string name="settings_thanks_title">謝辞</string>
@@ -246,6 +246,7 @@
     <string name="detail_section_evolution">進化</string>
     <string name="caught_screen_filter_more">フィルター</string>
     <string name="caught_screen_filter_legendary">伝説</string>
+    <string name="caught_screen_filter_maxed">Lv. 100</string>
     <string name="detail_section_items">どうぐ</string>
     <string name="pokedex_filter_undiscovered">未発見</string>
     <string name="detail_section_capture">捕獲</string>
@@ -534,6 +535,14 @@
     <string name="settings_compass_try">Glyph Matrixで試す</string>
     <string name="settings_compass_style_arrow">矢印</string>
     <string name="settings_compass_style_chevrons">山形矢印</string>
+    <string name="settings_compass_style_radar">レーダー</string>
+    <string name="settings_compass_style_dial">ダイヤル</string>
+    <string name="settings_trainer_name_title">トレーナー名</string>
+    <string name="settings_trainer_name_subtitle">博士たちからの呼ばれ方</string>
+    <string name="settings_trainer_name_save">保存</string>
+    <string name="settings_wrapped_description">今年の捕獲と思い出を振り返る</string>
+    <string name="hidden_scenic_cards_title">背景付きカード</string>
+    <string name="hidden_scenic_cards_subtitle">伝説や人気ポケモンのカードにドット絵の背景を表示します</string>
     <string name="settings_compass_no_toy">まずGlyph CatchをGlyph Toyに設定してください</string>
     <string name="oak_compass_1">知らせがあるぞ！伝説のポケモンは、ただGlyph Matrixに現れるわけではない。きみのまわりのどこかに隠れておるんじゃ。</string>
     <string name="oak_compass_2">伝説のポケモンが現れると、Glyph Matrixにはポケモンのかわりに矢印が表示される。スマホを水平にして、テーブルに伏せて置くんじゃ。</string>
@@ -541,7 +550,7 @@
     <string name="oak_compass_4">今、練習してみるかね？スマホを伏せて、30秒間、裏側を見ていてくれ。</string>
     <string name="oak_compass_try">やってみる</string>
     <string name="oak_compass_later">あとで</string>
-    <string name="oak_compass_5">「設定 → ゲーム」でいつでも練習できるぞ。がんばるんじゃぞ！</string>
+    <string name="oak_compass_5">「設定 → Glyph Matrix」でいつでも練習できるぞ。がんばるんじゃぞ！</string>
     <string name="bag_pocket_evolution">しょうもうひん</string>
     <string name="bag_pocket_encounters">オン・オフ</string>
     <string name="bag_pocket_fossils">カセキ</string>

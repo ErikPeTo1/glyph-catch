@@ -6,11 +6,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -28,9 +27,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import dev.equalparts.glyph_catch.AppCard
 import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.R
@@ -42,7 +44,18 @@ import java.util.Calendar
 fun SleepSettingsScreen(modifier: Modifier) {
     val context = LocalContext.current
     val prefs = remember { PreferencesManager(context) }
+    val scrollState = rememberScrollState()
 
+    Column(modifier = modifier.verticalScroll(scrollState).padding(vertical = AppSizes.spacingLarge)) {
+        SleepSettingsCard(prefs)
+    }
+}
+
+/** Inline sleep schedule card with bedtime time-picker dialog. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SleepSettingsCard(prefs: PreferencesManager) {
+    val context = LocalContext.current
     var bedtimeMinutes by remember { mutableIntStateOf(prefs.bedtimeMinutes) }
     var showBedtimePicker by remember { mutableStateOf(false) }
 
@@ -68,8 +81,7 @@ fun SleepSettingsScreen(modifier: Modifier) {
         )
     }
 
-    SleepSettingsContent(
-        modifier = modifier,
+    SleepScheduleCard(
         bedtimeMinutes = bedtimeMinutes,
         wakeMinutes = wakeMinutes,
         formatMinutes = { minutes -> formatMinutes(minutes, timeFormat) },
@@ -79,26 +91,6 @@ fun SleepSettingsScreen(modifier: Modifier) {
             showBedtimePicker = true
         }
     )
-}
-
-@Composable
-private fun SleepSettingsContent(
-    modifier: Modifier,
-    bedtimeMinutes: Int,
-    wakeMinutes: Int,
-    formatMinutes: (Int) -> String,
-    onEditBedtime: () -> Unit
-) {
-    val scrollState = rememberScrollState()
-
-    Column(modifier = modifier.verticalScroll(scrollState).padding(vertical = AppSizes.spacingLarge)) {
-        SleepScheduleCard(
-            bedtimeMinutes = bedtimeMinutes,
-            wakeMinutes = wakeMinutes,
-            formatMinutes = formatMinutes,
-            onEditBedtime = onEditBedtime
-        )
-    }
 }
 
 @Composable
@@ -164,7 +156,12 @@ private fun SleepScheduleDescription() {
 @Composable
 private fun SleepScheduleAction(onEditBedtime: () -> Unit) {
     OutlinedButton(onClick = onEditBedtime) {
-        Icon(Icons.Default.Edit, contentDescription = null)
+        Icon(
+            painter = painterResource(R.drawable.ic_action_edit),
+            contentDescription = null,
+            tint = Color.Unspecified,
+            modifier = Modifier.size(18.dp)
+        )
         Spacer(modifier = Modifier.width(AppSizes.spacingSmall))
         Text(stringResource(R.string.sleep_change_bedtime))
     }

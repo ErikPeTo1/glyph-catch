@@ -16,10 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -39,8 +35,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import dev.equalparts.glyph_catch.AppCard
@@ -411,8 +409,10 @@ private fun LocationField(
             } else {
                 IconButton(onClick = onSearchCity, enabled = locationName.isNotBlank()) {
                     Icon(
-                        Icons.Default.Search,
-                        contentDescription = stringResource(R.string.settings_weather_location_search)
+                        painter = painterResource(R.drawable.ic_action_search),
+                        contentDescription = stringResource(R.string.settings_weather_location_search),
+                        tint = Color.Unspecified,
+                        modifier = Modifier.size(AppSizes.iconSizeMedium)
                     )
                 }
             }
@@ -427,7 +427,12 @@ private fun CurrentLocationButton(enabled: Boolean, onClick: () -> Unit) {
         modifier = Modifier.fillMaxWidth(),
         enabled = enabled
     ) {
-        Icon(Icons.Default.LocationOn, contentDescription = null, modifier = Modifier.size(AppSizes.iconSizeSmall))
+        Icon(
+            painter = painterResource(R.drawable.ic_action_location),
+            contentDescription = null,
+            tint = Color.Unspecified,
+            modifier = Modifier.size(AppSizes.iconSizeSmall)
+        )
         Spacer(modifier = Modifier.width(AppSizes.spacingSmall))
         Text(stringResource(R.string.settings_weather_use_current_location))
     }
@@ -472,9 +477,10 @@ private fun WeatherStatusCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                Icons.Default.Info,
+                painter = painterResource(R.drawable.ic_action_info),
                 contentDescription = null,
-                modifier = Modifier.size(AppSizes.iconSizeTiny)
+                tint = Color.Unspecified,
+                modifier = Modifier.size(AppSizes.iconSizeSmall)
             )
             Spacer(modifier = Modifier.width(AppSizes.spacingSmall))
             Column {

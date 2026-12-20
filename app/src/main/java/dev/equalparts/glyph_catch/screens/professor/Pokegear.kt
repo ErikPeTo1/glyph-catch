@@ -79,10 +79,10 @@ fun List<InventoryItem>.ownedItems(): Set<Item> =
  */
 @Composable
 fun rememberPendingCalls(db: PokemonDatabase, preferencesManager: PreferencesManager): List<ProfessorEvent> {
-    val pokedexCount by db.pokemonDao().watchPokedexProgress().collectAsStateWithLifecycle(0)
-    val inventory by db.inventoryDao().watchAllItems().collectAsStateWithLifecycle(emptyList())
-    val pokedexIds by db.pokemonDao().watchCaughtSpeciesIds().collectAsStateWithLifecycle(emptyList())
-    val totalCaught by db.pokemonDao().watchTotalCaughtCount().collectAsStateWithLifecycle(0)
+    val pokedexCount by remember(db) { db.pokemonDao().watchPokedexProgress() }.collectAsStateWithLifecycle(0)
+    val inventory by remember(db) { db.inventoryDao().watchAllItems() }.collectAsStateWithLifecycle(emptyList())
+    val pokedexIds by remember(db) { db.pokemonDao().watchCaughtSpeciesIds() }.collectAsStateWithLifecycle(emptyList())
+    val totalCaught by remember(db) { db.pokemonDao().watchTotalCaughtCount() }.collectAsStateWithLifecycle(0)
     val introSeen = preferencesManager.professorIntroSeen
     val owned = inventory.ownedItems()
     // Read on every recomposition: picking a region with Oak brings that professor's call
@@ -123,7 +123,7 @@ fun rememberPendingCalls(db: PokemonDatabase, preferencesManager: PreferencesMan
  */
 @Composable
 fun ProfessorEventHost(db: PokemonDatabase, preferencesManager: PreferencesManager) {
-    val inventory by db.inventoryDao().watchAllItems().collectAsStateWithLifecycle(null)
+    val inventory by remember(db) { db.inventoryDao().watchAllItems() }.collectAsStateWithLifecycle(null)
     var introSeen by remember { mutableStateOf(preferencesManager.professorIntroSeen) }
     var colorAsked by remember { mutableStateOf(preferencesManager.colorChoiceAsked) }
     if (!colorAsked) {
@@ -185,8 +185,8 @@ fun ProfessorEventHost(db: PokemonDatabase, preferencesManager: PreferencesManag
  */
 @Composable
 private fun NpcEventHost(db: PokemonDatabase, preferencesManager: PreferencesManager, inventory: List<InventoryItem>) {
-    val pokedexCount by db.pokemonDao().watchPokedexProgress().collectAsStateWithLifecycle(-1)
-    val totalCaught by db.pokemonDao().watchTotalCaughtCount().collectAsStateWithLifecycle(-1)
+    val pokedexCount by remember(db) { db.pokemonDao().watchPokedexProgress() }.collectAsStateWithLifecycle(-1)
+    val totalCaught by remember(db) { db.pokemonDao().watchTotalCaughtCount() }.collectAsStateWithLifecycle(-1)
     var finished by remember { mutableStateOf(emptySet<NpcEvent>()) }
     // The Pokémon some calls wait for: Genesect (its Drives) and Rotom (the appliances)
     val registered by produceState(emptySet<Int>(), pokedexCount) {
@@ -264,8 +264,8 @@ fun PokegearScreen(
     onBackClick: () -> Unit,
     onMine: () -> Unit
 ) {
-    val inventory by db.inventoryDao().watchAllItems().collectAsStateWithLifecycle(emptyList())
-    val pokedexIds by db.pokemonDao().watchCaughtSpeciesIds().collectAsStateWithLifecycle(emptyList())
+    val inventory by remember(db) { db.inventoryDao().watchAllItems() }.collectAsStateWithLifecycle(emptyList())
+    val pokedexIds by remember(db) { db.pokemonDao().watchCaughtSpeciesIds() }.collectAsStateWithLifecycle(emptyList())
     val inBox by remember(db) {
         db.pokemonDao().watchAllCaught().map { all -> all.mapTo(HashSet()) { it.speciesId } }
     }.collectAsStateWithLifecycle(emptySet())

@@ -443,7 +443,7 @@ internal fun itemDescription(item: Item): String {
  */
 @Composable
 private fun RegionFilterCard(db: PokemonDatabase, preferencesManager: PreferencesManager) {
-    val inventory by db.inventoryDao().watchAllItems().collectAsStateWithLifecycle(emptyList())
+    val inventory by remember(db) { db.inventoryDao().watchAllItems() }.collectAsStateWithLifecycle(emptyList())
     val owned = inventory.ownedItems()
     val unlocked = Region.entries.filter { it.pokedex == null || it.pokedex in owned }
     var disabled by remember { mutableStateOf(preferencesManager.disabledRegions) }

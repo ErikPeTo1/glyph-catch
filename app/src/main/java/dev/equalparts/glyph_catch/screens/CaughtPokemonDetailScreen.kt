@@ -127,7 +127,9 @@ fun CaughtPokemonDetailScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) { page ->
-            val caughtPokemon by pokemonDao.watchCaughtPokemon(ids[page]).collectAsStateWithLifecycle(null)
+            val id = ids[page]
+            val caughtPokemon by remember(pokemonDao, id) { pokemonDao.watchCaughtPokemon(id) }
+                .collectAsStateWithLifecycle(null)
             CaughtPokemonDetailContent(
                 modifier = Modifier
                     .fillMaxSize()
@@ -474,11 +476,11 @@ private fun ReleaseButton(pokemon: CaughtPokemon, onRelease: () -> Unit) {
 @Composable
 private fun KyuremFusionSection(db: PokemonDatabase, preferences: PreferencesManager, kyurem: CaughtPokemon) {
     if (kyurem.speciesId != KyuremFusion.KYUREM) return
-    val inventory by db.inventoryDao().watchAllItems().collectAsStateWithLifecycle(emptyList())
+    val inventory by remember(db) { db.inventoryDao().watchAllItems() }.collectAsStateWithLifecycle(emptyList())
     val fusion = remember(kyurem.fusedWith) { KyuremFusion.decode(kyurem) }
     val hasSplicers = inventory.any { it.itemId == Item.DNA_SPLICERS.ordinal && it.quantity > 0 }
     if (!hasSplicers && fusion == null) return
-    val all by db.pokemonDao().watchAllCaught().collectAsStateWithLifecycle(emptyList())
+    val all by remember(db) { db.pokemonDao().watchAllCaught() }.collectAsStateWithLifecycle(emptyList())
     val partners = all.filter { KyuremFusion.canBeAbsorbed(it) }
     val scope = rememberCoroutineScope()
     var confirm by remember { mutableStateOf<CaughtPokemon?>(null) }

@@ -28,7 +28,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.equalparts.glyph_catch.AppSizes
-import dev.equalparts.glyph_catch.CatchColors
 import dev.equalparts.glyph_catch.PokemonSpriteCircle
 import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.data.Item
@@ -96,10 +95,12 @@ fun LureRegionsList(
     Column(verticalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)) {
         regions.forEach { entry ->
             val expanded = entry.region in open
+            val containerShape = RoundedCornerShape(AppSizes.spacingSmall)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(CatchColors.Black, RoundedCornerShape(AppSizes.spacingSmall))
+                    .background(MaterialTheme.colorScheme.surfaceVariant, containerShape)
+                    .border(1.dp, MaterialTheme.colorScheme.outline, containerShape)
                     .clickable { open = if (expanded) open - entry.region else open + entry.region }
                     .padding(AppSizes.spacingMedium),
                 verticalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)
@@ -108,19 +109,19 @@ fun LureRegionsList(
                     val dot = Modifier.size(10.dp)
                     Box(
                         if (entry.active) {
-                            dot.background(CatchColors.White, CircleShape)
+                            dot.background(MaterialTheme.colorScheme.primary, CircleShape)
                         } else {
-                            dot.border(1.dp, CatchColors.White, CircleShape)
+                            dot.border(1.dp, MaterialTheme.colorScheme.onSurfaceVariant, CircleShape)
                         }
                     )
                     Spacer(Modifier.size(AppSizes.spacingMedium))
                     Text(
                         stringResource(entry.region.nameRes),
                         style = MaterialTheme.typography.titleMedium,
-                        color = CatchColors.White,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
                     )
-                    Text(if (expanded) "▴" else "▾", color = CatchColors.White)
+                    Text(if (expanded) "▴" else "▾", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (expanded) {
                     Column(
@@ -133,7 +134,7 @@ fun LureRegionsList(
                                     if (entry.unlocked) R.string.lure_region_off else R.string.lure_region_locked
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = CatchColors.White
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         entry.species.chunked(4).forEach { row ->
@@ -159,12 +160,18 @@ private fun LureSpecies(species: PokemonSpecies, known: Boolean, modifier: Modif
     ) {
         Box(contentAlignment = Alignment.Center) {
             PokemonSpriteCircle(pokemonId = species.id, pokemonName = species.displayName, showSprite = known)
-            if (!known) Text("?", style = MaterialTheme.typography.titleLarge, color = CatchColors.White)
+            if (!known) {
+                Text(
+                    "?",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
         Text(
             text = if (known) species.displayName else "???",
             style = MaterialTheme.typography.labelSmall,
-            color = CatchColors.White,
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1
         )
     }

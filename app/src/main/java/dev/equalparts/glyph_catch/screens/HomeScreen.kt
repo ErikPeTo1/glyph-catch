@@ -19,9 +19,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
@@ -48,6 +45,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -133,12 +131,12 @@ fun HomeScreen(
     onPokegearClick: () -> Unit = {},
     onSpeciesClick: (Int) -> Unit = {}
 ) {
-    val recentCatches by db.pokemonDao().watchRecentCatches(5).collectAsStateWithLifecycle(emptyList())
-    val uniqueSpecies by db.pokemonDao().watchPokedexProgress().collectAsStateWithLifecycle(0)
+    val recentCatches by remember(db) { db.pokemonDao().watchRecentCatches(5) }.collectAsStateWithLifecycle(emptyList())
+    val uniqueSpecies by remember(db) { db.pokemonDao().watchPokedexProgress() }.collectAsStateWithLifecycle(0)
     val glyphToyStatusFlow = remember(preferencesManager) { preferencesManager.watchGlyphToyHasTicked() }
     val glyphToyHasTicked by glyphToyStatusFlow.collectAsStateWithLifecycle(false)
-    val totalCaught by db.pokemonDao().watchTotalCaughtCount().collectAsStateWithLifecycle(0)
-    val trainingPartner by db.pokemonDao().watchTrainingPartner().collectAsStateWithLifecycle(null)
+    val totalCaught by remember(db) { db.pokemonDao().watchTotalCaughtCount() }.collectAsStateWithLifecycle(0)
+    val trainingPartner by remember(db) { db.pokemonDao().watchTrainingPartner() }.collectAsStateWithLifecycle(null)
     val superRodIndicatorFlow = remember(preferencesManager) { preferencesManager.watchSuperRodIndicator() }
     val showSuperRodIndicator by superRodIndicatorFlow.collectAsStateWithLifecycle(
         initialValue = preferencesManager.shouldShowSuperRodIndicator()
@@ -299,9 +297,9 @@ fun HomeScreen(
  */
 @Composable
 private fun EggsCard(db: PokemonDatabase) {
-    val inventory by db.inventoryDao().watchAllItems().collectAsStateWithLifecycle(emptyList())
+    val inventory by remember(db) { db.inventoryDao().watchAllItems() }.collectAsStateWithLifecycle(emptyList())
     if (Item.POKEDEX_JOHTO !in inventory.ownedItems()) return
-    val eggs by db.eggDao().watchEggs().collectAsStateWithLifecycle(emptyList())
+    val eggs by remember(db) { db.eggDao().watchEggs() }.collectAsStateWithLifecycle(emptyList())
     Spacer(modifier = Modifier.height(AppSizes.spacingMedium))
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -517,7 +515,12 @@ private fun Header(
                 IconButton(onClick = onPokegearClick) {
                     // A dot when a professor has something for you
                     BadgedBox(badge = { if (hasPendingCall) CallBadge() }) {
-                        Icon(Icons.Default.Phone, contentDescription = stringResource(R.string.pokegear_title))
+                        Icon(
+                            painter = painterResource(R.drawable.ic_home_pokegear),
+                            contentDescription = stringResource(R.string.pokegear_title),
+                            tint = Color.Unspecified,
+                            modifier = Modifier.size(24.dp)
+                        )
                     }
                 }
             }
@@ -525,8 +528,10 @@ private fun Header(
                 // A dot when an achievement has unlocked a new wallpaper
                 BadgedBox(badge = { if (hasNewWallpaper) CallBadge() }) {
                     Icon(
-                        Icons.Default.Settings,
-                        contentDescription = stringResource(R.string.nav_settings)
+                        painter = painterResource(R.drawable.ic_home_settings),
+                        contentDescription = stringResource(R.string.nav_settings),
+                        tint = Color.Unspecified,
+                        modifier = Modifier.size(24.dp)
                     )
                 }
             }

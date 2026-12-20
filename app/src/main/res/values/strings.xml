@@ -127,7 +127,7 @@
     <string name="filter_state_on">Only these</string>
     <string name="filter_state_inverted">Excluded</string>
     <string name="caught_screen_filter_event">Event</string>
-    <string name="caught_screen_filter_shiny">✨ Shiny</string>
+    <string name="caught_screen_filter_shiny">Shiny</string>
     <string name="caught_screen_empty_filtered_title">No Pokémon found</string>
     <string name="caught_screen_empty_filtered_subtitle">Try adjusting your filters</string>
     <string name="caught_screen_empty_title">No Pokémon caught yet</string>

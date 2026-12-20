@@ -151,12 +151,12 @@
     <string name="caught_screen_grid_view">Rasteransicht</string>
     <string name="caught_screen_list_view">Listenansicht</string>
     <string name="settings_appearance_title">Darstellung und Hinweise</string>
-    <string name="settings_section_appearance_description">Sprites und Hinweis auf wartende Pokémon</string>
-    <string name="settings_section_toy_description">Uhr, Begleiter und Helligkeit der Glyph Matrix</string>
+    <string name="settings_section_appearance_description">Sprite-Stil und Begegnungskarte auf Start</string>
+    <string name="settings_section_toy_description">Uhr, Begleiter, Helligkeit und Legendären-Kompass</string>
     <string name="settings_section_report_description">Protokolle, um ein Problem zu melden</string>
     <string name="settings_forum_title">Ideen und Feedback</string>
     <string name="settings_game_title">Spiel</string>
-    <string name="settings_section_game_description">Erscheinungstempo, Kompass, Mine, Schlaf und Wetter</string>
+    <string name="settings_section_game_description">Trainername, Tempo, Hinweise, Mine, Schlaf und Wetter</string>
     <string name="settings_community_title">Community</string>
     <string name="settings_section_community_description">Ideen, Feedback und Dank</string>
     <string name="settings_thanks_title">Danksagungen</string>
@@ -249,6 +249,7 @@
     <string name="detail_section_evolution">Entwicklung</string>
     <string name="caught_screen_filter_more">Filter</string>
     <string name="caught_screen_filter_legendary">Legendäre</string>
+    <string name="caught_screen_filter_maxed">Lv. 100</string>
     <string name="detail_section_items">Items</string>
     <string name="pokedex_filter_undiscovered">Unentdeckt</string>
     <string name="detail_section_capture">Fang</string>
@@ -542,6 +543,14 @@
     <string name="settings_compass_try">Auf der Glyph Matrix ausprobieren</string>
     <string name="settings_compass_style_arrow">Pfeil</string>
     <string name="settings_compass_style_chevrons">Winkel</string>
+    <string name="settings_compass_style_radar">Radar</string>
+    <string name="settings_compass_style_dial">Zifferblatt</string>
+    <string name="settings_trainer_name_title">Trainername</string>
+    <string name="settings_trainer_name_subtitle">Wie dich die Professoren nennen</string>
+    <string name="settings_trainer_name_save">Speichern</string>
+    <string name="settings_wrapped_description">Dein Jahr in Fängen und Momenten</string>
+    <string name="hidden_scenic_cards_title">Szenische Karten</string>
+    <string name="hidden_scenic_cards_subtitle">Zeigt Pixel-Art-Hintergründe hinter ikonischen und legendären Pokémon</string>
     <string name="settings_compass_no_toy">Wähle zuerst Glyph Catch als dein Glyph Toy</string>
     <string name="oak_compass_1">Ich habe Neuigkeiten! Legendäre Pokémon erscheinen nicht einfach auf deiner Glyph Matrix: Sie verstecken sich irgendwo um dich herum.</string>
     <string name="oak_compass_2">Wenn eines erscheint, zeigt die Glyph Matrix statt des Pokémon einen Pfeil. Leg dein Handy flach und mit dem Display nach unten auf einen Tisch.</string>
@@ -549,7 +558,7 @@
     <string name="oak_compass_4">Wollen wir gleich üben? Leg das Handy mit dem Display nach unten und schau 30 Sekunden lang auf die Rückseite.</string>
     <string name="oak_compass_try">Probieren wir es</string>
     <string name="oak_compass_later">Lieber später</string>
-    <string name="oak_compass_5">Du kannst jederzeit unter Einstellungen → Spiel wieder üben. Viel Glück!</string>
+    <string name="oak_compass_5">Du kannst jederzeit unter Einstellungen → Glyph Matrix wieder üben. Viel Glück!</string>
     <string name="bag_pocket_evolution">Verbrauchsitems</string>
     <string name="bag_pocket_encounters">Schaltbares</string>
     <string name="bag_pocket_fossils">Fossilien</string>

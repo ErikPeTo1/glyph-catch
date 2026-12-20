@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -20,7 +21,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -36,6 +36,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -81,7 +82,7 @@ fun InventoryScreen(db: PokemonDatabase, onItemClick: (Item) -> Unit = {}, onScr
 
     val context = LocalContext.current
     val preferences = remember { PreferencesManager(context) }
-    val inventoryItems by db.inventoryDao().watchAllItems().collectAsStateWithLifecycle(emptyList())
+    val inventoryItems by remember(db) { db.inventoryDao().watchAllItems() }.collectAsStateWithLifecycle(emptyList())
     var sort by rememberSaveable { mutableStateOf(ItemSort.TYPE) }
     var gridView by remember { mutableStateOf(preferences.bagGridView) }
     var pocket by rememberSaveable { mutableStateOf<BagPocket?>(null) }
@@ -119,8 +120,10 @@ fun InventoryScreen(db: PokemonDatabase, onItemClick: (Item) -> Unit = {}, onScr
                     }) {
                         if (gridView) {
                             Icon(
-                                Icons.AutoMirrored.Filled.List,
-                                contentDescription = stringResource(R.string.caught_screen_list_view)
+                                painter = painterResource(R.drawable.ic_view_list),
+                                contentDescription = stringResource(R.string.caught_screen_list_view),
+                                tint = Color.Unspecified,
+                                modifier = Modifier.size(24.dp)
                             )
                         } else {
                             Icon(

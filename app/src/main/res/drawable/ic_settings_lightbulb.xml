@@ -4,6 +4,13 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#FF000000"
-        android:pathData="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7zm2.85 11.1l-.85.6V16h-4v-2.3l-.85-.6C7.8 12.16 7 10.63 7 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.63-.8 3.16-2.15 4.1z" />
+        android:pathData="M12,2.75 A9.25,9.25 0 1 1 12,21.25 A9.25,9.25 0 1 1 12,2.75 Z"
+        android:strokeColor="@color/settings_icon_stroke"
+        android:strokeWidth="1.75" />
+    <path
+        android:fillColor="@color/settings_icon_stroke"
+        android:pathData="M8.5,7.4 A1.1,1.1 0 1 0 8.5,9.6 A1.1,1.1 0 1 0 8.5,7.4 Z M12,7.4 A1.1,1.1 0 1 0 12,9.6 A1.1,1.1 0 1 0 12,7.4 Z M15.5,7.4 A1.1,1.1 0 1 0 15.5,9.6 A1.1,1.1 0 1 0 15.5,7.4 Z M8.5,10.9 A1.1,1.1 0 1 0 8.5,13.1 A1.1,1.1 0 1 0 8.5,10.9 Z M15.5,10.9 A1.1,1.1 0 1 0 15.5,13.1 A1.1,1.1 0 1 0 15.5,10.9 Z M8.5,14.4 A1.1,1.1 0 1 0 8.5,16.6 A1.1,1.1 0 1 0 8.5,14.4 Z M12,14.4 A1.1,1.1 0 1 0 12,16.6 A1.1,1.1 0 1 0 12,14.4 Z M15.5,14.4 A1.1,1.1 0 1 0 15.5,16.6 A1.1,1.1 0 1 0 15.5,14.4 Z" />
+    <path
+        android:fillColor="@color/settings_icon_accent"
+        android:pathData="M12,10.8 A1.2,1.2 0 1 0 12,13.2 A1.2,1.2 0 1 0 12,10.8 Z" />
 </vector>

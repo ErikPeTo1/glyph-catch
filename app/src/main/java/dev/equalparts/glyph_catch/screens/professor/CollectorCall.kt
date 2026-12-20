@@ -63,8 +63,8 @@ private enum class CollectorStep { TALK, NO_EGG, PICK, CHOOSE_BABY, THANKS, SHOP
 fun CollectorCall(db: PokemonDatabase, preferencesManager: PreferencesManager, onClose: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val inventory by db.inventoryDao().watchAllItems().collectAsStateWithLifecycle(null)
-    val eggs by db.eggDao().watchEggs().collectAsStateWithLifecycle(null)
+    val inventory by remember(db) { db.inventoryDao().watchAllItems() }.collectAsStateWithLifecycle(null)
+    val eggs by remember(db) { db.eggDao().watchEggs() }.collectAsStateWithLifecycle(null)
     val rows = inventory ?: return
     val eggCount = eggs?.size ?: return
     val stock = remember(rows) {

@@ -60,8 +60,8 @@ fun StatsScreen(db: PokemonDatabase, preferencesManager: PreferencesManager, onB
             delay(30_000)
         }
     }
-    val shinies by db.pokemonDao().watchShinySpeciesIds().collectAsStateWithLifecycle(emptyList())
-    val pokedex by db.pokemonDao().watchPokedexProgress().collectAsStateWithLifecycle(0)
+    val shinies by remember(db) { db.pokemonDao().watchShinySpeciesIds() }.collectAsStateWithLifecycle(emptyList())
+    val pokedex by remember(db) { db.pokemonDao().watchPokedexProgress() }.collectAsStateWithLifecycle(0)
     var selected by remember { mutableIntStateOf(days.lastIndex) }
 
     AppScaffoldWithTopBar(title = stringResource(R.string.stats_title), onBackClick = onBackClick) { paddingValues ->
