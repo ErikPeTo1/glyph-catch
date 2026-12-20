@@ -1,5 +1,6 @@
 package dev.equalparts.glyph_catch.gameplay.spawner
 
+import dev.equalparts.glyph_catch.data.CaughtPokemon
 import dev.equalparts.glyph_catch.data.Eggs
 import dev.equalparts.glyph_catch.data.FOSSILS
 import dev.equalparts.glyph_catch.data.Incenses
@@ -29,6 +30,29 @@ const val SPIRITOMB_POOL = "Spiritomb"
 
 /** The pools a Max Repel keeps away while it lasts: only rare Pokémon (and legendaries) get through. */
 val MAX_REPEL_POOLS = setOf("Common", "Uncommon", "$WINTER_POOL Delibird", "$WINTER_POOL Stantler")
+
+/**
+ * Pools that open on a date or a situation (seasons, storms, charging, full moon): what they bring counts
+ * as an event in the PC. Eggs, gifts, rods and Honey are conditional too, but not events.
+ */
+val EVENT_POOLS = setOf(
+    "Halloween",
+    "Halloween (Johto-Unova)",
+    "Christmas",
+    "Valentine's Day",
+    "Pokémon Day",
+    "New Year",
+    "San Juan",
+    "Thunderstorm",
+    "Thunderstorm (Johto-Unova)",
+    "Charging",
+    "Charging Joltik",
+    "Full moon"
+) + WINTER_POOLS.map { it.first }
+
+/** Specials and event pools. Read from the pool name so catches saved before 4.1.0 count too. */
+val CaughtPokemon.isEventCatch: Boolean
+    get() = isSpecialSpawn || isConditionalSpawn || spawnPoolName in EVENT_POOLS
 
 /** The pool each rod (or the Honey) fishes from. */
 val LURE_POOLS = mapOf(
@@ -728,15 +752,12 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
         // Low battery event
         // =================
         //
-        // When the phone battery runs low, certain Electric-type Pokémon will
-        // appear, including a guaranteed Electrode spawn below 10% battery.
+        // When the phone battery runs low, Voltorb come to feed on what's left,
+        // more of them the closer it gets to empty. Electrode only by evolving.
 
         special(Pokemon.VOLTORB) {
+            activate(50.percent) given { phone.battery < 10 }
             activate(20.percent) given { phone.battery < 15 }
-        }
-
-        special(Pokemon.ELECTRODE) {
-            activate(100.percent) given { trainer.hasNotFound(it) && phone.battery < 10 }
         }
 
         // Fighters

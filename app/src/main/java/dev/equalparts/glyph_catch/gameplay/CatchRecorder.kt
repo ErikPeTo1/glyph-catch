@@ -18,6 +18,7 @@ import dev.equalparts.glyph_catch.data.legendaryLevels
 import dev.equalparts.glyph_catch.data.releasePokemon
 import dev.equalparts.glyph_catch.data.spawnFilter
 import dev.equalparts.glyph_catch.gameplay.spawner.BIRCH_POOL
+import dev.equalparts.glyph_catch.gameplay.spawner.EVENT_POOLS
 import kotlin.math.floor
 import kotlin.random.Random
 import kotlinx.coroutines.CoroutineScope
@@ -60,7 +61,7 @@ internal object CatchRecorder {
             screenOffDurationMinutes = spawn.screenOffDurationMinutes,
             spawnPoolName = spawn.poolName,
             isSpecialSpawn = spawn.poolName.contains("special", ignoreCase = true),
-            isConditionalSpawn = spawn.poolName.contains("event", ignoreCase = true),
+            isConditionalSpawn = spawn.poolName in EVENT_POOLS,
             isShiny = spawn.isShiny,
             form = spawn.form,
             // Like in the games, a Pokémon that hatched with you trusts you more from the start
@@ -110,12 +111,14 @@ internal object CatchRecorder {
      */
     suspend fun catchFromSavedQueue(context: Context): CaughtPokemon? = withContext(Dispatchers.IO) {
         val app = context.applicationContext
-        val queue = PokemonGlyphToyService.readSavedQueue(app).toMutableList()
-        val first = queue.removeFirstOrNull() ?: return@withContext null
-        PokemonGlyphToyService.writeSavedQueue(app, queue)
+        val queue = PokemonGlyphToyService.readSavedQueue(app)
+        val first = queue.firstOrNull() ?: return@withContext null
         val db = PokemonDatabase.getInstance(app)
         val preferences = PreferencesManager(app)
-        record(db, preferences, first, spawnFilter(db, preferences))
+        // Saved first, then out of the queue: if saving fails, it's still waiting instead of lost
+        val caught = record(db, preferences, first, spawnFilter(db, preferences))
+        PokemonGlyphToyService.writeSavedQueue(app, queue.drop(1))
+        caught
     }
 
     private suspend fun awardItems(

@@ -215,7 +215,7 @@
     <string name="caught_detail_empty_title">Pokémon introuvable</string>
     <string name="caught_detail_empty_subtitle">Réessaie depuis la liste des Pokémon capturés.</string>
     <plurals name="caught_detail_screen_off_minutes">
-        <item quantity="one">1 minute</item>
+        <item quantity="one">%d minute</item>
         <item quantity="other">%d minutes</item>
     </plurals>
     <string name="inventory_title">SAC</string>

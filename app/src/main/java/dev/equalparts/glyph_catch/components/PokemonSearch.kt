@@ -15,6 +15,7 @@ import dev.equalparts.glyph_catch.data.displayName
 import dev.equalparts.glyph_catch.data.evolutionFamily
 import dev.equalparts.glyph_catch.data.gender
 import dev.equalparts.glyph_catch.data.nameRes
+import dev.equalparts.glyph_catch.gameplay.spawner.isEventCatch
 import java.text.Normalizer
 import java.util.Locale
 
@@ -226,7 +227,7 @@ object PokemonSearch {
         Keyword.LEGENDARY -> speciesId in LEGENDARY_SPECIES
         Keyword.MYTHICAL -> speciesId in MYTHICAL
         Keyword.EGG -> spawnPoolName == Eggs.POOL_NAME
-        Keyword.EVENT -> isSpecialSpawn || isConditionalSpawn
+        Keyword.EVENT -> isEventCatch
         Keyword.TRAINING -> isTraining
         Keyword.MALE -> appContext?.let { gender(it) } == Gender.MALE
         Keyword.FEMALE -> appContext?.let { gender(it) } == Gender.FEMALE

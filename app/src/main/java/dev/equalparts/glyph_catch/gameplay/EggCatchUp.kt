@@ -19,7 +19,7 @@ object EggCatchUp {
         val hatched = Eggs.warmUp(PokemonDatabase.getInstance(app), PreferencesManager(app))
         if (hatched.isEmpty()) return@withContext
         // Like on the toy, hatched Pokémon always join the queue, even when it's full
-        val queue = PokemonGlyphToyService.readSavedQueue(app) + hatched.map { egg ->
+        val born = hatched.map { egg ->
             PersistentSpawn(
                 pokemonId = egg.speciesId,
                 poolName = Eggs.POOL_NAME,
@@ -29,7 +29,7 @@ object EggCatchUp {
                 isShiny = egg.isShiny ?: Eggs.rollShiny()
             )
         }
-        PokemonGlyphToyService.writeSavedQueue(app, queue)
+        PokemonGlyphToyService.updateSavedQueue(app) { it + born }
         WidgetUpdater.refresh(app)
     }
 }

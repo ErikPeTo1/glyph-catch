@@ -260,7 +260,9 @@ data class GameplayContext(
             if (found) {
                 return@runBlocking false
             }
-            return@runBlocking spawnQueue.none { it.pokemon.id == species.id }
+            // Same lock as the Glyph Toy: Eggs, fossils and calls add to the queue from other threads
+            val queue = spawnQueue
+            return@runBlocking synchronized(queue) { queue.none { it.pokemon.id == species.id } }
         }
 
         /**
@@ -407,13 +409,22 @@ enum class Season {
 
     companion object {
         /** The season by the calendar, unless one is forced in the hidden settings. */
-        fun current(preferences: PreferencesManager): Season =
-            preferences.seasonOverride ?: when (Calendar.getInstance().get(Calendar.MONTH)) {
+        fun current(preferences: PreferencesManager): Season = preferences.seasonOverride ?: of(
+            Calendar.getInstance().get(Calendar.MONTH),
+            // The weather location is the only place the game knows; without one, the north
+            southern = preferences.weatherLatitude < 0f
+        )
+
+        /** Meteorological seasons for a [Calendar] month, the other way round south of the equator. */
+        internal fun of(month: Int, southern: Boolean): Season {
+            val north = when (month) {
                 Calendar.DECEMBER, Calendar.JANUARY, Calendar.FEBRUARY -> WINTER
                 Calendar.MARCH, Calendar.APRIL, Calendar.MAY -> SPRING
                 Calendar.JUNE, Calendar.JULY, Calendar.AUGUST -> SUMMER
                 else -> AUTUMN
             }
+            return if (southern) entries[(north.ordinal + 2) % entries.size] else north
+        }
     }
 }
 

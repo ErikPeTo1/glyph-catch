@@ -96,13 +96,13 @@ data class PersistentSpawn(
 )
 
 /**
- * Too rare to lose: shinies, legendaries, events and what came from an Egg, the lab or a call.
+ * Too rare to lose: shinies, legendaries, one-off specials and what came from an Egg, the lab or a call.
  * You can't flee from them and they're never let go on their own.
+ * Conditional pools (charging, storms, full moon, seasons) don't count: they come often while active.
  */
 val PersistentSpawn.isKeeper: Boolean
     get() = isShiny ||
         isSpecial ||
-        isConditional ||
         pokemonId in LEGENDARY_SPECIES ||
         poolName in PokemonGlyphToyService.ALWAYS_JOIN_POOLS ||
         poolName in GIFT_POOLS
@@ -162,6 +162,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
 
     /** Points to a hiding legendary; see [LegendaryCompass]. */
     private val compass by lazy { LegendaryCompass(this) { _, _ -> updateGlyphMatrix() } }
+    private var compassSpawn: SpawnResult? = null
 
     /** Until when the compass is being tried out from Settings, with no Pokémon involved. */
     private var compassPreviewUntil = 0L
@@ -290,7 +291,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         logLifecycle("toy_connected")
         // Read before the hidden catch-up moves it on
         val lastTickAt = preferencesManager.lastToyTickAt
-        runBlocking { HiddenCatchUp.run(applicationContext, fromToy = true) }
+        runBlocking { HiddenCatchUp.run(applicationContext, toyWeather = gameplayContext.weatherProvider) }
         restoreSpawnQueue()
         aodActive = false
         catchUpSwitchedOff(lastTickAt, preferencesManager.lastToyMinutesOff)
@@ -784,8 +785,13 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
             )
             return
         }
+
         // Once the spawn flash is over, a legendary hides until the phone points at it
         if (currentSpawn != null && displayedSpawn === currentSpawn && usesCompass(currentSpawn)) {
+            if (compassSpawn !== currentSpawn) {
+                compass.stop()
+                compassSpawn = currentSpawn
+            }
             compass.start()
             if (!compass.aligned) {
                 val frame = compassFrame()
@@ -796,6 +802,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
             }
         } else {
             compass.stop()
+            compassSpawn = null
         }
 
         if (currentSpawn != null) {
@@ -1012,9 +1019,10 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
     }
 
     /** What the matrix shows while a legendary hides, in the style the player chose. */
-    private fun compassFrame(): IntArray = when (preferencesManager.compassStyle) {
-        PreferencesManager.COMPASS_CHEVRONS -> CompassMath.chevronFrame(GLYPH_MATRIX_SIZE, compass.relative)
-        else -> CompassMath.bigArrowFrame(GLYPH_MATRIX_SIZE, compass.relative)
+    private fun compassFrame(): IntArray = if (!compass.hasReading) {
+        CompassMath.calibratingFrame(GLYPH_MATRIX_SIZE)
+    } else {
+        CompassMath.frameForStyle(preferencesManager.compassStyle, GLYPH_MATRIX_SIZE, compass.relative)
     }
 
     /** Legendaries hide around you on phones that catch with the button, if the player wants. */
@@ -1303,6 +1311,10 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
                 putString(PREFS_KEY_SPAWN_QUEUE, widgetJson.encodeToString(queue))
             }
         }
+
+        /** Changes the saved queue under the lock the catches from the app and widgets take, so none is lost or doubled. */
+        suspend fun updateSavedQueue(context: Context, change: (List<PersistentSpawn>) -> List<PersistentSpawn>) =
+            savedQueueMutex.withLock { writeSavedQueue(context, change(readSavedQueue(context))) }
 
         /** Empties the queue, saved and running, so an imported save doesn't bring the old one's Pokémon. */
         fun clearQueue(context: Context) {

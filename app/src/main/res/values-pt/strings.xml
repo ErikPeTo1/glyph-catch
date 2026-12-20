@@ -215,7 +215,7 @@
     <string name="caught_detail_empty_title">Pokémon não encontrado</string>
     <string name="caught_detail_empty_subtitle">Tente de novo pela lista de capturados.</string>
     <plurals name="caught_detail_screen_off_minutes">
-        <item quantity="one">1 minuto</item>
+        <item quantity="one">%d minuto</item>
         <item quantity="other">%d minutos</item>
     </plurals>
     <string name="inventory_title">MOCHILA</string>

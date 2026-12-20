@@ -25,6 +25,8 @@ class KeeperTest {
         assertTrue(spawn(244, pool = "Rare").isKeeper) // Entei
         assertTrue(spawn(133, special = true).isKeeper)
         assertTrue(spawn(172, pool = Eggs.POOL_NAME).isKeeper)
+        // Charging, storms and seasons are frequent while active: blocking Flee there locked it for hours
+        assertFalse(spawn(595, pool = "Charging Joltik").copy(isConditional = true).isKeeper)
     }
 
     @Test

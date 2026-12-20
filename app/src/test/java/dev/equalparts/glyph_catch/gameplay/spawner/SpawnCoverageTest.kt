@@ -198,4 +198,18 @@ class SpawnCoverageTest {
             }
         }
     }
+
+    @Test
+    fun `every conditional pool is either an event or one of the known non-event pools`() {
+        val conditional = createSpawnRules(createMockContext()).pools
+            .filter { it.isConditional && !it.isSpecial }
+            .map { it.name }
+            .toSet()
+        assertTrue("EVENT_POOLS names a pool that no longer exists", conditional.containsAll(EVENT_POOLS))
+        assertEquals(
+            "A new conditional pool: add it to EVENT_POOLS if it's an event",
+            setOf("Starter Pseudo", "Egg", "Birch", "Spiritomb", "Fossil", "Old Rod", "Good Rod", "Super Rod", "Honey"),
+            conditional - EVENT_POOLS
+        )
+    }
 }
