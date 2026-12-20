@@ -34,8 +34,6 @@ google-services.json
 # Android Profiling
 *.hprof
 
-# Claude Code
-.claude/settings.local.json
 nul
 
 keystore.base64
@@ -48,9 +46,7 @@ actualizar.ps1
 # Personal sprite viewer for the Glyph Matrix (development tool)
 viewer/
 
-# Notes for local coding tools
-CLAUDE.md
-AGENTS.md
+# Pokédex data cache
 tools/pokedex/cache/
 
 # Item sprite tooling
