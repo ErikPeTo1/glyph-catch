@@ -14,8 +14,8 @@ import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.util.PokemonSpriteUtils
 
 /** Around the Poké Ball, clockwise from the top: just outside it, just inside the round matrix. */
-private val DOTS_13 = listOf(6 to 1, 10 to 2, 11 to 6, 10 to 10, 6 to 11, 2 to 10, 1 to 6, 2 to 2)
-private val DOTS_25 = listOf(12 to 0, 20 to 3, 23 to 12, 20 to 20, 12 to 23, 3 to 20, 0 to 12, 3 to 3)
+internal val DOTS_13 = listOf(6 to 1, 10 to 2, 11 to 6, 10 to 10, 6 to 11, 2 to 10, 1 to 6, 2 to 2)
+internal val DOTS_25 = listOf(12 to 0, 19 to 3, 23 to 12, 19 to 20, 12 to 23, 4 to 20, 0 to 12, 4 to 3)
 
 /** Brightest value of a Glyph Matrix LED (0..4095 in the SDK): frames hold one brightness per LED, not a color. */
 internal const val MAX_LED_BRIGHTNESS = 4095

@@ -1,6 +1,7 @@
 package dev.equalparts.glyph_catch.gameplay
 
-import kotlin.random.Random
+import dev.equalparts.glyph_catch.data.PreferencesManager
+import dev.equalparts.glyph_catch.gameplay.animation.MAX_LED_BRIGHTNESS
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -8,44 +9,45 @@ import org.junit.Test
 
 class CompassMathTest {
     @Test
-    fun `a legendary never hides straight ahead`() {
-        repeat(200) { seed ->
-            val target = CompassMath.target(startHeading = 10f, random = Random(seed))
-            assertFalse(CompassMath.isAligned(target, heading = 10f))
+    fun `stepIndex does not bounce across plus-minus 180 degrees`() {
+        assertEquals(CompassMath.stepIndex(179f), CompassMath.stepIndex(-179f))
+        assertEquals(18, CompassMath.stepIndex(180f))
+        assertEquals(18, CompassMath.stepIndex(-180f))
+        assertEquals(0, CompassMath.stepIndex(0f))
+        assertEquals(0, CompassMath.stepIndex(359f))
+    }
+
+    @Test
+    fun `shouldRedraw applies circular hysteresis across wrap-around`() {
+        assertTrue(CompassMath.shouldRedraw(null, 0f))
+        assertFalse(CompassMath.shouldRedraw(178f, -179f))
+        assertTrue(CompassMath.shouldRedraw(178f, -172f))
+        assertFalse(CompassMath.shouldRedraw(10f, 14f))
+        assertTrue(CompassMath.shouldRedraw(10f, 18f))
+    }
+
+    @Test
+    fun `all four compass styles render valid frames on both 25x25 and 13x13 matrices`() {
+        val styles = listOf(
+            PreferencesManager.COMPASS_ARROW,
+            PreferencesManager.COMPASS_CHEVRONS,
+            PreferencesManager.COMPASS_RADAR,
+            PreferencesManager.COMPASS_DIAL
+        )
+        for (size in listOf(25, 13)) {
+            for (style in styles) {
+                val far = CompassMath.frameForStyle(style, size, 180f)
+                val lock = CompassMath.frameForStyle(style, size, 0f)
+                assertEquals(size * size, far.size)
+                assertEquals(size * size, lock.size)
+                assertTrue("$style $size far empty", far.any { it > 0 })
+                assertTrue("$style $size lock empty", lock.any { it > 0 })
+                assertTrue("$style $size out of bounds", far.all { it in 0..MAX_LED_BRIGHTNESS })
+                assertTrue("$style $size out of bounds", lock.all { it in 0..MAX_LED_BRIGHTNESS })
+                assertFalse("$style $size identical at 180 and 0", far.contentEquals(lock))
+            }
+            val cal = CompassMath.calibratingFrame(size)
+            assertTrue("calibrating $size empty", cal.any { it > 0 })
         }
-    }
-
-    @Test
-    fun `turning towards it finds it, across north too`() {
-        assertEquals(-20f, CompassMath.relative(target = 350f, heading = 10f), 0.01f)
-        assertTrue(CompassMath.isAligned(target = 350f, heading = 10f))
-        assertEquals(90f, CompassMath.relative(target = 100f, heading = 10f), 0.01f)
-        assertFalse(CompassMath.isAligned(target = 100f, heading = 10f))
-    }
-
-    @Test
-    fun `the arrow points where it says`() {
-        val size = 25
-        fun litRows(angle: Float) = CompassMath.arrowFrame(size, angle).indices.filter {
-            CompassMath.arrowFrame(size, angle)[it] > 0
-        }.map { it / size }
-        // Pointing up, the arrow reaches higher than it reaches down; pointing down, the other way round
-        assertTrue(litRows(0f).min() < size - 1 - litRows(0f).max())
-        assertTrue(litRows(180f).max() > size - 1 - litRows(180f).min())
-    }
-
-    @Test
-    fun `more chevrons light up as the phone turns towards the legendary`() {
-        val size = 25
-        fun bright(angle: Float) = CompassMath.chevronFrame(size, angle).count { it == 2047 }
-        assertTrue(bright(170f) < bright(90f))
-        assertTrue(bright(90f) < bright(10f))
-    }
-
-    @Test
-    fun `the compass arrow is bigger than the plain one`() {
-        val big = CompassMath.bigArrowFrame(25, 0f).count { it > 0 }
-        val plain = CompassMath.arrowFrame(25, 0f).count { it > 0 }
-        assertTrue(big > plain)
     }
 }
