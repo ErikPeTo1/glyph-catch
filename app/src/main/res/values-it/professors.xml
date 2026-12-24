@@ -552,6 +552,11 @@
     <string name="settings_matrix_progress_off">No</string>
     <string name="settings_sturdy_wall_title">Parete resistente</string>
     <string name="settings_sturdy_wall_subtitle">La parete della miniera regge il 50% di crepe in più prima di crollare</string>
+    <string name="settings_throw_title">Lancia per catturare</string>
+    <string name="settings_throw_subtitle">Con una Poké Ball sulla Glyph Matrix, un colpo di polso con il telefono in mano cattura il primo Pokémon in attesa</string>
+    <string name="settings_throw_warning_title">Tienilo stretto!</string>
+    <string name="settings_throw_warning">Non lasciare mai il telefono: basta un breve colpo di polso. Controlla che non ci sia niente e nessuno vicino a te.\n\nUn movimento brusco può catturare un Pokémon senza volerlo, e consuma un po’ più di batteria finché ce n’è uno in attesa.</string>
+    <string name="settings_throw_accept">Attiva</string>
     <string name="settings_tap_cry_title">Verso al tocco</string>
     <string name="settings_tap_cry_subtitle">Toccando un Pokémon nel Pokédex o nella sua scheda senti il suo verso</string>
     <string name="settings_sprite_style_title">Sprite</string>

@@ -544,6 +544,11 @@
     <string name="settings_matrix_progress_off">オフ</string>
     <string name="settings_sturdy_wall_title">頑丈な壁</string>
     <string name="settings_sturdy_wall_subtitle">鉱山の壁が崩れるまでに、1.5倍のひびに耐えられます</string>
+    <string name="settings_throw_title">投げて捕まえる</string>
+    <string name="settings_throw_subtitle">Glyph Matrixにモンスターボールが出ているとき、スマホを握ったまま手首を振ると、待っている最初のポケモンを捕まえます</string>
+    <string name="settings_throw_warning_title">しっかり握って！</string>
+    <string name="settings_throw_warning">スマホは絶対に手から離さないでください。手首を軽く振るだけで十分です。まわりに人や物がないか確かめましょう。\n\n急に動かすと、意図せずポケモンを捕まえることがあります。また、ポケモンが待っている間は電池を少し多く使います。</string>
+    <string name="settings_throw_accept">オンにする</string>
     <string name="settings_tap_cry_title">タッチで鳴き声</string>
     <string name="settings_tap_cry_subtitle">図鑑やステータス画面でポケモンにタッチすると鳴き声が流れます</string>
     <string name="settings_sprite_style_title">スプライト</string>

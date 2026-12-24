@@ -599,6 +599,11 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     <string name="settings_matrix_progress_off">Off</string>
     <string name="settings_sturdy_wall_title">Sturdy wall</string>
     <string name="settings_sturdy_wall_subtitle">The mine wall takes half as many cracks again before it gives way</string>
+    <string name="settings_throw_title">Throw to catch</string>
+    <string name="settings_throw_subtitle">With a Poké Ball on the Glyph Matrix, flick your wrist with the phone in your hand to catch the first Pokémon waiting</string>
+    <string name="settings_throw_warning_title">Hold on tight!</string>
+    <string name="settings_throw_warning">Never let go of the phone: a short flick of the wrist is enough. Make sure there\'s nothing and nobody around you.\n\nA sudden movement can catch a Pokémon without meaning to, and it uses a little more battery while one is waiting.</string>
+    <string name="settings_throw_accept">Turn on</string>
     <string name="settings_tap_cry_title">Cry on tap</string>
     <string name="settings_tap_cry_subtitle">Tapping a Pokémon in the Pokédex or its summary plays its cry</string>
     <string name="settings_sprite_style_title">Sprites</string>

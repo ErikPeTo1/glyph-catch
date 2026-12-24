@@ -552,6 +552,11 @@
     <string name="settings_matrix_progress_off">Non</string>
     <string name="settings_sturdy_wall_title">Paroi solide</string>
     <string name="settings_sturdy_wall_subtitle">La paroi de la mine supporte moitié plus de fissures avant de s’effondrer</string>
+    <string name="settings_throw_title">Lancer pour attraper</string>
+    <string name="settings_throw_subtitle">Quand une Poké Ball s’affiche sur la Glyph Matrix, un coup de poignet, téléphone en main, attrape le premier Pokémon en attente</string>
+    <string name="settings_throw_warning_title">Tiens-le bien !</string>
+    <string name="settings_throw_warning">Ne lâche jamais le téléphone : un petit coup de poignet suffit. Vérifie qu’il n’y a rien ni personne autour de toi.\n\nUn mouvement brusque peut attraper un Pokémon sans le vouloir, et la batterie s’use un peu plus tant qu’un Pokémon attend.</string>
+    <string name="settings_throw_accept">Activer</string>
     <string name="settings_tap_cry_title">Cri au toucher</string>
     <string name="settings_tap_cry_subtitle">Toucher un Pokémon dans le Pokédex ou sa fiche joue son cri</string>
     <string name="settings_sprite_style_title">Sprites</string>

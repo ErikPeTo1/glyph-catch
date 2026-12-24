@@ -552,6 +552,11 @@
     <string name="settings_matrix_progress_off">Não</string>
     <string name="settings_sturdy_wall_title">Parede resistente</string>
     <string name="settings_sturdy_wall_subtitle">A parede da mina aguenta 50% mais rachaduras antes de desabar</string>
+    <string name="settings_throw_title">Lançar para capturar</string>
+    <string name="settings_throw_subtitle">Com uma Poké Bola na Glyph Matrix, um movimento rápido do pulso com o celular na mão captura o primeiro Pokémon à espera</string>
+    <string name="settings_throw_warning_title">Segure firme!</string>
+    <string name="settings_throw_warning">Nunca solte o celular: basta um movimento curto do pulso. Veja se não há nada nem ninguém por perto.\n\nUm movimento brusco pode capturar um Pokémon sem querer, e gasta um pouco mais de bateria enquanto houver um esperando.</string>
+    <string name="settings_throw_accept">Ativar</string>
     <string name="settings_tap_cry_title">Grito ao tocar</string>
     <string name="settings_tap_cry_subtitle">Ao tocar num Pokémon na Pokédex ou na ficha dele, toca o seu grito</string>
     <string name="settings_sprite_style_title">Sprites</string>

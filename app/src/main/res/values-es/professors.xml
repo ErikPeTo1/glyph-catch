@@ -552,6 +552,11 @@
     <string name="settings_matrix_progress_off">No</string>
     <string name="settings_sturdy_wall_title">Pared resistente</string>
     <string name="settings_sturdy_wall_subtitle">La pared de la mina aguanta la mitad más de grietas antes de derrumbarse</string>
+    <string name="settings_throw_title">Lanzar para atrapar</string>
+    <string name="settings_throw_subtitle">Con una Poké Ball en la Glyph Matrix, da un golpe de muñeca con el móvil en la mano y atraparás al primer Pokémon que espera</string>
+    <string name="settings_throw_warning_title">¡Agárralo bien!</string>
+    <string name="settings_throw_warning">No sueltes nunca el móvil: basta un golpe corto de muñeca. Mira que no haya nada ni nadie cerca.\n\nUn movimiento brusco puede atrapar a un Pokémon sin querer, y gasta algo más de batería mientras haya alguno esperando.</string>
+    <string name="settings_throw_accept">Activar</string>
     <string name="settings_tap_cry_title">Grito al tocar</string>
     <string name="settings_tap_cry_subtitle">Al tocar un Pokémon en la Pokédex o en su ficha suena su grito</string>
     <string name="settings_sprite_style_title">Sprites</string>

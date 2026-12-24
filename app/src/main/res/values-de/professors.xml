@@ -552,6 +552,11 @@
     <string name="settings_matrix_progress_off">Aus</string>
     <string name="settings_sturdy_wall_title">Robuste Wand</string>
     <string name="settings_sturdy_wall_subtitle">Die Wand in der Mine hält anderthalbmal so viele Risse aus, bevor sie einstürzt</string>
+    <string name="settings_throw_title">Werfen zum Fangen</string>
+    <string name="settings_throw_subtitle">Zeigt die Glyph Matrix einen Pokéball, fängst du das erste wartende Pokémon mit einem Schwung aus dem Handgelenk, das Handy fest in der Hand</string>
+    <string name="settings_throw_warning_title">Gut festhalten!</string>
+    <string name="settings_throw_warning">Lass das Handy nie los: Ein kurzer Schwung aus dem Handgelenk genügt. Achte darauf, dass nichts und niemand in der Nähe ist.\n\nEine ruckartige Bewegung kann versehentlich ein Pokémon fangen, und solange eines wartet, wird etwas mehr Akku verbraucht.</string>
+    <string name="settings_throw_accept">Einschalten</string>
     <string name="settings_tap_cry_title">Ruf beim Antippen</string>
     <string name="settings_tap_cry_subtitle">Tippst du ein Pokémon im Pokédex oder in seiner Übersicht an, ertönt sein Ruf</string>
     <string name="settings_sprite_style_title">Sprites</string>

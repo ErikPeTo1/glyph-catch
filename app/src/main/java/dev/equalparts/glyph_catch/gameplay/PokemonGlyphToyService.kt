@@ -171,6 +171,14 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
     private val compass by lazy { LegendaryCompass(this) { _, _ -> updateGlyphMatrix() } }
     private var compassSpawn: SpawnResult? = null
 
+    /** Catches the first one waiting with a throw, on phones without a button for it. */
+    private val throwGesture by lazy {
+        ThrowGesture(this) {
+            preferencesManager.dailyStats.bump("throw_gesture")
+            coroutineScope?.launch { catchFirst() }
+        }
+    }
+
     /** Until when the compass is being tried out from Settings, with no Pokémon involved. */
     private var compassPreviewUntil = 0L
 
@@ -283,6 +291,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         reviveJob?.cancel()
         reviveJob = null
         compass.stop()
+        throwGesture.stop()
         if (::gameplayContext.isInitialized) {
             gameplayContext.weatherProvider.close()
         }
@@ -334,6 +343,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         reviveJob?.cancel()
         reviveJob = null
         compass.stop()
+        throwGesture.stop()
         if (::animationCoordinator.isInitialized) {
             animationCoordinator.cancelActive()
         }
@@ -956,6 +966,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
      */
     private fun showPokeBall(brightnessFactor: Float?): Boolean {
         val waiting = synchronized(spawnQueue) { spawnQueue.toList() }
+        if (waiting.isNotEmpty() && preferencesManager.throwToCatch) throwGesture.start() else throwGesture.stop()
         if (waiting.isEmpty()) {
             // Elsewhere the usual clock or companion; the small matrix only fits the time
             if (!GlyphDevice.isPhone4aPro) return false

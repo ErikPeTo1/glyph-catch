@@ -161,6 +161,11 @@ class PreferencesManager(context: Context) {
         get() = prefs.getBoolean(KEY_NIGHTMARE_TEST, false)
         set(value) = prefs.edit { putBoolean(KEY_NIGHTMARE_TEST, value) }
 
+    /** On the Phone (4a) Pro, throwing with the phone in the hand catches the Pokémon waiting. */
+    var throwToCatch: Boolean
+        get() = prefs.getBoolean(KEY_THROW_TO_CATCH, false)
+        set(value) = prefs.edit { putBoolean(KEY_THROW_TO_CATCH, value) }
+
     /** Birch's Poochyena is waiting to join the Glyph Matrix queue. */
     var birchPoochyenaPending: Boolean
         get() = prefs.getBoolean(KEY_BIRCH_POOCHYENA, false)
@@ -1023,6 +1028,7 @@ class PreferencesManager(context: Context) {
         private val REPEL_TOGGLE_KEYS = setOf(KEY_REPEL_ACTIVE, KEY_SUPER_REPEL_ACTIVE)
         private const val KEY_SIMULATE_4A_PRO = "simulate_4a_pro"
         private const val KEY_NIGHTMARE_DAY = "nightmare_day"
+        private const val KEY_THROW_TO_CATCH = "throw_to_catch"
         private const val KEY_NIGHTMARE_TEST = "nightmare_test"
         private const val KEY_SCENIC_CARDS = "scenic_cards"
         private const val KEY_WEATHER_OVERRIDE = "weather_override"

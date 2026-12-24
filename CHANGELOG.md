@@ -25,6 +25,7 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 - Only one incense burns at a time: light another and it waits in line, shown on Home, until the first burns out. Tap it on Home to light one of the others first (the one burning keeps the time it had left) or put one out.
 - While Ada revives a fossil, Home shows it with a progress bar, like the Eggs. Thanks to Amar for the idea.
 - The Collector gives a Max Repel for 3 Heart Scales, once the clerk has brought you the first ones.
+- Throw to catch, on the Phone (4a) Pro: with the Glyph Toy on and a Poké Ball on the Glyph Matrix, flick your wrist with the phone in your hand and you catch the first Pokémon waiting. Hold on tight! It's off until you turn it on in Settings → Glyph Matrix.
 - A Discord server for players, to share catches and chat: Settings → Community.
 - Flee: pass on the Pokémon waiting without catching it, from Home or the notification. Shinies, legendaries, special appearances, Eggs, fossils and gifts can't flee. Thanks to the forum for the idea.
 - Let go of repeats (Settings): keep at most 1 to 5 of each Pokémon, and a new copy over that is let go at once, leaving its Rare Candy. Shinies, legendaries, special appearances, Eggs, fossils and gifts always stay.

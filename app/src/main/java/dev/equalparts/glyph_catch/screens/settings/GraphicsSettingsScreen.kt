@@ -31,6 +31,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -56,6 +57,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.equalparts.glyph_catch.AppAlertDialog
 import dev.equalparts.glyph_catch.AppCard
 import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.R
@@ -170,6 +172,7 @@ fun MatrixSettingsScreen(modifier: Modifier) {
         )
 
         if (!GlyphDevice.isPhone4aPro) CompassCard(prefs)
+        if (GlyphDevice.pokeBallMode(prefs)) ThrowCard(prefs)
 
         MatrixProgressCard(prefs)
 
@@ -179,6 +182,41 @@ fun MatrixSettingsScreen(modifier: Modifier) {
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Center
+        )
+    }
+}
+
+/** Throwing to catch, off until the player has read how not to break anything. */
+@Composable
+private fun ThrowCard(prefs: PreferencesManager) {
+    var on by remember { mutableStateOf(prefs.throwToCatch) }
+    var asking by remember { mutableStateOf(false) }
+    fun set(value: Boolean) {
+        on = value
+        prefs.throwToCatch = value
+        // Right now, not when the toy next redraws up to a minute later
+        PokemonGlyphToyService.refreshIdleDisplay()
+    }
+    VisualToggleCard(
+        title = stringResource(R.string.settings_throw_title),
+        subtitle = stringResource(R.string.settings_throw_subtitle),
+        checked = on,
+        onCheckedChange = { if (it) asking = true else set(false) }
+    )
+    if (asking) {
+        AppAlertDialog(
+            onDismissRequest = { asking = false },
+            title = { Text(stringResource(R.string.settings_throw_warning_title)) },
+            text = { Text(stringResource(R.string.settings_throw_warning)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    set(true)
+                    asking = false
+                }) { Text(stringResource(R.string.settings_throw_accept)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { asking = false }) { Text(stringResource(R.string.item_usage_cancel_button)) }
+            }
         )
     }
 }
