@@ -27,8 +27,7 @@ val CHOICE_EVOLUTIONS = setOf(236, 366)
 private fun PokemonSpecies.evolutionTargets(gender: Gender): List<PokemonSpecies> =
     evolvesTo.filter { canEvolveInto(it, gender) }.mapNotNull { Pokemon[it] }
 
-private fun CaughtPokemon.evolutionTargets(): List<PokemonSpecies> =
-    Pokemon[speciesId]?.evolutionTargets(gender).orEmpty()
+fun CaughtPokemon.evolutionTargets(): List<PokemonSpecies> = Pokemon[speciesId]?.evolutionTargets(gender).orEmpty()
 
 /** Whether leveling up to [level] with this [friendship] meets this evolution's requirement. */
 private fun PokemonSpecies.evolvesOnLevelUp(level: Int, friendship: Int, time: DayTime?): Boolean =

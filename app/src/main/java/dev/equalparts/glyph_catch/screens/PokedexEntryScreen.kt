@@ -535,7 +535,7 @@ private fun EvolutionMember(
 }
 
 @Composable
-private fun requirementLabel(requirement: EvolutionRequirement?): String? = when (requirement) {
+internal fun requirementLabel(requirement: EvolutionRequirement?): String? = when (requirement) {
     is EvolutionRequirement.Level -> stringResource(R.string.pokedex_evolution_level, requirement.level)
     is EvolutionRequirement.Stone -> stringResource(requirement.item.nameRes())
     EvolutionRequirement.Trade -> stringResource(Item.LINKING_CORD.nameRes())

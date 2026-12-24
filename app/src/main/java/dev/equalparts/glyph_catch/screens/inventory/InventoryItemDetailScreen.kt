@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -46,14 +45,16 @@ import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.displayName
 import dev.equalparts.glyph_catch.data.isHoldable
 import dev.equalparts.glyph_catch.data.nameRes
+import dev.equalparts.glyph_catch.screens.EvolutionBubbles
 import dev.equalparts.glyph_catch.screens.professor.GiftBubble
 import dev.equalparts.glyph_catch.screens.rememberDayTime
 import dev.equalparts.glyph_catch.util.CandyEvolution
 import dev.equalparts.glyph_catch.util.ItemUsageError
 import dev.equalparts.glyph_catch.util.ItemUsageResult
 import dev.equalparts.glyph_catch.util.candyEvolution
+import dev.equalparts.glyph_catch.util.evolutionTargets
+import dev.equalparts.glyph_catch.util.itemEvolutionTargets
 import dev.equalparts.glyph_catch.util.maxRareCandies
-import dev.equalparts.glyph_catch.util.tradeTargets
 import dev.equalparts.glyph_catch.util.useItemOnPokemon
 import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
@@ -187,14 +188,9 @@ internal fun UseItemDialog(
     val speciesName = Pokemon[selectedPokemon.speciesId]?.displayName ?: stringResource(R.string.common_unknown)
     val displayName = selectedPokemon.nickname ?: speciesName
     val choices = remember(selectedPokemon, item) {
-        if (item == Item.LINKING_CORD) tradeTargets(selectedPokemon) else emptyList()
+        itemEvolutionTargets(item, selectedPokemon)
     }
     var chosenTarget by remember(selectedPokemon) { mutableStateOf<Int?>(null) }
-    // A shiny evolves into a shiny: it's new until that shiny has been seen
-    val pokedexIds by remember(selectedPokemon.isShiny) {
-        val dao = db.pokemonDao()
-        if (selectedPokemon.isShiny) dao.watchShinySpeciesIds() else dao.watchCaughtSpeciesIds()
-    }.collectAsStateWithLifecycle(emptyList())
     val maxCandies = if (item == Item.RARE_CANDY) {
         maxRareCandies(selectedPokemon, quantity)
     } else {
@@ -330,27 +326,21 @@ internal fun UseItemDialog(
                     )
                 }
                 if (item == Item.RARE_CANDY) {
-                    CandyEvolutionText(candyEvolution(selectedPokemon, candyAmount, rememberDayTime()))
+                    val evolution = candyEvolution(selectedPokemon, candyAmount, rememberDayTime())
+                    CandyEvolutionText(evolution)
+                    val targets = when (evolution) {
+                        is CandyEvolution.Evolves -> evolution.path
+                        is CandyEvolution.Random -> evolution.path + evolution.options
+                        CandyEvolution.Choice -> selectedPokemon.evolutionTargets()
+                        else -> emptyList()
+                    }
+                    EvolutionBubbles(db, selectedPokemon, targets)
                 }
                 if (choices.size > 1) {
                     Text(stringResource(R.string.evolution_choose_prompt))
-                    Row(horizontalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)) {
-                        choices.forEach { target ->
-                            FilterChip(
-                                selected = chosenTarget == target.id,
-                                onClick = { chosenTarget = target.id },
-                                label = {
-                                    Text(
-                                        if (target.id in pokedexIds) {
-                                            "✓ " + target.displayName
-                                        } else {
-                                            target.displayName + " · " + stringResource(R.string.evolution_new)
-                                        }
-                                    )
-                                }
-                            )
-                        }
-                    }
+                    EvolutionBubbles(db, selectedPokemon, choices, selectedId = chosenTarget) { chosenTarget = it.id }
+                } else {
+                    EvolutionBubbles(db, selectedPokemon, choices)
                 }
             }
         }

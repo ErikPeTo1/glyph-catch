@@ -1,10 +1,8 @@
 package dev.equalparts.glyph_catch.screens
 
 import android.text.format.DateFormat
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -14,11 +12,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -37,8 +33,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -52,7 +46,6 @@ import dev.equalparts.glyph_catch.AppEmptyState
 import dev.equalparts.glyph_catch.AppScaffoldWithTopBar
 import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.ItemGlyphCircle
-import dev.equalparts.glyph_catch.PokemonSpriteCircle
 import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.components.formLabel
 import dev.equalparts.glyph_catch.data.CaughtPokemon
@@ -78,6 +71,7 @@ import dev.equalparts.glyph_catch.util.EventHelpers
 import dev.equalparts.glyph_catch.util.GlyphDevice
 import dev.equalparts.glyph_catch.util.canHoldEverstone
 import dev.equalparts.glyph_catch.util.canUseItemOn
+import dev.equalparts.glyph_catch.util.evolutionTargets
 import dev.equalparts.glyph_catch.util.levelChoiceTargets
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -300,7 +294,7 @@ private fun CaughtPokemonDetailContent(
 
             val choices = remember(pokemon) { levelChoiceTargets(pokemon) }
             if (choices.isNotEmpty()) {
-                EvolutionChoiceCard(choices = choices) { target ->
+                EvolutionChoiceCard(db = db, pokemon = pokemon, choices = choices) { target ->
                     scope.launch {
                         val registered = pokemonDao.evolveCaught(pokemon, target.id, pokemon.level, pokemon.exp)
                         preferencesManager.dailyStats.add(Stat.EVOLUTIONS)
@@ -319,8 +313,16 @@ private fun CaughtPokemonDetailContent(
             FormsSection(db = db, pokemon = pokemon)
 
             val everstone = canHoldEverstone(pokemon)
-            if (everstone || friendshipEvolutions(pokemon).isNotEmpty()) {
+            // Ready to choose, the card above already shows them
+            val evolutions = if (choices.isEmpty()) pokemon.evolutionTargets() else emptyList()
+            if (evolutions.isNotEmpty()) {
                 DetailSection(title = stringResource(R.string.detail_section_evolution)) {
+                    EvolutionBubbles(
+                        db = db,
+                        pokemon = pokemon,
+                        targets = evolutions,
+                        detail = { requirementLabel(it.evolutionRequirement) }
+                    )
                     FriendshipEvolutionHint(pokemon = pokemon)
                     if (everstone) {
                         EverstoneRow(locked = pokemon.evolutionLocked) { locked ->
@@ -573,38 +575,16 @@ private fun FormsSection(db: PokemonDatabase, pokemon: CaughtPokemon) {
 /** The form's sprite, or a "?" until it has been seen, like an evolution not had yet. */
 @Composable
 private fun FormBubble(pokemon: CaughtPokemon, form: String, known: Boolean, current: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(12.dp)
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(AppSizes.spacingTiny),
-        modifier = Modifier
-            .width(76.dp)
-            .clip(shape)
-            .then(if (current) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, shape) else Modifier)
-            .clickable(enabled = !current, onClick = onClick)
-            .padding(vertical = AppSizes.spacingSmall)
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            PokemonSpriteCircle(
-                pokemonId = pokemon.speciesId,
-                pokemonName = formLabel(form),
-                showSprite = known,
-                size = 56.dp,
-                shiny = pokemon.isShiny,
-                form = form,
-                showShinyBadge = false
-            )
-            if (!known) {
-                Text(text = "?", style = MaterialTheme.typography.titleLarge, color = Color.White)
-            }
-        }
-        Text(
-            text = if (known) formLabel(form) else stringResource(R.string.form_new),
-            style = MaterialTheme.typography.labelSmall,
-            color = if (known) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
-            textAlign = TextAlign.Center
-        )
-    }
+    SpriteBubble(
+        speciesId = pokemon.speciesId,
+        name = if (known) formLabel(form) else "",
+        known = known,
+        newLabel = stringResource(R.string.form_new).takeIf { !known },
+        selected = current,
+        shiny = pokemon.isShiny,
+        form = form,
+        onClick = onClick
+    )
 }
 
 /** "Reshiram Lv. 42 ✨", or its nickname. */
@@ -614,7 +594,14 @@ private fun partnerLabel(pokemon: CaughtPokemon): String =
         stringResource(R.string.components_level_chip, pokemon.level) + if (pokemon.isShiny) " ✨" else ""
 
 @Composable
-private fun EvolutionChoiceCard(choices: List<PokemonSpecies>, onChoose: (PokemonSpecies) -> Unit) {
+private fun EvolutionChoiceCard(
+    db: PokemonDatabase,
+    pokemon: CaughtPokemon,
+    choices: List<PokemonSpecies>,
+    onChoose: (PokemonSpecies) -> Unit
+) {
+    // It can't be undone, so tapping one only picks it
+    var chosen by remember(pokemon.id) { mutableStateOf<PokemonSpecies?>(null) }
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(AppSizes.spacingLarge),
@@ -630,10 +617,13 @@ private fun EvolutionChoiceCard(choices: List<PokemonSpecies>, onChoose: (Pokemo
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            choices.forEach { target ->
-                Button(onClick = { onChoose(target) }, modifier = Modifier.fillMaxWidth()) {
-                    Text(target.displayName)
-                }
+            EvolutionBubbles(db, pokemon, choices, selectedId = chosen?.id) { chosen = it }
+            Button(
+                onClick = { chosen?.let(onChoose) },
+                enabled = chosen != null,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(Pokemon[pokemon.speciesId]?.displayName.orEmpty() + " → " + (chosen?.displayName ?: "?"))
             }
         }
     }

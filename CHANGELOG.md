@@ -46,6 +46,7 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 - In the Collector's shop, a − under each picked item takes it back one at a time.
 - The Oval Charm also lets you carry six Eggs instead of three, so the extra Eggs it finds no longer turn into Rare Candy when you already have three.
 - South of the equator the seasons now go the right way round (taken from your weather location): winter Pokémon from June to August, and so on.
+- See what a Pokémon evolves into before it happens: each evolution shows as a sprite, in its shiny colors if yours is shiny and as a "?" if you have never seen it. It works on its page under Evolution, when choosing for Tyrogue or Clamperl, and before using a stone, the Linking Cord or Rare Candies.
 - The app no longer lists the physical activity permission. It was never used.
 
 ### Fixed
