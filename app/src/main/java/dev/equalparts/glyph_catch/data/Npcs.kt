@@ -196,7 +196,7 @@ object NpcEvents {
             }
             NpcEvent.Breeder -> {
                 preferences.breederMet = true
-                if (db.eggDao().countEggs() < Eggs.MAX_EGGS) {
+                if (db.eggDao().countEggs() < Eggs.capacity(db, preferences)) {
                     Eggs.newEgg(allowed = spawnFilter(db, preferences))?.let { db.eggDao().insertEgg(it) }
                 }
             }

@@ -89,6 +89,13 @@ fun SettingsSectionList(modifier: Modifier, onSectionSelected: (SettingsDestinat
         )
 
         SettingsSectionCard(
+            icon = R.drawable.ic_action_info,
+            title = stringResource(R.string.settings_tutorials_title),
+            description = stringResource(R.string.settings_section_tutorials_description),
+            onClick = { onSectionSelected(SettingsDestination.Tutorials) }
+        )
+
+        SettingsSectionCard(
             icon = R.drawable.ic_settings_backup,
             title = stringResource(R.string.settings_backup_title),
             description = stringResource(R.string.settings_section_backup_description),
@@ -202,7 +209,7 @@ internal fun bedtimeText(minutes: Int): String =
     LocalTime.of(minutes / 60, minutes % 60).format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
 
 @Composable
-internal fun SettingsSectionCard(@DrawableRes icon: Int, title: String, description: String, onClick: () -> Unit) {
+internal fun SettingsSectionCard(@DrawableRes icon: Int?, title: String, description: String, onClick: () -> Unit) {
     AppCard(
         modifier = Modifier.fillMaxWidth(),
         onClick = onClick
@@ -213,13 +220,15 @@ internal fun SettingsSectionCard(@DrawableRes icon: Int, title: String, descript
                 .padding(AppSizes.spacingLarge),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                painter = painterResource(icon),
-                contentDescription = null,
-                tint = Color.Unspecified,
-                modifier = Modifier.size(24.dp)
-            )
-            Spacer(modifier = Modifier.width(AppSizes.spacingLarge))
+            if (icon != null) {
+                Icon(
+                    painter = painterResource(icon),
+                    contentDescription = null,
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(modifier = Modifier.width(AppSizes.spacingLarge))
+            }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,

@@ -27,9 +27,13 @@ import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.data.Wrapped
+import dev.equalparts.glyph_catch.gameplay.Nightmare
+import dev.equalparts.glyph_catch.gameplay.PokemonGlyphToyService
 import dev.equalparts.glyph_catch.gameplay.spawner.Season
 import dev.equalparts.glyph_catch.gameplay.spawner.Weather
 import dev.equalparts.glyph_catch.screens.WrappedDialog
+import java.time.LocalDateTime
+import java.util.Locale
 
 /**
  * The settings revealed by tapping the version seven times.
@@ -86,6 +90,31 @@ fun HiddenSettingsScreen(modifier: Modifier, onHide: () -> Unit = {}) {
                 prefs.scenicCards = it
             }
         )
+
+        // Debug builds only: in a release it would be a free legendary. Tonight's secret time is
+        // here, to try it for real with an alarm
+        if (Nightmare.canTest(context)) {
+            var nightmareTest by remember { mutableStateOf(prefs.nightmareTest) }
+            val secret =
+                remember { Nightmare.secretMinute(Nightmare.tonight(LocalDateTime.now()), Nightmare.salt(context)) }
+            VisualToggleCard(
+                title = stringResource(R.string.hidden_nightmare_title),
+                subtitle = stringResource(
+                    R.string.hidden_nightmare_subtitle,
+                    String.format(Locale.ROOT, "%d:%02d", secret / 60, secret % 60)
+                ),
+                checked = nightmareTest,
+                onCheckedChange = {
+                    nightmareTest = it
+                    prefs.nightmareTest = it
+                }
+            )
+            OutlinedButton(onClick = {
+                PokemonGlyphToyService.forceNightmare(context)
+            }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.hidden_nightmare_now))
+            }
+        }
 
         WeatherOverrideCard(prefs)
         SeasonOverrideCard(prefs)

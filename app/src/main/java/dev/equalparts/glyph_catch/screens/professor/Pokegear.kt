@@ -108,6 +108,7 @@ fun rememberPendingCalls(db: PokemonDatabase, preferencesManager: PreferencesMan
                 compassTip = preferencesManager.legendaryCompass &&
                     !preferencesManager.compassTipSeen &&
                     !GlyphDevice.pokeBallMode(preferencesManager),
+                rumorTip = !preferencesManager.rumorTipSeen,
                 birchThanks = preferencesManager.birchThanksPending,
                 friendshipTip = friendshipTip,
                 completed = completed
@@ -269,7 +270,10 @@ fun PokegearScreen(
     val inBox by remember(db) {
         db.pokemonDao().watchAllCaught().map { all -> all.mapTo(HashSet()) { it.speciesId } }
     }.collectAsStateWithLifecycle(emptySet())
-    val pendingCalls = rememberPendingCalls(db, preferencesManager)
+    var finished by remember { mutableStateOf(emptySet<ProfessorEvent>()) }
+    // The pending list is cached and tips with nothing to hand over don't refresh it: without this, the
+    // red dot stayed after the call and tapping Call did nothing
+    val pendingCalls = rememberPendingCalls(db, preferencesManager).filter { it !in finished }
     val waiting = pendingCalls.map { it.professor }.toSet()
     val contacts = remember(inventory, waiting) {
         val known = ProfessorEvents.contacts(preferencesManager.professorIntroSeen, inventory.ownedItems())
@@ -280,7 +284,6 @@ fun PokegearScreen(
     var callingScientist by remember { mutableStateOf(false) }
     var callingRuinManiac by remember { mutableStateOf(false) }
     var giftCall by remember { mutableStateOf(false) }
-    var finished by remember { mutableStateOf(emptySet<ProfessorEvent>()) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 

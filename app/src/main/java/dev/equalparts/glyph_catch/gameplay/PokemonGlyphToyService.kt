@@ -57,6 +57,8 @@ import dev.equalparts.glyph_catch.util.findLevelEvolutionTarget
 import dev.equalparts.glyph_catch.widget.WidgetUpdater
 import dev.equalparts.glyph_catch.widget.decodeQueue
 import dev.equalparts.glyph_catch.widget.widgetJson
+import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.util.Calendar
 import java.util.Locale
@@ -126,6 +128,11 @@ private fun SpawnResult.toPersistent() = PersistentSpawn(
     isShiny = isShiny,
     form = form
 )
+
+/** Who leaves a full queue: never a keeper; of the rest the commonest, and the oldest of those. Null = nobody. */
+internal fun queueVictim(queue: List<SpawnResult>): SpawnResult? = queue
+    .filterNot { it.toPersistent().isKeeper }
+    .maxWithOrNull(compareBy({ !it.pool.isConditional }, { it.pool.basePercentage }, { -it.spawnedAtMillis }))
 
 /**
  * The interactive Glyph Toy.
@@ -221,6 +228,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         debugCapture = DebugCaptureManager.shared(applicationContext)
 
         registerReceiver(unlockReceiver, IntentFilter(Intent.ACTION_USER_PRESENT), RECEIVER_NOT_EXPORTED)
+        registerReceiver(screenOnReceiver, IntentFilter(Intent.ACTION_SCREEN_ON), RECEIVER_NOT_EXPORTED)
         instance = this
         logLifecycle("toy_created")
     }
@@ -249,6 +257,13 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         }
     }
 
+    /** Waking up at night while the toy is still on; usually Nothing switches it off first (see [Nightmare]). */
+    private val screenOnReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (::gameplayContext.isInitialized && glyphMatrixManager != null) maybeNightmare()
+        }
+    }
+
     /**
      * Called by the system when the service is no longer used and is being removed.
      */
@@ -257,6 +272,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         super.onDestroy()
         if (instance === this) instance = null
         runCatching { unregisterReceiver(unlockReceiver) }
+        runCatching { unregisterReceiver(screenOnReceiver) }
         if (::animationCoordinator.isInitialized) {
             animationCoordinator.cancelActive()
         }
@@ -295,6 +311,8 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         restoreSpawnQueue()
         aodActive = false
         catchUpSwitchedOff(lastTickAt, preferencesManager.lastToyMinutesOff)
+        // Until a stop says otherwise: if Android kills the toy, no stop is reported and the gap counts as switched off
+        preferencesManager.toyStoppedScreenOff = true
         tick()
         startLocalClock()
     }
@@ -304,7 +322,10 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
      */
     override fun performOnServiceDisconnected(context: Context) {
         logLifecycle("toy_disconnected")
-        preferencesManager.toyStoppedScreenOff = !getSystemService(PowerManager::class.java).isInteractive
+        val screenOn = getSystemService(PowerManager::class.java).isInteractive
+        preferencesManager.toyStoppedScreenOff = !screenOn
+        // Nothing switches the toy off as the screen turns on: maybe someone just woke up
+        if (screenOn) maybeNightmare()
         super.performOnServiceDisconnected(context)
         localClockJob?.cancel()
         localClockJob = null
@@ -317,6 +338,86 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
             animationCoordinator.cancelActive()
         }
         saveSpawnQueue()
+        // With the toy off, the app draws it on the back
+        if (screenOn) {
+            synchronized(spawnQueue) { spawnQueue.firstOrNull { it.pool.name == Nightmare.POOL } }
+                ?.let { AppMatrix.playNightmare(applicationContext, it.toPersistent()) }
+        }
+    }
+
+    /** Darkrai, when the player wakes up at tonight's secret time (see [Nightmare]). */
+    private fun maybeNightmare() {
+        val now = LocalDateTime.now()
+        // A save imported into a release can't bring the test along
+        val test = preferencesManager.nightmareTest && Nightmare.canTest(this)
+        val darkrai = Pokemon.DARKRAI
+        val trainer = gameplayContext.trainer
+        // The face-down minutes up to the moment the screen came on
+        val minutesOff = gameplayContext.phone.minutesOff
+        val due = test ||
+            (
+                Nightmare.isDue(now, minutesOff, Nightmare.salt(this), preferencesManager.nightmareDay) &&
+                    trainer.hasRegistered(Pokemon.CRESSELIA) &&
+                    trainer.hasNotFound(darkrai) &&
+                    trainer.canSpawn(darkrai.id)
+                )
+        if (!due) return
+        // A test doesn't use up the real chance of the night
+        if (test) {
+            preferencesManager.nightmareTest = false
+        } else {
+            preferencesManager.nightmareDay = now.toLocalDate().toEpochDay()
+        }
+        addNightmare(test)
+    }
+
+    /** Darkrai joins the queue in a nightmare, unless one is already waiting. */
+    private fun addNightmare(test: Boolean) {
+        if (synchronized(spawnQueue) { spawnQueue.any { it.pool.name == Nightmare.POOL } }) return
+        addToQueue(
+            SpawnResult(
+                pokemon = Pokemon.DARKRAI,
+                pool = spawnEngine.rules.pools.first { it.name == Nightmare.POOL },
+                screenOffDurationMinutes = gameplayContext.phone.minutesOff,
+                spawnedAtMillis = System.currentTimeMillis(),
+                isShiny = runBlocking { Revival.rollShiny(db, preferencesManager, Pokemon.DARKRAI.id) }
+            )
+        )
+        NightmareNotification.show(applicationContext)
+        logNightmare("nightmare_appeared", test)
+    }
+
+    /** A nightmare not caught in time fades like a dream: out of the queue, without counting as fled. */
+    private fun fadeNightmare() {
+        val screenOn = getSystemService(PowerManager::class.java).isInteractive
+        val now = System.currentTimeMillis()
+        val left = synchronized(spawnQueue) {
+            val faded = spawnQueue.removeAll {
+                it.pool.name == Nightmare.POOL && Nightmare.hasFaded(it.spawnedAtMillis, now, screenOn)
+            }
+            if (!faded) return
+            spawnQueue.toList()
+        }
+        spawnHistory.updateActiveQueue(left)
+        saveSpawnQueue()
+        NightmareNotification.cancel(applicationContext)
+        logNightmare("nightmare_faded", test = false)
+        displayedSpawn = null
+        updateGlyphMatrix()
+    }
+
+    /** On its own scope, so it's still written while the toy switches off. */
+    private fun logNightmare(event: String, test: Boolean) {
+        val snapshot = currentDebugSnapshot()
+        val secret = Nightmare.secretMinute(LocalDate.now(), Nightmare.salt(this))
+        lifecycleLogScope.launch {
+            debugCapture.log(event, snapshot) {
+                buildJsonObject {
+                    put("secretMinute", JsonPrimitive(secret))
+                    put("test", JsonPrimitive(test))
+                }
+            }
+        }
     }
 
     /**
@@ -352,6 +453,8 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
      * Updates the game / display state. Might spawn a new Pokémon.
      */
     private fun tick() {
+        // Before the once-a-minute check: right after the toy comes back, too
+        fadeNightmare()
         // The AOD tick and the local clock can both fire in the same minute
         val minute = System.currentTimeMillis() / 60_000L
         if (minute == lastTickMinute) return
@@ -471,13 +574,13 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
 
     /**
      * [minutes] above 1 makes up for a switch-off at once, without the interval bonus; [time] is
-     * then when those minutes went by, for evolutions like Espeon and Umbreon.
+     * then when those minutes went by, for evolutions like Espeon and Umbreon (null: none of those).
      */
     private suspend fun applyTrainingExp(
         minutesOff: Int,
         isBedtime: Boolean,
         minutes: Int = 1,
-        time: DayTime = DayTime.now()
+        time: DayTime? = DayTime.now()
     ) {
         val dao = db.pokemonDao()
         val active = dao.getActiveTrainingPartner()
@@ -513,6 +616,8 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
      */
     private fun catchUpSwitchedOff(lastTickAt: Long, minutesBefore: Int) {
         if (lastTickAt == 0L) return
+        // The toy also stops while the phone is in use, and that time isn't face down (unless playWhileInUse)
+        if (!preferencesManager.toyStoppedScreenOff && !preferencesManager.playWhileInUse) return
         val away = ((System.currentTimeMillis() - lastTickAt) / 60_000L).toInt()
             .coerceAtMost(MAX_SWITCHED_OFF_MINUTES)
         if (away < MIN_SWITCHED_OFF_MINUTES) return
@@ -524,8 +629,9 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         preferencesManager.dailyStats.add(Stat.MINUTES, away)
         coroutineScope?.launch { WrappedLog.recordMinutes(db, preferencesManager, away) }
         gameplayContext.trainer.refresh()
-        // Evolutions by time of day go by the middle of the time away, not by when the toy is back
-        val middle = DayTime.at(LocalTime.now().minusMinutes(away / 2L))
+        // Evolutions by time of day go by the middle of the time away, and only if it's that time of day
+        // again: an Everstone taken off in the morning would let an Eevee become Umbreon at breakfast
+        val middle = DayTime.at(LocalTime.now().minusMinutes(away / 2L)).takeIf { it == DayTime.now() }
         runBlocking { applyTrainingExp(minutesOff, isBedtime, minutes = away, time = middle) }
 
         // The hidden "play while in use" setting has its own catch-up for Pokémon
@@ -554,7 +660,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         }
     }
 
-    private suspend fun giveExp(pokemon: CaughtPokemon, amount: Int, time: DayTime) {
+    private suspend fun giveExp(pokemon: CaughtPokemon, amount: Int, time: DayTime?) {
         val exp = withHeldBonus(
             FriendshipRules.withExpBonus(pokemon.friendship, amount),
             HeldItems.of(pokemon),
@@ -578,7 +684,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
     /**
      * Called when a Pokémon levels up to trigger an evolution when needed.
      */
-    private suspend fun maybeTriggerEvolution(pokemon: CaughtPokemon, time: DayTime) {
+    private suspend fun maybeTriggerEvolution(pokemon: CaughtPokemon, time: DayTime?) {
         val species = Pokemon[pokemon.speciesId] ?: return
         val target = findLevelEvolutionTarget(pokemon, time) ?: return
         val registered = db.pokemonDao().evolveCaught(pokemon, target.id, pokemon.level, pokemon.exp)
@@ -682,34 +788,24 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         withContext(Dispatchers.Main) { updateGlyphMatrix() }
     }
 
-    /**
-     * Adds a spawn to the queue, removing oldest non-special spawns if needed.
-     */
     /** Species waiting to be caught: for a repel they count as found already. */
     private fun waitingIds(): List<Int> = synchronized(spawnQueue) { spawnQueue.map { it.pokemon.id } }
 
+    /**
+     * Adds a spawn to the queue. If that's one too many, the commonest one leaves, which can be the
+     * newcomer; keepers (shinies, legendaries, Eggs, fossils, gifts) never do, even past the limit.
+     */
     private fun addToQueue(spawn: SpawnResult) {
         var removed: SpawnResult? = null
 
         synchronized(spawnQueue) {
-            if (spawnQueue.size >= maxQueueSize(preferencesManager)) {
-                // Legendaries, shinies and what was earned (hatched Eggs, revived fossils, Birch's Poochyena,
-                // Spiritomb) are never pushed out: a revived fossil used to be the first to go
-                val indexToRemove = spawnQueue.indexOfFirst {
-                    !it.pool.isSpecial && !it.isShiny && it.pool.name !in ALWAYS_JOIN_POOLS
-                }
-                if (indexToRemove != -1) {
-                    removed = spawnQueue.removeAt(indexToRemove)
-                    Log.d(TAG, "Removed ${removed.pokemon.name} from queue (not special)")
-                } else if (spawn.pool.name !in ALWAYS_JOIN_POOLS) {
-                    Log.d(TAG, "Queue full of special spawns, not adding ${spawn.pokemon.name}")
-                    return
-                }
-            }
-
             spawnQueue.add(spawn)
-            Log.d(TAG, "Spawned ${spawn.pokemon.name} from ${spawn.pool.name} pool")
+            if (spawnQueue.size > maxQueueSize(preferencesManager)) {
+                removed = queueVictim(spawnQueue)?.also { spawnQueue.remove(it) }
+            }
+            Log.d(TAG, "Spawned ${spawn.pokemon.name} from ${spawn.pool.name} pool, ${removed?.pokemon?.name} left")
             sortQueueByRarity()
+            // Also when the newcomer found no room: it appeared and left, so the count starts again
             spawnHistory.updateActiveQueue(spawnQueue, newSpawn = spawn)
         }
 
@@ -721,7 +817,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
             removed?.let { removedSpawn ->
                 debugCapture.log("queue_evicted", snapshot) {
                     buildJsonObject {
-                        put("reason", JsonPrimitive("fifo_overflow"))
+                        put("reason", JsonPrimitive(if (removedSpawn === spawn) "no_room" else "commonest_overflow"))
                         put("removedPokemonId", JsonPrimitive(removedSpawn.pokemon.id))
                         put("removedPokemonName", JsonPrimitive(removedSpawn.pokemon.name))
                         put("removedPool", JsonPrimitive(removedSpawn.pool.name))
@@ -745,6 +841,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
     private fun sortQueueByRarity() {
         spawnQueue.sortWith(
             compareBy(
+                { it.pool.name != Nightmare.POOL }, // A nightmare first, for the lock screen's Poké Ball
                 { !it.pool.isSpecial }, // Special spawns first (false < true)
                 { !it.pool.isConditional }, // Then conditional spawns
                 { !it.isShiny }, // Then shinies
@@ -1028,6 +1125,7 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
     /** Legendaries hide around you on phones that catch with the button, if the player wants. */
     private fun usesCompass(spawn: SpawnResult): Boolean = preferencesManager.legendaryCompass &&
         spawn.pokemon.id in LEGENDARY_SPECIES &&
+        spawn.pool.name != Nightmare.POOL &&
         !GlyphDevice.pokeBallMode(preferencesManager) &&
         compass.isAvailable
 
@@ -1292,7 +1390,8 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
         private const val HIDDEN_MAX_QUEUE_SIZE = 15
 
         /** Already taken out of the incubator, the lab or Birch's call: they join even a full queue, or they're lost. */
-        internal val ALWAYS_JOIN_POOLS = setOf(Eggs.POOL_NAME, Mining.FOSSIL_POOL, BIRCH_POOL, SPIRITOMB_POOL)
+        internal val ALWAYS_JOIN_POOLS =
+            setOf(Eggs.POOL_NAME, Mining.FOSSIL_POOL, BIRCH_POOL, SPIRITOMB_POOL, Nightmare.POOL)
 
         /** The hidden "play while in use" setting brings more Pokémon, so more can wait. */
         fun maxQueueSize(preferences: PreferencesManager): Int =
@@ -1393,6 +1492,34 @@ class PokemonGlyphToyService : GlyphMatrixService("Pokemon-Glyph-Toy") {
                 } finally {
                     onDone()
                 }
+            }
+        }
+
+        /**
+         * Hidden setting: Darkrai comes in a nightmare right now, whatever the hour, to try it out
+         * (see [Nightmare]). With the phone in use the toy is off, so it goes the way the toy leaves it.
+         */
+        fun forceNightmare(context: Context) {
+            val service = instance
+            if (service?.glyphMatrixManager != null) {
+                service.coroutineScope?.launch(Dispatchers.Main) { service.addNightmare(test = true) }
+                return
+            }
+            val app = context.applicationContext
+            CatchRecorder.scope.launch {
+                val darkrai = Pokemon.DARKRAI.id
+                val spawn = PersistentSpawn(
+                    pokemonId = darkrai,
+                    poolName = Nightmare.POOL,
+                    isSpecial = false,
+                    isConditional = true,
+                    screenOffDurationMinutes = 0,
+                    isShiny = Revival.rollShiny(PokemonDatabase.getInstance(app), PreferencesManager(app), darkrai)
+                )
+                updateSavedQueue(app) { queue -> listOf(spawn) + queue.filterNot { it.poolName == Nightmare.POOL } }
+                WidgetUpdater.refresh(app)
+                NightmareNotification.show(app)
+                AppMatrix.playNightmare(app, spawn)
             }
         }
 

@@ -33,9 +33,9 @@
     "Con las cuatro Pokédex regionales, el Profesor Oak te da el Mapa para elegir de qué regiones aparecen Pokémon.",
     "Completa la Pokédex Nacional y el Profesor Oak te recompensará con el Amuleto Iris.",
     "¿Dejas el móvil cargando? Los Pokémon de tipo Eléctrico, como Pikachu, Magnemite o Shinx, se acercan a curiosear.",
-    "Mantén pulsada la pantalla de inicio para añadir los widgets de Glyph Catch: tu equipo o los Pokémon que esperan en tu Glyph Matrix. Sus fondos se eligen en Ajustes → Apariencia.",
+    "Mantén pulsada la pantalla de inicio para añadir los widgets de Glyph Catch: tu equipo o los Pokémon que esperan en tu Glyph Matrix. Sus fondos se eligen en Ajustes → Widgets.",
     "Añade hasta seis favoritos a tu equipo desde la ficha de cada Pokémon. Con el Repartir Experiencia, el regalo del Profesor Oak al tener todas las regiones abiertas, todo el equipo gana experiencia.",
-    "Algunos fondos de las cajas del PC están bloqueados: cada uno es un logro, como atrapar un Pikachu o eclosionar 10 Huevos. Los tienes en Ajustes → Apariencia.",
+    "Algunos fondos de las cajas del PC están bloqueados: cada uno es un logro, como atrapar un Pikachu o eclosionar 10 Huevos. Los tienes en Ajustes → Widgets.",
     "Sin Pokémon salvajes cerca, tu Glyph Matrix puede mostrar un compañero en lugar del reloj. Elígelo con el botón Glyph de su ficha.",
     "Cada captura de una especie suma a su cadena variocolor: a las 10, 25, 50, 100 y 250 capturas su variocolor es más probable, hasta 16 veces. La ficha de cada Pokémon te dice cuánto te falta.",
     "¿Demasiados Pidgey? En el PC, el filtro Repetidos muestra solo las especies que tienes más de una vez, y «Todos menos uno» las selecciona para liberarlas dejando una de cada.",
@@ -43,15 +43,16 @@
     "Enciende un Incienso y los Pokémon aparecerán el doble de rápido durante una hora. Se ganan en misiones o, a veces, al atrapar un Pokémon.",
     "A las 150 especies, el dependiente te trae el Superrepelente: solo se acercan los Pokémon que no tienes en el PC. Los legendarios nunca se asustan con un repelente.",
     "Lleva a tus favoritos en el equipo y entrénalos. Con mucha amistad entrenan con más ganas, y algunas especies solo evolucionan gracias a ella.",
-    "En el Phone (3), los legendarios se esconden a tu alrededor: pon el móvil plano y gíralo hasta que la flecha apunte arriba para que aparezcan. Pruébalo, o elige flecha o chevrones, en Ajustes → Juego → Brújula de legendarios.",
-    "En la mina salen Revivir y, más raramente, Revivir Máximo: el Revivir quita media hora al fósil que está reviviendo Ada, y el Máximo lo deja listo en dos minutos.",
+    "En el Phone (3), los legendarios se esconden a tu alrededor: pon el móvil plano y gíralo hasta que la flecha apunte arriba para que aparezcan. Pruébalo, o elige Radar, Dial, Flecha o Chevrones, en Ajustes → Glyph Matrix → Brújula de legendarios.",
+    "En la mina salen Revivir y, más raramente, Revivir Máximo: el Revivir quita media hora al fósil que está reviviendo Ada, y el Máximo lo termina al instante.",
     "Activa Pokémon salvaje en Inicio en Ajustes → Apariencia y avisos, y el siguiente Pokémon en espera saldrá en Inicio con una Poké Ball para lanzarle.",
     "¿Buscas los números que te faltan? El filtro Sin descubrir de la Pokédex muestra solo esos.",
     "Los Caramelos Raros, las piedras y el Cordón Unión se pueden usar desde la ficha de un Pokémon, en Objetos.",
-    "En el PC, el botón Filtros tiene Favoritos, ✨, Evento, Legendarios, Equipo y Repetidos, y se quedan puestos mientras miras.",
+    "En el PC, el botón Filtros tiene Favoritos, ✨, Evento, Legendarios, Nv. 100, Equipo y Repetidos, y se quedan puestos mientras miras.",
     "Los Pokémon pueden llevar un objeto: dáselo desde la Mochila o desde su ficha, y tócalo en su ficha para quitárselo. Con los Restos, el Pokémon que los lleva te coge un poco más de cariño cada día.",
     "Completa la Pokédex de una región y su profesor te llamará con un premio: el Buscaobjetos, la Tarjeta Radio, la Bici Carrera, el Pokéradar o el Amuleto Oval.",
     "Si no aparecen Pokémon, revisa Ajustes → Glyph Interface: el apagado automático de Glyph también apaga Glyph Catch.",
-    "Cuenta una vieja leyenda que 108 Piedras Espíritu llaman a un espíritu errante. Salen en la mina, unas cuantas cada vez, y en la semana de Halloween las vetas traen el doble y Roco te guarda hasta 5 fragmentos."
+    "Cuenta una vieja leyenda que 108 Piedras Espíritu llaman a un espíritu errante. Salen en la mina, unas cuantas cada vez, y en la semana de Halloween las vetas traen el doble y Roco te guarda hasta 5 fragmentos.",
+    "Hay quien, al despertarse en plena noche, nota que algo se mueve detrás de su móvil. No vuelvas a dormirte tan rápido: se esfuma como un sueño."
   ]
 }

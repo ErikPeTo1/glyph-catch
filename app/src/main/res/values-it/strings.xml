@@ -144,6 +144,7 @@
     <string name="evolution_ready_title">Pronto a evolversi!</string>
     <string name="evolution_choose_prompt">Scegli in cosa si evolve:</string>
     <string name="evolution_new">Nuovo!</string>
+    <string name="form_new">Nuova!</string>
     <string name="everstone_title">Pietrastante</string>
     <string name="everstone_description">Non si evolverà salendo di livello. Le pietre e il Filo dell\'unione funzionano comunque.</string>
     <string name="form_label">Forma</string>
@@ -163,6 +164,11 @@
     <string name="form_east">Mare Est</string>
     <string name="form_white">Bianco</string>
     <string name="form_black">Nero</string>
+    <string name="form_heat">Calore</string>
+    <string name="form_wash">Lavaggio</string>
+    <string name="form_frost">Gelo</string>
+    <string name="form_fan">Vortice</string>
+    <string name="form_mow">Taglio</string>
     <string name="settings_backup_title">Dati e privacy</string>
     <string name="settings_section_backup_description">Backup dei progressi, statistiche anonime e segnalare un problema</string>
     <string name="settings_backup_export_title">Esporta progressi</string>
@@ -284,6 +290,8 @@
     <string name="components_exp_chip_max">MAX</string>
     <string name="settings_widgets_title">Widget</string>
     <string name="settings_section_widgets_description">Aggiungili alla schermata Home e scegli il loro sfondo</string>
+    <string name="settings_tutorials_title">Tutorial</string>
+    <string name="settings_section_tutorials_description">Rivedi quello che ti hanno spiegato i professori e le persone che hai incontrato</string>
     <string name="widget_add">Aggiungi</string>
     <string name="widget_placed">Nella schermata Home: %1$d</string>
 </resources>

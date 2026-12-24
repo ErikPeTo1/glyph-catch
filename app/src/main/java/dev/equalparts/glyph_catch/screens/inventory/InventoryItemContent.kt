@@ -321,7 +321,6 @@ private fun OddKeystoneActions(
     onSummoningChange: (Boolean) -> Unit,
     onSummoned: (CaughtPokemon) -> Unit
 ) {
-    val scope = rememberCoroutineScope()
     // Only a Spiritomb from before this update can still be waiting for the Glyph Matrix
     val pending = remember { preferences.spiritombPending }
     var busy by remember { mutableStateOf(false) }
@@ -365,11 +364,15 @@ private fun OddKeystoneActions(
                     }
                 }
             }
-            scope.launch {
+            // Not this card's scope: with the last stones gone the card leaves the screen, and its scope
+            // used to be cancelled before Spiritomb was shown, leaving the screen stuck on "summoning"
+            CatchRecorder.scope.launch {
                 val caught = summoning.await()
-                onSummoned(caught)
-                busy = false
-                onSummoningChange(false)
+                withContext(Dispatchers.Main) {
+                    onSummoned(caught)
+                    busy = false
+                    onSummoningChange(false)
+                }
             }
         },
         enabled = !pending && !busy && quantity >= ODD_KEYSTONES_FOR_SPIRITOMB,
@@ -423,7 +426,10 @@ private suspend fun activateItem(db: PokemonDatabase, item: Item, durationMinute
 @Composable
 internal fun itemDescription(item: Item): String {
     val pokedexRegion = Region.ofPokedex(item)
+    // Names like Odd Incense don't say their type
+    val incenseType = Incenses.typeOf(item)
     return when {
+        incenseType != null -> stringResource(item.descriptionRes(), stringResource(incenseType.nameRes()))
         pokedexRegion != null -> stringResource(
             item.descriptionRes(),
             stringResource(pokedexRegion.professor.nameRes),

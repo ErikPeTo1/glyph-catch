@@ -9,9 +9,12 @@ import com.nothing.ketchum.GlyphMatrixManager
 import dev.equalparts.glyph_catch.data.CaughtPokemon
 import dev.equalparts.glyph_catch.gameplay.animation.GlyphMatrixHelper
 import dev.equalparts.glyph_catch.util.GlyphDevice
+import dev.equalparts.glyph_catch.widget.WidgetUpdater
 import kotlin.coroutines.resume
+import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -31,6 +34,10 @@ object AppMatrix {
     private const val SHOW_CAUGHT_MS = 2500L
     private const val SHAKE_MS = 350L
     private const val WAKE_LOCK_MS = 10_000L
+    private const val TOY_OFF_MS = 1500L
+    private const val SLICE_MS = 250L
+    private const val FADE_STEPS = 4
+    private const val FADE_STEP_MS = 250L
 
     private val mutex = Mutex()
 
@@ -64,6 +71,95 @@ object AppMatrix {
                 isPlaying = false
                 wakeLock?.takeIf { it.isHeld }?.let { runCatching { it.release() } }
             }
+        }
+    }
+
+    /**
+     * Darkrai on the back while it waits in a nightmare, like a light about to fail: dim, with
+     * irregular cuts, well under 3 flashes a second. It stops as soon as it's caught; when its time
+     * is up or the screen goes off it fades, and leaves the queue if the toy is still off.
+     * The small matrix of the Phone (4a) Pro can't show it: there, only the notification.
+     */
+    fun playNightmare(context: Context, spawn: PersistentSpawn) {
+        val app = context.applicationContext
+        CatchRecorder.scope.launch {
+            // The toy is still switching off, and it shares the SDK's manager
+            delay(TOY_OFF_MS)
+            val power = app.getSystemService(PowerManager::class.java)
+            fun waiting() = PokemonGlyphToyService.readSavedQueue(app)
+                .any { it.poolName == Nightmare.POOL && it.spawnedAtMillis == spawn.spawnedAtMillis }
+            fun goesOn() = waiting() &&
+                !Nightmare.hasFaded(spawn.spawnedAtMillis, System.currentTimeMillis(), power?.isInteractive == true)
+
+            val wakeLock = power?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "glyphcatch:nightmare")
+                ?.apply { runCatching { acquire(Nightmare.LASTS_MILLIS) } }
+            try {
+                val helper = GlyphMatrixHelper(app, GlyphDevice.matrixSize)
+                if (helper.matrixSize >= 25) {
+                    mutex.withLock {
+                        connect(app)?.let {
+                            flicker(it, helper, spawn, ::goesOn) {
+                                waiting() &&
+                                    power?.isInteractive == true
+                            }
+                        }
+                    }
+                }
+                while (goesOn()) delay(SLICE_MS)
+                if (waiting() && !PokemonGlyphToyService.isRunning) {
+                    PokemonGlyphToyService.updateSavedQueue(app) { queue ->
+                        queue.filterNot { it.poolName == Nightmare.POOL }
+                    }
+                    NightmareNotification.cancel(app)
+                    WidgetUpdater.refresh(app)
+                }
+            } finally {
+                wakeLock?.takeIf { it.isHeld }?.let { runCatching { it.release() } }
+            }
+        }
+    }
+
+    private suspend fun flicker(
+        gmm: GlyphMatrixManager,
+        helper: GlyphMatrixHelper,
+        spawn: PersistentSpawn,
+        goesOn: () -> Boolean,
+        fadesOnScreen: () -> Boolean
+    ) {
+        val sprite = helper.renderPokemonFrame(spawn.pokemonId, invertColors = spawn.isShiny, form = spawn.form)
+        val blank = helper.renderBlankFrame()
+
+        // Waits in short slices, so a catch never waits long; false once it's over
+        suspend fun hold(millis: Long): Boolean {
+            var left = millis
+            while (left > 0) {
+                if (!goesOn()) return false
+                delay(minOf(SLICE_MS, left))
+                left -= SLICE_MS
+            }
+            return goesOn()
+        }
+
+        try {
+            while (true) {
+                gmm.setAppMatrixFrame(helper.adjustBrightness(sprite, Random.nextDouble(0.2, 0.5).toFloat()))
+                if (!hold(Random.nextLong(500, 1500))) break
+                gmm.setAppMatrixFrame(blank)
+                if (!hold(Random.nextLong(150, 500))) break
+            }
+            // Caught, the catch animation follows; with the screen off, the toy is coming back
+            if (fadesOnScreen()) {
+                for (step in FADE_STEPS downTo 1) {
+                    gmm.setAppMatrixFrame(helper.adjustBrightness(sprite, 0.4f * step / FADE_STEPS))
+                    delay(FADE_STEP_MS)
+                }
+                gmm.setAppMatrixFrame(blank)
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Couldn't draw the nightmare", e)
+        } finally {
+            runCatching { gmm.closeAppMatrix() }
+            runCatching { gmm.unInit() }
         }
     }
 

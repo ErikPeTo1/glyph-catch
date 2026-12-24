@@ -61,7 +61,15 @@ fun RuinManiacCall(db: PokemonDatabase, onClose: () -> Unit) {
                     context.getString(R.string.ruin_maniac_which, Incenses.GEMS_PER_INCENSE),
                     choices = types.map { type ->
                         val incense = Incenses.INCENSE_OF.getValue(type)
-                        DialogueChoice(context.getString(incense.nameRes())) {
+                        // With the type when the name doesn't say it, like Odd Incense
+                        val incenseName = context.getString(incense.nameRes())
+                        val typeName = context.getString(type.nameRes())
+                        val label = if (incenseName.contains(typeName, ignoreCase = true)) {
+                            incenseName
+                        } else {
+                            "$incenseName ($typeName)"
+                        }
+                        DialogueChoice(label) {
                             made = incense
                             // Outside the call, so closing it right away can't lose the trade
                             CatchRecorder.scope.launch { Incenses.infuse(db, type) }

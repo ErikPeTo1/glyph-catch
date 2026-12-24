@@ -142,6 +142,7 @@
     <string name="evolution_ready_title">進化できる！</string>
     <string name="evolution_choose_prompt">進化先を選んでください：</string>
     <string name="evolution_new">NEW！</string>
+    <string name="form_new">NEW！</string>
     <string name="everstone_title">かわらずのいし</string>
     <string name="everstone_description">レベルが上がっても進化しません。進化の石やつながりのヒモは使えます。</string>
     <string name="form_label">すがた</string>
@@ -161,6 +162,11 @@
     <string name="form_east">ひがしのうみ</string>
     <string name="form_white">ホワイト</string>
     <string name="form_black">ブラック</string>
+    <string name="form_heat">ヒート</string>
+    <string name="form_wash">ウォッシュ</string>
+    <string name="form_frost">フロスト</string>
+    <string name="form_fan">スピン</string>
+    <string name="form_mow">カット</string>
     <string name="settings_backup_title">データとプライバシー</string>
     <string name="settings_section_backup_description">進行状況のバックアップ、匿名の統計、問題の報告</string>
     <string name="settings_backup_export_title">進行状況を書き出す</string>
@@ -285,6 +291,8 @@
     <string name="components_exp_chip_max">MAX</string>
     <string name="settings_widgets_title">ウィジェット</string>
     <string name="settings_section_widgets_description">ホーム画面に追加して、背景を選べます</string>
+    <string name="settings_tutorials_title">チュートリアル</string>
+    <string name="settings_section_tutorials_description">博士たちや出会った人たちの説明をもう一度見られます</string>
     <string name="widget_add">追加</string>
     <string name="widget_placed">ホーム画面に%1$d個</string>
 </resources>

@@ -175,6 +175,15 @@ class RegionsTest {
     }
 
     @Test
+    fun `Oak says where the rumors are kept with the first one, after the compass`() {
+        val kanto = setOf(Item.POKEDEX_KANTO)
+        assertTrue(ProfessorEvent.RumorTip !in ProfessorEvents.pending(true, 19, kanto, rumorTip = true))
+        val both = ProfessorEvents.pending(true, 20, kanto, compassTip = true, rumorTip = true)
+        assertTrue(both.indexOf(ProfessorEvent.CompassTip) < both.indexOf(ProfessorEvent.RumorTip))
+        assertTrue(ProfessorEvent.RumorTip !in ProfessorEvents.pending(true, 20, kanto, rumorTip = false))
+    }
+
+    @Test
     fun `opening a region late never locks its late-game legendaries`() {
         val all = REGION_POKEDEXES.toSet() + Item.POKEDEX_KANTO + Item.TOWN_MAP + Item.EXP_SHARE
         val late = RegionPath(

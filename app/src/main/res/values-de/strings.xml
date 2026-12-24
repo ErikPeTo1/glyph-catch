@@ -144,6 +144,7 @@
     <string name="evolution_ready_title">Bereit zur Entwicklung!</string>
     <string name="evolution_choose_prompt">Wähle, wozu es sich entwickelt:</string>
     <string name="evolution_new">Neu!</string>
+    <string name="form_new">Neu!</string>
     <string name="everstone_title">Ewigstein</string>
     <string name="everstone_description">Entwickelt sich beim Levelaufstieg nicht. Steine und die Verbindungsschnur funktionieren weiterhin.</string>
     <string name="form_label">Form</string>
@@ -163,6 +164,11 @@
     <string name="form_east">Östliches Meer</string>
     <string name="form_white">Weiß</string>
     <string name="form_black">Schwarz</string>
+    <string name="form_heat">Hitze-Rotom</string>
+    <string name="form_wash">Wasch-Rotom</string>
+    <string name="form_frost">Frost-Rotom</string>
+    <string name="form_fan">Wirbel-Rotom</string>
+    <string name="form_mow">Schneid-Rotom</string>
     <string name="settings_backup_title">Daten &amp; Datenschutz</string>
     <string name="settings_section_backup_description">Fortschritt sichern, anonyme Statistiken und Problem melden</string>
     <string name="settings_backup_export_title">Fortschritt exportieren</string>
@@ -284,6 +290,8 @@
     <string name="components_exp_chip_max">MAX</string>
     <string name="settings_widgets_title">Widgets</string>
     <string name="settings_section_widgets_description">Leg sie auf deinen Startbildschirm und wähle ihren Hintergrund</string>
+    <string name="settings_tutorials_title">Tutorials</string>
+    <string name="settings_section_tutorials_description">Sieh dir noch einmal an, was die Professoren und die Leute, die du getroffen hast, erklärt haben</string>
     <string name="widget_add">Hinzufügen</string>
     <string name="widget_placed">Auf dem Startbildschirm: %1$d</string>
 </resources>

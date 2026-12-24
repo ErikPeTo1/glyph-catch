@@ -150,6 +150,7 @@
     <string name="evolution_ready_title">Ready to evolve!</string>
     <string name="evolution_choose_prompt">Choose what it evolves into:</string>
     <string name="evolution_new">New!</string>
+    <string name="form_new">New!</string>
     <string name="everstone_title">Everstone</string>
     <string name="everstone_description">Won\'t evolve when it levels up. Stones and the Linking Cord still work.</string>
     <string name="form_label">Form</string>
@@ -169,6 +170,11 @@
     <string name="form_east">East Sea</string>
     <string name="form_white">White</string>
     <string name="form_black">Black</string>
+    <string name="form_heat">Heat</string>
+    <string name="form_wash">Wash</string>
+    <string name="form_frost">Frost</string>
+    <string name="form_fan">Fan</string>
+    <string name="form_mow">Mow</string>
     <string name="settings_backup_title">Data &amp; privacy</string>
     <string name="settings_section_backup_description">Back up your progress, anonymous stats and reporting a problem</string>
     <string name="settings_backup_export_title">Export progress</string>
@@ -299,6 +305,8 @@
     <string name="caught_detail_position" translatable="false">%1$d / %2$d</string>
     <string name="settings_widgets_title">Widgets</string>
     <string name="settings_section_widgets_description">Add them to your home screen and choose their background</string>
+    <string name="settings_tutorials_title">Tutorials</string>
+    <string name="settings_section_tutorials_description">See again what the professors and the people you\'ve met explained</string>
     <string name="widget_add">Add</string>
     <string name="widget_placed">On your home screen: %1$d</string>
 </resources>

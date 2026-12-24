@@ -96,7 +96,7 @@
     <string name="collector_intro_1">Hã? Você é quem passa o dia capturando Pokémon! Eu sou colecionador, e nada me deixa mais feliz do que uma boa troca.</string>
     <string name="collector_intro_2">Se as coisas começarem a se acumular na sua Mochila, venha me ver. Com certeza a gente chega a um acordo… quem sabe até por um Ovo!</string>
     <string name="collector_hello">Ah, é você! Trouxe algo para a minha coleção?</string>
-    <string name="collector_full">Você já está carregando três Ovos! Volte quando um deles chocar.</string>
+    <string name="collector_full">Você não pode carregar mais Ovos! Volte quando um deles chocar.</string>
     <string name="collector_no_babies">Hmm, com as regiões que você ativou no seu Mapa, nenhum Pokémon bebê pode nascer. Ative Johto, Hoenn ou Sinnoh e volte!</string>
     <string name="collector_not_enough">Hmm, você ainda não tem o suficiente para uma troca. Volte quando pedras, cabos e coisas assim se acumularem na sua Mochila!</string>
     <string name="collector_ask">E aí, vamos trocar?</string>
@@ -251,6 +251,7 @@
     <string name="caught_screen_filter_legendary">Lendários</string>
     <string name="caught_screen_filter_maxed">Nv. 100</string>
     <string name="detail_section_items">Itens</string>
+    <string name="detail_section_forms">Formas</string>
     <string name="pokedex_filter_undiscovered">Não descobertos</string>
     <string name="detail_section_capture">Captura</string>
     <string name="friendship_title">Amizade</string>
@@ -264,6 +265,8 @@
     <string name="friendship_by_day">%1$s (de dia)</string>
     <string name="friendship_at_night">%1$s (à noite)</string>
     <string name="notification_channel_waiting">Pokémon esperando</string>
+    <string name="notification_channel_nightmare">Pesadelos</string>
+    <string name="nightmare_title">Algo se mexe atrás do seu celular…</string>
     <string name="notification_channel_revival">Revivendo fósseis</string>
     <string name="revive_notification_title">Ada está revivendo %1$s</string>
     <string name="revive_notification_ready">%1$s voltou à vida!</string>
@@ -505,7 +508,7 @@
     <string name="item_fridge_name">Geladeira</string>
     <string name="item_electric_fan_name">Ventilador</string>
     <string name="item_lawn_mower_name">Cortador de Grama</string>
-    <string name="item_appliance_description">Um eletrodoméstico que a loja não conseguia vender. Guarde na Mochila e a Ada pode colocar o Rotom dentro, mudando sua forma.</string>
+    <string name="item_appliance_description">Um eletrodoméstico que a loja não conseguia vender. Guarde na Mochila e coloque um Rotom dentro pela ficha dele, em Formas.</string>
     <string name="scientist_drives_1">Então você capturou o Genesect! Um Pokémon de 300 milhões de anos atrás, com um canhão nas costas. Fascinante.</string>
     <string name="scientist_drives_2">Tome, os quatro Drives dele: Douse, Shock, Burn e Chill Drive.</string>
     <string name="scientist_drives_3">Dê um para ele segurar e o canhão muda de cor. Se tirar, ele volta a ser como antes.</string>
@@ -524,7 +527,7 @@
     <string name="npc_clerk_rotom_first">Oi, aqui é da loja! Soube que você tem um Rotom. No depósito temos uns eletrodomésticos que não dá para vender: um Rotom vive se enfiando neles.</string>
     <string name="npc_clerk_rotom_next">É da loja de novo! Apareceu outro aparelho no depósito que ninguém quer comprar.</string>
     <string name="npc_clerk_rotom_gift">Tome, fique com isto: %1$s. Seu Rotom vai adorar.</string>
-    <string name="npc_clerk_rotom_how">Guarde na Mochila e ligue para a Ada: ela pode colocar o seu Rotom dentro. Vou te mandando os outros!</string>
+    <string name="npc_clerk_rotom_how">Guarde na Mochila: na ficha do seu Rotom, em Formas, você pode colocá-lo dentro. Vou te mandando os outros!</string>
     <string name="settings_matrix_progress_title">Progresso na matriz</string>
     <string name="settings_matrix_progress_subtitle">Enquanto a Ada revive um fóssil: um anel ao redor do relógio, ou a barra de progresso da Nothing a partir da notificação</string>
     <string name="settings_matrix_progress_ring">Anel</string>
@@ -551,6 +554,9 @@
     <string name="settings_wrapped_description">Seu ano em capturas e momentos</string>
     <string name="hidden_scenic_cards_title">Cartões cênicos</string>
     <string name="hidden_scenic_cards_subtitle">Mostra cenários pixel art atrás de Pokémon icônicos e lendários</string>
+    <string name="hidden_nightmare_title">Pesadelo de teste</string>
+    <string name="hidden_nightmare_subtitle">Na próxima vez que a tela acender, Darkrai aparece a qualquer hora. Hora secreta desta noite: %1$s (±30 min)</string>
+    <string name="hidden_nightmare_now">Pesadelo agora</string>
     <string name="settings_compass_no_toy">Primeiro escolha o Glyph Catch como seu Glyph Toy</string>
     <string name="oak_compass_1">Tenho novidades! Os Pokémon lendários não aparecem simplesmente na sua Glyph Matrix: eles se escondem em algum lugar ao seu redor.</string>
     <string name="oak_compass_2">Quando um aparece, a Glyph Matrix mostra uma seta em vez do Pokémon. Deixe o celular deitado, com a tela para baixo sobre uma mesa.</string>
@@ -559,6 +565,9 @@
     <string name="oak_compass_try">Vamos tentar</string>
     <string name="oak_compass_later">Depois</string>
     <string name="oak_compass_5">Você pode praticar de novo quando quiser em Configurações → Glyph Matrix. Boa sorte!</string>
+    <string name="oak_rumors_1">Tenho novidades! Os professores começaram a compartilhar rumores sobre Pokémon lendários. Ligue para eles no Pokégear para ouvi-los.</string>
+    <string name="oak_rumors_2">Você não precisa decorar: ficam todos guardados na sua Pokédex. Um lendário que você ainda não capturou mostra um ponto de interrogação; toque nele para ler o rumor de novo.</string>
+    <string name="oak_rumors_3">E para ver de relance o que ainda falta, ative o filtro “Não descobertos”. Boa sorte!</string>
     <string name="bag_pocket_evolution">Consumíveis</string>
     <string name="bag_pocket_encounters">Ativáveis</string>
     <string name="bag_pocket_fossils">Fósseis</string>
@@ -577,7 +586,7 @@
     <string name="item_poke_radar_name">Poké Radar</string>
     <string name="item_poke_radar_description">Cada captura conta em dobro para a corrente brilhante da espécie.</string>
     <string name="item_oval_charm_name">Amuleto Oval</string>
-    <string name="item_oval_charm_description">Você encontra Ovos com o dobro da frequência ao capturar Pokémon.</string>
+    <string name="item_oval_charm_description">Você encontra Ovos com o dobro da frequência ao capturar Pokémon e pode carregar seis de uma vez.</string>
     <string name="item_heart_scale_name">Escama Coração</string>
     <string name="item_heart_scale_description">Uma bela escama em forma de coração tirada da mina. O Colecionador a aceita como pagamento, como as pedras e os Cabos de Ligação.</string>
     <string name="item_prism_scale_name">Escama Prisma</string>
@@ -611,7 +620,7 @@
     <string name="oak_friendship_4">E alguns só evoluem quando gostam o bastante de você, como o Eevee: em Espeon de dia, ou em Umbreon à noite.</string>
     <string name="oak_friendship_5">Tome, umas Sobras. Dê para um Pokémon segurar e ele vai gostar mais de você a cada dia.</string>
     <string name="oak_friendship_6">Você pode dar pela Mochila ou pela ficha de um Pokémon, e pegar de volta tocando no item na ficha dele. Boa sorte!</string>
-    <string name="region_complete_1">Você conseguiu! Completou a Pokédex de %1$s. Estou impressionado!</string>
+    <string name="region_complete_1">Você conseguiu! Completou a Pokédex de %1$s. É impressionante!</string>
     <string name="region_complete_2">Por favor, aceite isto como recompensa: %1$s.</string>
     <string name="region_complete_3">É seu. Continue assim no resto da sua jornada!</string>
     <string name="bag_all">Tudo</string>
@@ -668,7 +677,7 @@
     <string name="ruin_maniac_bye">Até a próxima! Estas ruínas não vão se escavar sozinhas.</string>
     <string name="ruin_maniac_nothing">Ainda nada? Preciso de um Incense e %1$d gemas do mesmo tipo. A mina está cheia delas: continue escavando!</string>
     <string name="item_gem_description">Uma gema com a essência de um tipo. Howard, o maníaco por ruínas, engasta cinco num Incense para fazer o incenso desse tipo.</string>
-    <string name="item_typed_incense_description">Feito por Howard. Por uma hora, os Pokémon aparecem duas vezes mais rápido, como com o Incense, e os do tipo dele muito mais vezes. É gasto ao acender. Só um incenso queima por vez: outro espera a vez. Mais do mesmo somam as horas.</string>
+    <string name="item_typed_incense_description">Feito por Howard. Por uma hora, os Pokémon aparecem duas vezes mais rápido, como com o Incense, e os do tipo %1$s muito mais vezes. É gasto ao acender. Só um incenso queima por vez: outro espera a vez. Mais do mesmo somam as horas.</string>
     <string name="incense_queues">Agora queima %1$s: este vai esperar na fila e acender depois.</string>
     <string name="incense_in_line">Já está na fila: estes somam as horas.</string>
     <string name="home_incense_queue">Na fila: %1$s</string>

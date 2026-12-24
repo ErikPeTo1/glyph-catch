@@ -26,5 +26,18 @@ fun formLabel(form: String): String = when (form) {
     "east" -> stringResource(R.string.form_east)
     "white" -> stringResource(R.string.form_white)
     "black" -> stringResource(R.string.form_black)
+    "heat" -> stringResource(R.string.form_heat)
+    "wash" -> stringResource(R.string.form_wash)
+    "frost" -> stringResource(R.string.form_frost)
+    "fan" -> stringResource(R.string.form_fan)
+    "mow" -> stringResource(R.string.form_mow)
+    // Deoxys and Genesect go by the names Ada and the Bag already use
+    "attack" -> stringResource(R.string.deoxys_form_attack)
+    "defense" -> stringResource(R.string.deoxys_form_defense)
+    "speed" -> stringResource(R.string.deoxys_form_speed)
+    "douse" -> stringResource(R.string.item_douse_drive_name)
+    "shock" -> stringResource(R.string.item_shock_drive_name)
+    "burn" -> stringResource(R.string.item_burn_drive_name)
+    "chill" -> stringResource(R.string.item_chill_drive_name)
     else -> form.uppercase()
 }

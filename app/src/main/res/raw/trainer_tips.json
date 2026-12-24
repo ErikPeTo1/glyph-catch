@@ -33,9 +33,9 @@
     "With all four regional Pokédexes, Professor Oak gives you the Town Map to choose which regions' Pokémon appear.",
     "Complete the national Pokédex and Professor Oak will reward you with the Shiny Charm.",
     "Leaving your phone to charge? Electric-type Pokémon like Pikachu, Magnemite or Shinx gather around it.",
-    "Long-press your home screen to add the Glyph Catch widgets: your team, or the Pokémon waiting on your Glyph Matrix. Pick their backgrounds in Settings → Appearance.",
+    "Long-press your home screen to add the Glyph Catch widgets: your team, or the Pokémon waiting on your Glyph Matrix. Pick their backgrounds in Settings → Widgets.",
     "Add up to six favorites to your team from each Pokémon's details. With the Exp. Share, Professor Oak's gift once every region is open, the whole team earns experience.",
-    "Some PC Box wallpapers are locked: each one is an achievement, like catching a Pikachu or hatching 10 Eggs. Find them in Settings → Appearance.",
+    "Some PC Box wallpapers are locked: each one is an achievement, like catching a Pikachu or hatching 10 Eggs. Find them in Settings → Widgets.",
     "With no wild Pokémon around, your Glyph Matrix can show a companion instead of the clock. Choose it with the Glyph button in its details.",
     "Every catch of a species adds to its shiny chain: at 10, 25, 50, 100 and 250 catches its shiny becomes more likely, up to 16 times. Each Pokémon's details show how far you are.",
     "Too many Pidgey? In the PC, the Repeated filter shows only species you have more than once, and \"All but one\" picks them for release while keeping one of each.",
@@ -43,15 +43,16 @@
     "Light an Incense and Pokémon appear twice as fast for an hour. You can win them in missions or find one now and then when you catch a Pokémon.",
     "At 150 species, the clerk brings you the Super Repel: only Pokémon you don't have in your PC come close. Legendaries are never scared off by a repel.",
     "Keep your favorites in your team and train them. With lots of friendship they train harder for you, and some species only evolve thanks to it.",
-    "On the Phone (3), legendaries hide around you: lay the phone flat and turn it until the arrow points up to make them appear. Try it, or pick arrow or chevrons, in Settings → Game → Legendary compass.",
-    "Revives and, more rarely, Max Revives turn up in the mine: a Revive takes half an hour off the fossil Ada is reviving, and a Max Revive makes it ready in two minutes.",
+    "On the Phone (3), legendaries hide around you: lay the phone flat and turn it until the arrow points up to make them appear. Try it, or pick Radar, Dial, Arrow or Chevrons, in Settings → Glyph Matrix → Legendary compass.",
+    "Revives and, more rarely, Max Revives turn up in the mine: a Revive takes half an hour off the fossil Ada is reviving, and a Max Revive finishes it right away.",
     "Turn on Wild Pokémon on Home in Settings → Appearance and alerts, and the next Pokémon waiting shows up on Home with a Poké Ball to throw.",
     "Looking for the numbers you're missing? The Undiscovered filter in the Pokédex shows only those.",
     "Rare Candies, stones and the Linking Cord can be used straight from a Pokémon's details, under Items.",
-    "In the PC, the Filters button holds Favorites, ✨ Shiny, Event, Legendaries, Team and Repeated, and they stay on while you look around.",
+    "In the PC, the Filters button holds Favorites, ✨ Shiny, Event, Legendaries, Lv. 100, Team and Repeated, and they stay on while you look around.",
     "Pokémon can hold an item: give it from the Bag or from their details, and tap it in their details to take it back. Leftovers make the Pokémon holding them a little fonder of you every day.",
     "Complete a region's Pokédex and its professor calls with a reward: the Itemfinder, the Radio Card, the Mach Bike, the Poké Radar or the Oval Charm.",
     "If no Pokémon appear, check Settings → Glyph Interface: Glyph's automatic switch-off turns Glyph Catch off too.",
-    "An old legend says 108 Odd Keystones call a wandering spirit. They turn up in the mine a few at a time, and in Halloween week the veins hold twice as many and Roark keeps up to 5 fragments for you."
+    "An old legend says 108 Odd Keystones call a wandering spirit. They turn up in the mine a few at a time, and in Halloween week the veins hold twice as many and Roark keeps up to 5 fragments for you.",
+    "Those who wake up in the middle of the night sometimes feel something moving behind their phone. Don't fall back asleep too fast: it fades away like a dream."
   ]
 }

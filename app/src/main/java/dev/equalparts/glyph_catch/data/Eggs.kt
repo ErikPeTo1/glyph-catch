@@ -11,7 +11,19 @@ import kotlinx.coroutines.sync.withLock
  */
 object Eggs {
     const val MAX_EGGS = 3
+
+    /** With the Oval Charm on: it finds Eggs twice as often, so it needs the room for them. */
+    const val MAX_EGGS_OVAL_CHARM = 6
     const val DROP_CHANCE = 0.08
+
+    /** Room in the incubator, given the items in the Bag. */
+    fun capacity(owned: Collection<Item>, preferences: PreferencesManager): Int =
+        if (Item.OVAL_CHARM in owned && preferences.isItemOn(Item.OVAL_CHARM)) MAX_EGGS_OVAL_CHARM else MAX_EGGS
+
+    suspend fun capacity(db: PokemonDatabase, preferences: PreferencesManager): Int {
+        val charm = (db.inventoryDao().getItem(Item.OVAL_CHARM.ordinal)?.quantity ?: 0) > 0
+        return capacity(if (charm) listOf(Item.OVAL_CHARM) else emptyList(), preferences)
+    }
     const val POOL_NAME = "Egg"
 
     /**

@@ -151,6 +151,16 @@ class PreferencesManager(context: Context) {
         get() = prefs.getBoolean(KEY_SPIRITOMB_PENDING, false)
         set(value) = prefs.edit { putBoolean(KEY_SPIRITOMB_PENDING, value) }
 
+    /** The day (epoch day) of the last night Darkrai came in a nightmare: one chance a night. */
+    var nightmareDay: Long
+        get() = prefs.getLong(KEY_NIGHTMARE_DAY, 0L)
+        set(value) = prefs.edit { putLong(KEY_NIGHTMARE_DAY, value) }
+
+    /** Hidden setting: the next time the screen turns on, Darkrai comes in a nightmare whatever the hour. */
+    var nightmareTest: Boolean
+        get() = prefs.getBoolean(KEY_NIGHTMARE_TEST, false)
+        set(value) = prefs.edit { putBoolean(KEY_NIGHTMARE_TEST, value) }
+
     /** Birch's Poochyena is waiting to join the Glyph Matrix queue. */
     var birchPoochyenaPending: Boolean
         get() = prefs.getBoolean(KEY_BIRCH_POOCHYENA, false)
@@ -178,6 +188,11 @@ class PreferencesManager(context: Context) {
     var compassTipSeen: Boolean
         get() = prefs.getBoolean(KEY_COMPASS_TIP_SEEN, false)
         set(value) = prefs.edit { putBoolean(KEY_COMPASS_TIP_SEEN, value) }
+
+    /** Oak has explained where the rumors are kept. */
+    var rumorTipSeen: Boolean
+        get() = prefs.getBoolean(KEY_RUMOR_TIP_SEEN, false)
+        set(value) = prefs.edit { putBoolean(KEY_RUMOR_TIP_SEEN, value) }
 
     /** Legendaries hide around you and an arrow on the Glyph Matrix points to them. */
     var legendaryCompass: Boolean
@@ -992,6 +1007,8 @@ class PreferencesManager(context: Context) {
         private const val KEY_REPEL_LEAVES_NOTHING = "repel_leaves_nothing"
         private val REPEL_TOGGLE_KEYS = setOf(KEY_REPEL_ACTIVE, KEY_SUPER_REPEL_ACTIVE)
         private const val KEY_SIMULATE_4A_PRO = "simulate_4a_pro"
+        private const val KEY_NIGHTMARE_DAY = "nightmare_day"
+        private const val KEY_NIGHTMARE_TEST = "nightmare_test"
         private const val KEY_SCENIC_CARDS = "scenic_cards"
         private const val KEY_WEATHER_OVERRIDE = "weather_override"
         private const val KEY_SEASON_OVERRIDE = "season_override"
@@ -1062,6 +1079,7 @@ class PreferencesManager(context: Context) {
         private const val KEY_GLYPH_SPRITES = "glyph_sprites"
         private const val KEY_LEGENDARY_COMPASS = "legendary_compass"
         private const val KEY_COMPASS_TIP_SEEN = "compass_tip_seen"
+        private const val KEY_RUMOR_TIP_SEEN = "rumor_tip_seen"
         private const val KEY_BIRCH_POOCHYENA = "birch_poochyena"
         private const val KEY_BIRCH_POOCHYENA_CAUGHT = "birch_poochyena_caught"
         private const val KEY_SPIRITOMB_PENDING = "spiritomb_pending"

@@ -96,7 +96,7 @@
     <string name="collector_intro_1">ん？いつもポケモンを捕まえている人だね！わたしはコレクター。いい交換ほどうれしいものはないんだ。</string>
     <string name="collector_intro_2">バッグにものがたまってきたら、わたしのところにおいで。きっといい話になるよ…タマゴだってあるかも！</string>
     <string name="collector_hello">やあ、きみか！わたしのコレクションに何か持ってきてくれた？</string>
-    <string name="collector_full">もうタマゴを3つ持っているね！どれかが生まれたら、またおいで。</string>
+    <string name="collector_full">もうこれ以上タマゴを持てないね！どれかが生まれたら、またおいで。</string>
     <string name="collector_no_babies">うーん、タウンマップでオンにしている地方では、赤ちゃんポケモンは生まれないね。ジョウト、ホウエン、シンオウのどれかをオンにして、またおいで！</string>
     <string name="collector_not_enough">うーん、交換するにはまだ足りないね。石やヒモなんかがバッグにたまったら、またおいで！</string>
     <string name="collector_ask">それで、交換する？</string>
@@ -248,6 +248,7 @@
     <string name="caught_screen_filter_legendary">伝説</string>
     <string name="caught_screen_filter_maxed">Lv. 100</string>
     <string name="detail_section_items">どうぐ</string>
+    <string name="detail_section_forms">すがた</string>
     <string name="pokedex_filter_undiscovered">未発見</string>
     <string name="detail_section_capture">捕獲</string>
     <string name="friendship_title">なつき度</string>
@@ -261,6 +262,8 @@
     <string name="friendship_by_day">%1$s（昼）</string>
     <string name="friendship_at_night">%1$s（夜）</string>
     <string name="notification_channel_waiting">待っているポケモン</string>
+    <string name="notification_channel_nightmare">悪夢</string>
+    <string name="nightmare_title">スマホの裏で何かが動いている…</string>
     <string name="notification_channel_revival">カセキの復元</string>
     <string name="revive_notification_title">エイダが%1$sを復元中</string>
     <string name="revive_notification_ready">%1$sがよみがえった！</string>
@@ -497,7 +500,7 @@
     <string name="item_fridge_name">れいぞうこ</string>
     <string name="item_electric_fan_name">せんぷうき</string>
     <string name="item_lawn_mower_name">しばかりき</string>
-    <string name="item_appliance_description">お店で 売れなかった 家電。 バッグに 入れておけば エイダが ロトムを 中に 入れて フォルムを 変えてくれる。</string>
+    <string name="item_appliance_description">お店で 売れなかった 家電。 バッグに 入れておけば ロトムの 詳細の 「すがた」から 中に 入れられる。</string>
     <string name="scientist_drives_1">ゲノセクトを捕まえたのね！3億年前のポケモンに、背中の砲を取りつけた姿……興味深いわ。</string>
     <string name="scientist_drives_2">はい、4つのカセットよ。アクア、イナズマ、ブレイズ、フリーズカセット。</string>
     <string name="scientist_drives_3">1つ持たせると砲の色が変わるの。外せば元に戻るわ。</string>
@@ -516,7 +519,7 @@
     <string name="npc_clerk_rotom_first">もしもし、お店の者です！ロトムを捕まえたんだってね。倉庫に売れない家電があってね、ロトムがすぐ中に入りこんじゃうんだ。</string>
     <string name="npc_clerk_rotom_next">またお店からだよ！倉庫からまた売れない家電が出てきたんだ。</string>
     <string name="npc_clerk_rotom_gift">はい、これをどうぞ。%1$s。きっとロトムが喜ぶよ。</string>
-    <string name="npc_clerk_rotom_how">バッグに入れておいて、エイダに電話してね。ロトムを中に入れてくれるよ。残りも少しずつ送るね！</string>
+    <string name="npc_clerk_rotom_how">バッグに入れておいてね。ロトムの詳細の「すがた」から、中に入れられるよ。残りも少しずつ送るね！</string>
     <string name="settings_matrix_progress_title">マトリックスに進み具合を表示</string>
     <string name="settings_matrix_progress_subtitle">エイダがカセキを復元しているあいだ：時計のまわりのリング、または通知からのNothing標準の進捗バー</string>
     <string name="settings_matrix_progress_ring">リング</string>
@@ -543,6 +546,9 @@
     <string name="settings_wrapped_description">今年の捕獲と思い出を振り返る</string>
     <string name="hidden_scenic_cards_title">背景付きカード</string>
     <string name="hidden_scenic_cards_subtitle">伝説や人気ポケモンのカードにドット絵の背景を表示します</string>
+    <string name="hidden_nightmare_title">悪夢のテスト</string>
+    <string name="hidden_nightmare_subtitle">次に画面がついたとき、時間に関係なくダークライが現れます。今夜の秘密の時刻：%1$s（±30分）</string>
+    <string name="hidden_nightmare_now">今すぐ悪夢</string>
     <string name="settings_compass_no_toy">まずGlyph CatchをGlyph Toyに設定してください</string>
     <string name="oak_compass_1">知らせがあるぞ！伝説のポケモンは、ただGlyph Matrixに現れるわけではない。きみのまわりのどこかに隠れておるんじゃ。</string>
     <string name="oak_compass_2">伝説のポケモンが現れると、Glyph Matrixにはポケモンのかわりに矢印が表示される。スマホを水平にして、テーブルに伏せて置くんじゃ。</string>
@@ -551,6 +557,9 @@
     <string name="oak_compass_try">やってみる</string>
     <string name="oak_compass_later">あとで</string>
     <string name="oak_compass_5">「設定 → Glyph Matrix」でいつでも練習できるぞ。がんばるんじゃぞ！</string>
+    <string name="oak_rumors_1">知らせがあるぞ！博士たちが、伝説のポケモンについてのうわさを教えてくれるようになったんじゃ。ポケギアで電話して聞いてみるといい。</string>
+    <string name="oak_rumors_2">覚えておく必要はないぞ。すべてきみのポケモン図鑑に記録されておる。まだ捕まえていない伝説のポケモンには「？」が表示されるから、タップすればそのうわさをもう一度読めるぞ。</string>
+    <string name="oak_rumors_3">それに、まだ見つかっていないポケモンをひと目で確認したいときは、「未発見」フィルターをオンにするんじゃ。がんばるんじゃぞ！</string>
     <string name="bag_pocket_evolution">しょうもうひん</string>
     <string name="bag_pocket_encounters">オン・オフ</string>
     <string name="bag_pocket_fossils">カセキ</string>
@@ -569,7 +578,7 @@
     <string name="item_poke_radar_name">ポケトレ</string>
     <string name="item_poke_radar_description">捕まえるたびに、その種類の色違いチェーンが2回分進みます。</string>
     <string name="item_oval_charm_name">まるいおまもり</string>
-    <string name="item_oval_charm_description">ポケモンを捕まえたとき、タマゴが2倍見つかりやすくなります。</string>
+    <string name="item_oval_charm_description">ポケモンを捕まえたとき、タマゴが2倍見つかりやすくなり、一度に6つまで持てるようになります。</string>
     <string name="item_heart_scale_name">ハートのウロコ</string>
     <string name="item_heart_scale_description">ハートの形をした きれいなウロコ。鉱山で見つかる。コレクターが 石やつながりのヒモと同じように 引き取ってくれる。</string>
     <string name="item_prism_scale_name">きれいなウロコ</string>
@@ -660,7 +669,7 @@
     <string name="ruin_maniac_bye">またな！ いせきは勝手に掘れてはくれないからな。</string>
     <string name="ruin_maniac_nothing">まだ材料がないのか？ おこう1つと、同じタイプのジュエル%1$d個が必要だ。鉱山にはたくさん眠っているぞ。掘り続けろ！</string>
     <string name="item_gem_description">ひとつのタイプの力が宿ったジュエル。いせきマニアのハワードが5個をおこうに込めて、そのタイプのおこうを作ってくれる。</string>
-    <string name="item_typed_incense_description">ハワードが作ったおこう。1時間、おこうと同じくポケモンが2倍の速さで現れ、そのタイプのポケモンがずっと出やすくなる。たくとなくなる。たけるおこうは一度に1つだけで、別のは順番を待つ。同じものを追加すると時間が加算される。</string>
+    <string name="item_typed_incense_description">ハワードが作ったおこう。1時間、おこうと同じくポケモンが2倍の速さで現れ、%1$sタイプのポケモンがずっと出やすくなる。たくとなくなる。たけるおこうは一度に1つだけで、別のは順番を待つ。同じものを追加すると時間が加算される。</string>
     <string name="incense_queues">いま%1$sをたいている。これは順番を待ち、終わったらたかれる。</string>
     <string name="incense_in_line">もう順番待ちしている。追加すると時間が加算される。</string>
     <string name="home_incense_queue">順番待ち：%1$s</string>

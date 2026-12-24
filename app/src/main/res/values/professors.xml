@@ -108,7 +108,7 @@
     <string name="collector_intro_1">Hm? You\'re the one who catches Pokémon all day! I\'m a collector, and nothing makes me happier than a good trade.</string>
     <string name="collector_intro_2">If things start piling up in your Bag, come and see me. I\'m sure we\'ll work something out… maybe even an Egg!</string>
     <string name="collector_hello">Ah, it\'s you! Brought me something for my collection?</string>
-    <string name="collector_full">You\'re already carrying three Eggs! Come back once one of them hatches.</string>
+    <string name="collector_full">You can\'t carry any more Eggs! Come back once one of them hatches.</string>
     <string name="collector_no_babies">Hmm, with the regions you have switched on in your Town Map, no baby Pokémon can hatch. Switch on Johto, Hoenn or Sinnoh and come back!</string>
     <string name="collector_not_enough">Hmm, you don\'t have enough for a trade yet. Come back when stones, cords and the like pile up in your Bag!</string>
     <string name="collector_ask">So, shall we trade?</string>
@@ -282,6 +282,7 @@
     <string name="caught_screen_filter_legendary">Legendaries</string>
     <string name="caught_screen_filter_maxed">Lv. 100</string>
     <string name="detail_section_items">Items</string>
+    <string name="detail_section_forms">Forms</string>
     <string name="pokedex_filter_undiscovered">Undiscovered</string>
     <string name="detail_section_capture">Capture</string>
 
@@ -299,6 +300,8 @@
 
     <!-- Phone (4a) Pro: Poké Ball mode -->
     <string name="notification_channel_waiting">Pokémon waiting</string>
+    <string name="notification_channel_nightmare">Nightmares</string>
+    <string name="nightmare_title">Something is moving behind your phone…</string>
     <string name="notification_channel_revival">Fossil revival</string>
     <string name="revive_notification_title">Ada is reviving %1$s</string>
     <string name="revive_notification_ready">%1$s is back to life!</string>
@@ -552,7 +555,7 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     <string name="item_fridge_name">Refrigerator</string>
     <string name="item_electric_fan_name">Electric Fan</string>
     <string name="item_lawn_mower_name">Lawn Mower</string>
-    <string name="item_appliance_description">An appliance the shop couldn\'t sell. Keep it in your Bag and Ada can move Rotom inside it, changing its form.</string>
+    <string name="item_appliance_description">An appliance the shop couldn\'t sell. Keep it in your Bag and move a Rotom inside it from that Rotom\'s page, under Forms.</string>
     <string name="scientist_drives_1">So you caught Genesect! A Pokémon from 300 million years ago, with a cannon fitted to its back. Fascinating.</string>
     <string name="scientist_drives_2">Here, its four Drives: the Douse, Shock, Burn and Chill Drive.</string>
     <string name="scientist_drives_3">Give it one to hold and its cannon changes color. Take it away and it goes back to normal.</string>
@@ -571,7 +574,7 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     <string name="npc_clerk_rotom_first">Hi, it\'s the shop calling! Word is you caught a Rotom. We have some appliances in the back we just can\'t sell: a Rotom keeps getting inside them.</string>
     <string name="npc_clerk_rotom_next">It\'s the shop again! Another appliance turned up in the back that nobody wants to buy.</string>
     <string name="npc_clerk_rotom_gift">Here, have this: %1$s. I bet your Rotom will love it.</string>
-    <string name="npc_clerk_rotom_how">Keep it in your Bag and give Ada a call: she can move your Rotom inside it. I\'ll send you the rest as they turn up!</string>
+    <string name="npc_clerk_rotom_how">Keep it in your Bag: on your Rotom\'s page, under Forms, you can move it inside. I\'ll send you the rest as they turn up!</string>
     <string name="settings_matrix_progress_title">Progress on the matrix</string>
     <string name="settings_matrix_progress_subtitle">While Ada revives a fossil: a ring around the clock, or Nothing\'s own progress bar from the notification</string>
     <string name="settings_matrix_progress_ring">Ring</string>
@@ -598,6 +601,9 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     <string name="settings_wrapped_description">Your year in catches and moments</string>
     <string name="hidden_scenic_cards_title">Scenic Pokémon cards</string>
     <string name="hidden_scenic_cards_subtitle">Show pixel-art habitat backdrops behind iconic Pokémon cards</string>
+    <string name="hidden_nightmare_title">Nightmare test</string>
+    <string name="hidden_nightmare_subtitle">The next time the screen turns on, Darkrai comes whatever the hour. Tonight\'s secret time: %1$s (±30 min)</string>
+    <string name="hidden_nightmare_now">Nightmare now</string>
     <string name="settings_compass_no_toy">Pick Glyph Catch as your Glyph Toy first</string>
     <string name="oak_compass_1">I have news! Legendary Pokémon don\'t just show up on your Glyph Matrix: they hide somewhere around you.</string>
     <string name="oak_compass_2">When one appears, the Glyph Matrix shows an arrow instead of the Pokémon. Leave your phone lying flat, face-down on a table.</string>
@@ -606,6 +612,9 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     <string name="oak_compass_try">Let\'s try</string>
     <string name="oak_compass_later">Maybe later</string>
     <string name="oak_compass_5">You can practise again whenever you like in Settings → Glyph Matrix. Good luck!</string>
+    <string name="oak_rumors_1">I have news! The professors have started passing on rumors about legendary Pokémon. Call them on the Pokégear to hear them.</string>
+    <string name="oak_rumors_2">You don\'t need to remember them: they\'re all kept in your Pokédex. A legendary you haven\'t caught yet shows a question mark; tap it to read its rumor again.</string>
+    <string name="oak_rumors_3">And to see at a glance what\'s still missing, turn on the Undiscovered filter. Good luck!</string>
     <string name="bag_pocket_evolution">Consumables</string>
     <string name="bag_pocket_encounters">Toggles</string>
     <string name="bag_pocket_fossils">Fossils</string>
@@ -624,7 +633,7 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     <string name="item_poke_radar_name">Poké Radar</string>
     <string name="item_poke_radar_description">Each catch counts twice towards a species’ shiny chain.</string>
     <string name="item_oval_charm_name">Oval Charm</string>
-    <string name="item_oval_charm_description">You find Eggs twice as often when you catch Pokémon.</string>
+    <string name="item_oval_charm_description">You find Eggs twice as often when you catch Pokémon, and you can carry six at once.</string>
     <string name="item_heart_scale_name">Heart Scale</string>
     <string name="item_heart_scale_description">A pretty, heart-shaped scale from the mine. The Collector takes it as payment, like stones and Linking Cords.</string>
     <string name="item_prism_scale_name">Prism Scale</string>
@@ -717,7 +726,7 @@ Legendary: legendary\nMythical: mythical\nHatched from an Egg: egg\nFrom an even
     <string name="ruin_maniac_bye">Off you go, then. These ruins won\'t dig themselves!</string>
     <string name="ruin_maniac_nothing">Nothing to work with yet? I need an Incense and %1$d Gems of one type. The mine is full of them: keep digging!</string>
     <string name="item_gem_description">A gem holding the essence of one type. Howard, the Ruin Maniac, puts five of them into an Incense to make that type\'s incense.</string>
-    <string name="item_typed_incense_description">Made by Howard. For an hour, Pokémon come twice as fast, like with the Incense, and those of its type turn up far more often. Used up when lit. Only one incense burns at a time: light another and it waits its turn. More of the same add their hours.</string>
+    <string name="item_typed_incense_description">Made by Howard. For an hour, Pokémon come twice as fast, like with the Incense, and %1$s-type ones turn up far more often. Used up when lit. Only one incense burns at a time: light another and it waits its turn. More of the same add their hours.</string>
     <string name="incense_queues">%1$s is burning: this one will wait in line and light when it\'s done.</string>
     <string name="incense_in_line">Already waiting in line: these add their hours to it.</string>
     <string name="home_incense_queue">Waiting in line: %1$s</string>

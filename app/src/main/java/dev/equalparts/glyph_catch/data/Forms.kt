@@ -22,7 +22,7 @@ object Forms {
         585 to SEASONS,
         586 to SEASONS,
         DEOXYS to listOf("normal", "attack", "defense", "speed"),
-        // Rotom moves into an appliance at Ada's, Genesect follows its Drive (HeldItems)
+        // Rotom and Deoxys change on their page (choosableForms), Genesect follows its Drive (HeldItems)
         ROTOM to listOf("normal", "heat", "wash", "frost", "fan", "mow"),
         // Kyurem fused with Reshiram or Zekrom (KyuremFusion); never like this in the wild
         646 to listOf("normal", "white", "black"),
@@ -49,8 +49,23 @@ object Forms {
         Item.LAWN_MOWER to "mow"
     )
 
-    // Rotom no longer holds its appliances: Ada moves it into one from the Bag (ScientistCall)
+    // Held in the games (Drives, one day the Griseous Orb): equipped. Used (appliances, Meteorite): choosableForms
     private val HELD_FORMS = mapOf(GENESECT to GENESECT_DRIVES)
+
+    /**
+     * The forms picked on a Pokémon's page, one Pokémon at a time: Rotom with each appliance in the Bag,
+     * Deoxys with the Meteorite. Empty when there's nothing to pick from.
+     */
+    fun choosableForms(speciesId: Int, owned: Set<Item>): List<String> = when (speciesId) {
+        ROTOM -> listOf("normal") + ROTOM_APPLIANCES.filterKeys { it in owned }.values
+        DEOXYS -> if (Item.METEORITE in owned) forms.getValue(DEOXYS) else emptyList()
+        else -> emptyList()
+    }.takeIf { it.size > 1 }.orEmpty()
+
+    suspend fun choose(db: PokemonDatabase, pokemon: CaughtPokemon, form: String) {
+        db.pokemonDao().updateForm(pokemon.id, form)
+        db.pokemonDao().insertForm(PokedexForm(pokemon.speciesId, form))
+    }
 
     /** The look of a Pokémon whose form follows what it holds, or `null` if it has no such forms. */
     fun heldForm(speciesId: Int, held: Item?): String? = HELD_FORMS[speciesId]?.let { it[held] ?: "normal" }
@@ -81,7 +96,7 @@ object Forms {
             else -> "normal"
         }
         585, 586 -> conditions.season
-        // Deoxys changes with the Meteorite, Rotom and Genesect with what they hold, Kyurem by fusing
+        // Deoxys and Rotom change on their page, Genesect with its Drive, Kyurem by fusing
         DEOXYS, ROTOM, 646, GENESECT -> "normal"
         else -> forms[speciesId]?.random(random)
     }

@@ -1,5 +1,6 @@
 package dev.equalparts.glyph_catch.gameplay.spawner
 
+import dev.equalparts.glyph_catch.data.LEGENDARY_SPECIES
 import dev.equalparts.glyph_catch.data.PokemonDao
 import dev.equalparts.glyph_catch.data.PreferencesManager
 import dev.equalparts.glyph_catch.gameplay.spawner.models.SpawnPool
@@ -115,7 +116,7 @@ class SpawnCadenceController(private val spawnEngine: SpawnRulesEngine, private 
     private fun spawnWithReroll(nowMillis: Long, screenOffMinutes: Int, rerollOptions: RerollOptions?): SpawnOutcome {
         val firstSpawn = spawnEngine.spawn(screenOffMinutes)
 
-        if (rerollOptions == null || firstSpawn.pool.name == rerollOptions.poolName) {
+        if (rerollOptions == null || firstSpawn.pool.name == rerollOptions.poolName || firstSpawn.tooGoodToReroll()) {
             return SpawnOutcome(
                 result = firstSpawn.copy(spawnedAtMillis = nowMillis),
                 initialPoolName = firstSpawn.pool.name,
@@ -128,7 +129,10 @@ class SpawnCadenceController(private val spawnEngine: SpawnRulesEngine, private 
         var rerollsRemaining = rerollOptions.rerolls
         var rerollsUsed = 0
 
-        while (rerollsRemaining > 0 && currentSpawn.pool.name != rerollOptions.poolName) {
+        while (rerollsRemaining > 0 &&
+            currentSpawn.pool.name != rerollOptions.poolName &&
+            !currentSpawn.tooGoodToReroll()
+        ) {
             val reroll = spawnEngine.spawn(screenOffMinutes)
             currentSpawn = reroll
             rerollsRemaining--
@@ -204,6 +208,9 @@ class SpawnCadenceController(private val spawnEngine: SpawnRulesEngine, private 
         private const val MIN_SCREEN_OFF_MINUTES_FOR_REROLL = 30
     }
 }
+
+/** A shiny, a special or a legendary is kept, even if an overdue pool was owed the turn: rerolling threw them away. */
+internal fun SpawnResult.tooGoodToReroll() = isShiny || pool.isSpecial || pokemon.id in LEGENDARY_SPECIES
 
 class SpawnHistoryTracker(private val preferences: PreferencesManager, private val pokemonDao: PokemonDao) {
     private val activeSpawnTimesByPool = mutableMapOf<String, Long>()

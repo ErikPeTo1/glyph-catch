@@ -96,7 +96,7 @@
     <string name="collector_intro_1">Hm? Du bist doch die Person, die den ganzen Tag Pokémon fängt! Ich bin Sammler, und nichts macht mir mehr Freude als ein guter Tausch.</string>
     <string name="collector_intro_2">Wenn sich in deinem Beutel Dinge ansammeln, komm zu mir. Wir werden uns sicher einig … vielleicht sogar für ein Ei!</string>
     <string name="collector_hello">Ah, du bist es! Hast du etwas für meine Sammlung?</string>
-    <string name="collector_full">Du trägst schon drei Eier! Komm wieder, wenn eines geschlüpft ist.</string>
+    <string name="collector_full">Du kannst keine Eier mehr tragen! Komm wieder, wenn eines geschlüpft ist.</string>
     <string name="collector_no_babies">Hm, mit den Regionen, die du auf deiner Karte eingeschaltet hast, kann kein Baby-Pokémon schlüpfen. Schalte Johto, Hoenn oder Sinnoh ein und komm wieder!</string>
     <string name="collector_not_enough">Hm, für einen Tausch hast du noch nicht genug. Komm wieder, wenn sich Steine, Kabel und so etwas in deinem Beutel angesammelt haben!</string>
     <string name="collector_ask">Na, wollen wir tauschen?</string>
@@ -251,6 +251,7 @@
     <string name="caught_screen_filter_legendary">Legendäre</string>
     <string name="caught_screen_filter_maxed">Lv. 100</string>
     <string name="detail_section_items">Items</string>
+    <string name="detail_section_forms">Formen</string>
     <string name="pokedex_filter_undiscovered">Unentdeckt</string>
     <string name="detail_section_capture">Fang</string>
     <string name="friendship_title">Freundschaft</string>
@@ -264,6 +265,8 @@
     <string name="friendship_by_day">%1$s (tagsüber)</string>
     <string name="friendship_at_night">%1$s (nachts)</string>
     <string name="notification_channel_waiting">Wartende Pokémon</string>
+    <string name="notification_channel_nightmare">Albträume</string>
+    <string name="nightmare_title">Etwas bewegt sich hinter deinem Handy…</string>
     <string name="notification_channel_revival">Fossil-Wiederbelebung</string>
     <string name="revive_notification_title">Ada belebt %1$s wieder</string>
     <string name="revive_notification_ready">%1$s lebt wieder!</string>
@@ -505,7 +508,7 @@
     <string name="item_fridge_name">Kühlschrank</string>
     <string name="item_electric_fan_name">Ventilator</string>
     <string name="item_lawn_mower_name">Rasenmäher</string>
-    <string name="item_appliance_description">Ein Gerät, das der Laden nicht verkaufen konnte. Behalte es im Beutel, dann kann Ada Rotom hineinschlüpfen lassen und so seine Form ändern.</string>
+    <string name="item_appliance_description">Ein Gerät, das der Laden nicht verkaufen konnte. Behalte es im Beutel und lass ein Rotom über seine Details unter Formen hineinschlüpfen.</string>
     <string name="scientist_drives_1">Du hast also Genesect gefangen! Ein Pokémon von vor 300 Millionen Jahren, mit einer Kanone auf dem Rücken. Faszinierend.</string>
     <string name="scientist_drives_2">Hier, seine vier Module: Aqua-, Blitz-, Flammen- und Gefriermodul.</string>
     <string name="scientist_drives_3">Gib ihm eines zum Tragen, und seine Kanone wechselt die Farbe. Nimmst du es ihm ab, ist es wieder wie vorher.</string>
@@ -524,7 +527,7 @@
     <string name="npc_clerk_rotom_first">Hallo, hier ist der Laden! Ich habe gehört, du hast ein Rotom. Im Lager stehen ein paar Geräte, die wir einfach nicht verkaufen können: Ständig schlüpft ein Rotom hinein.</string>
     <string name="npc_clerk_rotom_next">Hier ist wieder der Laden! Im Lager ist noch ein Gerät aufgetaucht, das niemand kaufen will.</string>
     <string name="npc_clerk_rotom_gift">Hier, nimm das: %1$s. Dein Rotom wird es lieben.</string>
-    <string name="npc_clerk_rotom_how">Behalte es im Beutel und ruf Ada an: Sie kann dein Rotom hineinschlüpfen lassen. Die anderen schicke ich dir nach und nach!</string>
+    <string name="npc_clerk_rotom_how">Behalte es im Beutel: In den Details deines Rotom kannst du es unter Formen hineinschlüpfen lassen. Die anderen schicke ich dir nach und nach!</string>
     <string name="settings_matrix_progress_title">Fortschritt auf der Matrix</string>
     <string name="settings_matrix_progress_subtitle">Während Ada ein Fossil wiederbelebt: ein Ring um die Uhr oder Nothings eigener Fortschrittsbalken aus der Benachrichtigung</string>
     <string name="settings_matrix_progress_ring">Ring</string>
@@ -551,6 +554,9 @@
     <string name="settings_wrapped_description">Dein Jahr in Fängen und Momenten</string>
     <string name="hidden_scenic_cards_title">Szenische Karten</string>
     <string name="hidden_scenic_cards_subtitle">Zeigt Pixel-Art-Hintergründe hinter ikonischen und legendären Pokémon</string>
+    <string name="hidden_nightmare_title">Albtraum-Test</string>
+    <string name="hidden_nightmare_subtitle">Wenn sich der Bildschirm das nächste Mal einschaltet, erscheint Darkrai zu jeder Uhrzeit. Geheime Uhrzeit heute Nacht: %1$s (±30 Min.)</string>
+    <string name="hidden_nightmare_now">Albtraum jetzt</string>
     <string name="settings_compass_no_toy">Wähle zuerst Glyph Catch als dein Glyph Toy</string>
     <string name="oak_compass_1">Ich habe Neuigkeiten! Legendäre Pokémon erscheinen nicht einfach auf deiner Glyph Matrix: Sie verstecken sich irgendwo um dich herum.</string>
     <string name="oak_compass_2">Wenn eines erscheint, zeigt die Glyph Matrix statt des Pokémon einen Pfeil. Leg dein Handy flach und mit dem Display nach unten auf einen Tisch.</string>
@@ -559,6 +565,9 @@
     <string name="oak_compass_try">Probieren wir es</string>
     <string name="oak_compass_later">Lieber später</string>
     <string name="oak_compass_5">Du kannst jederzeit unter Einstellungen → Glyph Matrix wieder üben. Viel Glück!</string>
+    <string name="oak_rumors_1">Ich habe Neuigkeiten! Die Professoren geben jetzt Gerüchte über legendäre Pokémon weiter. Ruf sie über den PokéCom an, um sie zu hören.</string>
+    <string name="oak_rumors_2">Du musst sie dir nicht merken: Sie werden alle in deinem Pokédex gespeichert. Ein legendäres Pokémon, das du noch nicht gefangen hast, zeigt ein Fragezeichen; tippe darauf, um sein Gerücht noch einmal zu lesen.</string>
+    <string name="oak_rumors_3">Und um auf einen Blick zu sehen, was noch fehlt, schalte den Filter „Unentdeckt“ ein. Viel Glück!</string>
     <string name="bag_pocket_evolution">Verbrauchsitems</string>
     <string name="bag_pocket_encounters">Schaltbares</string>
     <string name="bag_pocket_fossils">Fossilien</string>
@@ -577,7 +586,7 @@
     <string name="item_poke_radar_name">Pokéradar</string>
     <string name="item_poke_radar_description">Jeder Fang zählt doppelt für die Schillernd-Kette der Art.</string>
     <string name="item_oval_charm_name">Ovalpin</string>
-    <string name="item_oval_charm_description">Du findest beim Fangen von Pokémon doppelt so oft Eier.</string>
+    <string name="item_oval_charm_description">Du findest beim Fangen von Pokémon doppelt so oft Eier und kannst sechs gleichzeitig tragen.</string>
     <string name="item_heart_scale_name">Herzschuppe</string>
     <string name="item_heart_scale_description">Eine hübsche herzförmige Schuppe aus der Mine. Der Sammler nimmt sie als Bezahlung, wie Steine und Linkkabel.</string>
     <string name="item_prism_scale_name">Schönschuppe</string>
@@ -668,7 +677,7 @@
     <string name="ruin_maniac_bye">Bis bald! Diese Ruinen graben sich nicht von selbst aus.</string>
     <string name="ruin_maniac_nothing">Noch nichts dabei? Ich brauche einen Rauch und %1$d Juwelen desselben Typs. Die Mine ist voll davon: Grab weiter!</string>
     <string name="item_gem_description">Ein Juwel mit der Essenz eines Typs. Howard, der Ruinenmaniac, fasst fünf davon in einen Rauch und macht so den Rauch dieses Typs.</string>
-    <string name="item_typed_incense_description">Von Howard gemacht. Eine Stunde lang erscheinen Pokémon doppelt so schnell, wie beim Rauch, und solche seines Typs viel häufiger. Wird beim Anzünden verbraucht. Es brennt immer nur ein Rauch: Ein anderer wartet, bis er dran ist. Mehr vom selben addieren ihre Stunden.</string>
+    <string name="item_typed_incense_description">Von Howard gemacht. Eine Stunde lang erscheinen Pokémon doppelt so schnell, wie beim Rauch, und solche vom Typ %1$s viel häufiger. Wird beim Anzünden verbraucht. Es brennt immer nur ein Rauch: Ein anderer wartet, bis er dran ist. Mehr vom selben addieren ihre Stunden.</string>
     <string name="incense_queues">Gerade brennt %1$s: Dieser wartet in der Schlange und brennt danach.</string>
     <string name="incense_in_line">Wartet schon in der Schlange: Diese addieren ihre Stunden.</string>
     <string name="home_incense_queue">In der Schlange: %1$s</string>

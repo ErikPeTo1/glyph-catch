@@ -68,7 +68,6 @@ import dev.equalparts.glyph_catch.LocalGlyphSprites
 import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.data.CaughtPokemon
 import dev.equalparts.glyph_catch.data.Dig
-import dev.equalparts.glyph_catch.data.Forms
 import dev.equalparts.glyph_catch.data.InventoryItem
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.MineBiome
@@ -77,7 +76,6 @@ import dev.equalparts.glyph_catch.data.MiningConfig
 import dev.equalparts.glyph_catch.data.MiningShapes
 import dev.equalparts.glyph_catch.data.MiningTool
 import dev.equalparts.glyph_catch.data.Npc
-import dev.equalparts.glyph_catch.data.PokedexForm
 import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.PokemonDatabase
 import dev.equalparts.glyph_catch.data.PreferencesManager
@@ -573,15 +571,12 @@ private fun BoxWithCell(x: Int, y: Int, width: Int, height: Int, turns: Int, con
 
 /** Explicit state machine for Ada's call so accelerators and follow-up fossils flow without cutting off. */
 internal sealed interface AdaStep {
-    data object Menu : AdaStep
     data object PickFossil : AdaStep
     data object Started : AdaStep
     data class Reviving(val minutes: Int, val afterRevive: Boolean = false) : AdaStep
     data class Ready(val instant: Boolean = false) : AdaStep
     data object AskAnother : AdaStep
     data object NoFossil : AdaStep
-    data object Deoxys : AdaStep
-    data object Rotom : AdaStep
     data class Bye(val messageRes: Int) : AdaStep
 }
 
@@ -607,14 +602,6 @@ internal object AdaFlow {
         if (hasMoreFossils) AdaStep.AskAnother else AdaStep.Bye(byeRes)
 }
 
-/** Deoxys's forms, with the names Ada offers them by. */
-private val DEOXYS_FORMS = listOf(
-    "normal" to R.string.deoxys_form_normal,
-    "attack" to R.string.deoxys_form_attack,
-    "defense" to R.string.deoxys_form_defense,
-    "speed" to R.string.deoxys_form_speed
-)
-
 /**
  * The scientist who revives fossils: one at a time, ready in an hour, then it shows up on the
  * Glyph Matrix like a wild Pokémon. With a Max Revive or once ready, she can hand it over here.
@@ -626,13 +613,6 @@ fun ScientistCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
         .collectAsStateWithLifecycle<List<InventoryItem>?>(null)
     val scope = rememberCoroutineScope()
     var revived by remember { mutableStateOf<CaughtPokemon?>(null) }
-    val formChangers by produceState<Pair<List<CaughtPokemon>, List<CaughtPokemon>>?>(null) {
-        value = withContext(Dispatchers.IO) {
-            db.pokemonDao().getCaughtOfSpecies(Forms.DEOXYS) to db.pokemonDao().getCaughtOfSpecies(Forms.ROTOM)
-        }
-    }
-    // Waits for the Deoxys and Rotom checks, so the call doesn't change under the player's finger
-    val (found, rotoms) = formChangers ?: return
     val initialBag = inventory ?: return
 
     fun List<InventoryItem>.toOwnedSet(): Set<Item> =
@@ -652,15 +632,8 @@ fun ScientistCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
         )
     }
 
-    val canDeoxys = Item.METEORITE in owned && found.isNotEmpty()
-    val appliances = Forms.ROTOM_APPLIANCES.filterKeys { it in owned }
-    val canRotom = appliances.isNotEmpty() && rotoms.isNotEmpty()
-
-    var step by remember {
-        mutableStateOf(
-            if (canDeoxys || canRotom) AdaStep.Menu else entryForFossils(owned)
-        )
-    }
+    // Only fossils: Rotom's and Deoxys's forms are picked on their own page (FormsSection)
+    var step by remember { mutableStateOf(entryForFossils(owned)) }
     var stepVersion by remember { mutableIntStateOf(0) }
 
     fun go(next: AdaStep) {
@@ -810,43 +783,9 @@ fun ScientistCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
         }
     }
 
-    fun formPages(ask: Int, species: Int, of: List<CaughtPokemon>, forms: List<Pair<String, String>>) = listOf(
-        DialoguePage(
-            context.getString(ask),
-            choices = forms.map { (form, label) ->
-                DialogueChoice(label) {
-                    CatchRecorder.scope.launch {
-                        of.forEach { db.pokemonDao().updateForm(it.id, form) }
-                        db.pokemonDao().insertForm(PokedexForm(species, form))
-                    }
-                }
-            } + DialogueChoice(context.getString(R.string.scientist_deoxys_skip)) {}
-        ),
-        DialoguePage(context.getString(R.string.scientist_deoxys_bye))
-    )
-
     val pages = remember(step, stepVersion, owned) {
         val fossils = owned.filter { it.isFossil }
         when (val current = step) {
-            AdaStep.Menu -> listOf(
-                DialoguePage(
-                    context.getString(R.string.scientist_menu),
-                    choices = listOfNotNull(
-                        DialogueChoice(context.getString(R.string.scientist_menu_fossils), advances = false) {
-                            go(entryForFossils(owned))
-                        },
-                        DialogueChoice(context.getString(R.string.scientist_menu_deoxys), advances = false) {
-                            go(AdaStep.Deoxys)
-                        }.takeIf { canDeoxys },
-                        DialogueChoice(context.getString(R.string.scientist_menu_rotom), advances = false) {
-                            go(AdaStep.Rotom)
-                        }.takeIf { canRotom },
-                        DialogueChoice(context.getString(R.string.scientist_not_now), advances = false) {
-                            onClose()
-                        }
-                    )
-                )
-            )
             AdaStep.PickFossil -> listOf(
                 DialoguePage(
                     context.getString(R.string.scientist_which),
@@ -904,19 +843,6 @@ fun ScientistCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
                 )
             )
             AdaStep.NoFossil -> listOf(DialoguePage(context.getString(R.string.scientist_no_fossil)))
-            AdaStep.Deoxys -> formPages(
-                R.string.scientist_deoxys_ask,
-                Forms.DEOXYS,
-                found,
-                DEOXYS_FORMS.map { (form, label) -> form to context.getString(label) }
-            )
-            AdaStep.Rotom -> formPages(
-                R.string.scientist_rotom_ask,
-                Forms.ROTOM,
-                rotoms,
-                listOf("normal" to context.getString(R.string.deoxys_form_normal)) +
-                    appliances.map { (item, form) -> form to context.getString(item.nameRes()) }
-            )
             is AdaStep.Bye -> listOf(DialoguePage(context.getString(current.messageRes)))
         }
     }

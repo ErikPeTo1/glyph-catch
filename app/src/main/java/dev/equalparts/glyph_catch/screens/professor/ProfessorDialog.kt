@@ -677,6 +677,11 @@ object ProfessorScripts {
                 ),
                 DialoguePage(context.getString(R.string.oak_compass_5))
             )
+            ProfessorEvent.RumorTip -> listOf(
+                DialoguePage(context.getString(R.string.oak_rumors_1)),
+                DialoguePage(context.getString(R.string.oak_rumors_2)),
+                DialoguePage(context.getString(R.string.oak_rumors_3))
+            )
             ProfessorEvent.TownMap -> listOf(
                 DialoguePage(context.getString(R.string.oak_map_1)),
                 DialoguePage(context.getString(R.string.oak_map_2), gift = Item.TOWN_MAP),

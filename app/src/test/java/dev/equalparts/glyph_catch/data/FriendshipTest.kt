@@ -57,6 +57,12 @@ class FriendshipTest {
     }
 
     @Test
+    fun `Without a time of day only evolutions that don't need one happen`() {
+        assertNull(findLevelEvolutionTarget(pokemon(Pokemon.EEVEE.id, friendship = 230), null))
+        assertEquals(Pokemon.CROBAT, findLevelEvolutionTarget(pokemon(Pokemon.GOLBAT.id, friendship = 220), null))
+    }
+
+    @Test
     fun `Rare Candies raise friendship on the way and can evolve with it`() {
         // 214 → 216 → 218 → 220: two points a level from 200 on
         val pichu = pokemon(Pokemon.PICHU.id, level = 5, friendship = 214)

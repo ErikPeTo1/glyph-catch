@@ -5,7 +5,9 @@ import android.content.SharedPreferences
 import android.os.BatteryManager
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.Pokemon
+import dev.equalparts.glyph_catch.gameplay.Nightmare
 import dev.equalparts.glyph_catch.gameplay.spawner.models.ModifierEffect
+import dev.equalparts.glyph_catch.gameplay.spawner.models.SpawnPool
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -100,8 +102,57 @@ class SpawnCoverageTest {
         val rods = LURE_POOLS.filterKeys { it != Item.HONEY }.values
         listOf(Pokemon.FRILLISH, Pokemon.ALOMOMOLA).forEach { surfer ->
             assertTrue(pools.filter { it.name in rods }.none { pool -> pool.inhabitants.any { it.pokemon == surfer } })
-            assertTrue(pools.any { pool -> pool.inhabitants.any { it.pokemon == surfer } })
+            // In the plain wild pools: Valentine's Day and San Juan used to hide that they were gone
+            assertTrue(
+                pools.filter { !it.isConditional && !it.isSpecial }
+                    .any { pool -> pool.inhabitants.any { it.pokemon == surfer } }
+            )
         }
+    }
+
+    @Test
+    fun `an overdue pool never rerolls a shiny, a special or a legendary away`() {
+        val common = SpawnPool(name = "Common", basePercentage = 80f)
+        fun spawn(id: Int, pool: SpawnPool = common, shiny: Boolean = false) =
+            SpawnResult(Pokemon[id]!!, pool, screenOffDurationMinutes = 0, spawnedAtMillis = 0, isShiny = shiny)
+        assertTrue(!spawn(16).tooGoodToReroll())
+        assertTrue(spawn(16, shiny = true).tooGoodToReroll())
+        assertTrue(spawn(144).tooGoodToReroll()) // Articuno
+        assertTrue(spawn(143, SpawnPool(name = "Snorlax", isSpecial = true)).tooGoodToReroll())
+    }
+
+    @Test
+    fun `no species waits all year for a holiday`() {
+        val holidays = setOf(
+            "Halloween",
+            "Halloween (Johto-Unova)",
+            "Christmas",
+            "Valentine's Day",
+            "Pokémon Day",
+            "New Year",
+            "San Juan"
+        )
+        assertTrue(EVENT_POOLS.containsAll(holidays))
+        val pools = createSpawnRules(createMockContext()).pools
+        fun species(inHolidays: Boolean) = pools.filter { (it.name in holidays) == inHolidays }
+            .flatMap { pool -> pool.inhabitants.map { it.pokemon } }
+            .filter { it.evolutionRequirement == null }
+            .toSet()
+        assertEquals(emptySet<Any>(), species(inHolidays = true) - species(inHolidays = false))
+    }
+
+    @Test
+    fun `Darkrai never comes on its own, only in a nightmare`() {
+        val pools = createSpawnRules(createMockContext()).pools
+        val nightmare = pools.single { it.name == Nightmare.POOL }
+        assertTrue(!nightmare.isActive())
+        assertTrue(nightmare.inhabitants.map { it.pokemon } == listOf(Pokemon.DARKRAI))
+        assertTrue(
+            pools.none {
+                it !== nightmare &&
+                    it.inhabitants.any { inhabitant -> inhabitant.pokemon == Pokemon.DARKRAI }
+            }
+        )
     }
 
     @Test
@@ -208,7 +259,10 @@ class SpawnCoverageTest {
         assertTrue("EVENT_POOLS names a pool that no longer exists", conditional.containsAll(EVENT_POOLS))
         assertEquals(
             "A new conditional pool: add it to EVENT_POOLS if it's an event",
-            setOf("Starter Pseudo", "Egg", "Birch", "Spiritomb", "Fossil", "Old Rod", "Good Rod", "Super Rod", "Honey"),
+            setOf(
+                "Starter Pseudo", "Egg", "Birch", "Spiritomb", "Fossil", "Old Rod", "Good Rod", "Super Rod", "Honey",
+                Nightmare.POOL
+            ),
             conditional - EVENT_POOLS
         )
     }

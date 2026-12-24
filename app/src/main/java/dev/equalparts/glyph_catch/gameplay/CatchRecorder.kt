@@ -138,7 +138,7 @@ internal object CatchRecorder {
         if (Random.nextDouble() < Eggs.DROP_CHANCE * eggs) {
             // With a full incubator (or no baby from an open region), the egg becomes a Rare Candy
             val egg = Eggs.newEgg(allowed = canSpawn)
-            if (egg != null && db.eggDao().countEggs() < Eggs.MAX_EGGS) {
+            if (egg != null && db.eggDao().countEggs() < Eggs.capacity(owned, preferences)) {
                 db.eggDao().insertEgg(egg)
             } else {
                 grant(db, Item.RARE_CANDY)

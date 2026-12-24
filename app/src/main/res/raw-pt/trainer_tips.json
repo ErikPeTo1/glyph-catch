@@ -33,9 +33,9 @@
     "Com as quatro Pokédex regionais, o Professor Carvalho te dá o Mapa para escolher de quais regiões aparecem Pokémon.",
     "Complete a Pokédex Nacional e o Professor Carvalho vai te recompensar com o Shiny Charm.",
     "Deixou o celular carregando? Pokémon do tipo Elétrico, como Pikachu, Magnemite ou Shinx, se juntam por perto.",
-    "Toque e segure a tela inicial para adicionar os widgets do Glyph Catch: sua equipe ou os Pokémon esperando na sua Glyph Matrix. Escolha os fundos em Ajustes → Aparência.",
+    "Toque e segure a tela inicial para adicionar os widgets do Glyph Catch: sua equipe ou os Pokémon esperando na sua Glyph Matrix. Escolha os fundos em Configurações → Widgets.",
     "Adicione até seis favoritos à sua equipe pelos detalhes de cada Pokémon. Com o Exp. Share, o presente do Professor Carvalho quando todas as regiões estão abertas, toda a equipe ganha experiência.",
-    "Alguns fundos das caixas do PC estão bloqueados: cada um é uma conquista, como capturar um Pikachu ou chocar 10 Ovos. Eles ficam em Ajustes → Aparência.",
+    "Alguns fundos das caixas do PC estão bloqueados: cada um é uma conquista, como capturar um Pikachu ou chocar 10 Ovos. Eles ficam em Configurações → Widgets.",
     "Sem Pokémon selvagens por perto, sua Glyph Matrix pode mostrar um companheiro no lugar do relógio. Escolha-o com o botão Glyph na ficha dele.",
     "Cada captura de uma espécie conta para a corrente brilhante dela: com 10, 25, 50, 100 e 250 capturas o brilhante fica mais provável, até 16 vezes. A ficha de cada Pokémon mostra quanto falta.",
     "Pidgey demais? No PC, o filtro Repetidos mostra só as espécies que você tem mais de uma vez, e \"Todos menos um\" as seleciona para soltar deixando uma de cada.",
@@ -43,15 +43,16 @@
     "Acenda um Incense e os Pokémon aparecem duas vezes mais rápido durante uma hora. Dá para ganhar em missões ou às vezes ao capturar um Pokémon.",
     "Com 150 espécies, o vendedor te traz o Super Repel: só se aproximam os Pokémon que você não tem no PC. Lendários nunca se assustam com repelentes.",
     "Leve seus favoritos na equipe e treine eles. Com muita amizade eles treinam com mais vontade, e algumas espécies só evoluem graças a ela.",
-    "No Phone (3), os lendários se escondem ao seu redor: deixe o celular deitado e gire até a seta apontar para cima para eles aparecerem. Experimente, ou escolha seta ou chevrons, em Configurações → Jogo → Bússola de lendários.",
-    "Na mina aparecem Revivers e, mais raramente, Revivers Máximos: o Reviver tira meia hora do fóssil que a Ada está revivendo, e o Máximo o deixa pronto em dois minutos.",
+    "No Phone (3), os lendários se escondem ao seu redor: deixe o celular deitado e gire até a seta apontar para cima para eles aparecerem. Experimente, ou escolha Radar, Mostrador, Seta ou Chevrons, em Configurações → Glyph Matrix → Bússola de lendários.",
+    "Na mina aparecem Revivers e, mais raramente, Revivers Máximos: o Reviver tira meia hora do fóssil que a Ada está revivendo, e o Máximo o deixa pronto na hora.",
     "Ative Pokémon selvagem no Início em Configurações → Aparência e avisos, e o próximo Pokémon na espera aparece no Início com uma Poké Bola para lançar.",
     "Procurando os números que faltam? O filtro Não descobertos da Pokédex mostra só esses.",
     "Doces Raros, pedras e o Cordão de Ligação podem ser usados direto da ficha de um Pokémon, em Itens.",
-    "No PC, o botão Filtros reúne Favoritos, ✨, Evento, Lendários, Equipe e Repetidos, e eles continuam ativos enquanto você navega.",
+    "No PC, o botão Filtros reúne Favoritos, ✨, Evento, Lendários, Nv. 100, Equipe e Repetidos, e eles continuam ativos enquanto você navega.",
     "Os Pokémon podem segurar um item: dê pela Mochila ou pela ficha deles, e toque nele na ficha para pegar de volta. Com Sobras, o Pokémon que as segura gosta um pouco mais de você a cada dia.",
     "Complete a Pokédex de uma região e o professor dela vai te ligar com uma recompensa: o Detector de Itens, o Cartão de Rádio, a Bicicleta Rápida, o Poké Radar ou o Amuleto Oval.",
     "Se nenhum Pokémon aparecer, confira Configurações → Glyph Interface: o desligamento automático do Glyph também desliga o Glyph Catch.",
-    "Uma velha lenda diz que 108 Pedras Espirituais chamam um espírito errante. Elas aparecem na mina, algumas de cada vez, e na semana do Halloween os veios trazem o dobro e o Roark guarda até 5 fragmentos para você."
+    "Uma velha lenda diz que 108 Pedras Espirituais chamam um espírito errante. Elas aparecem na mina, algumas de cada vez, e na semana do Halloween os veios trazem o dobro e o Roark guarda até 5 fragmentos para você.",
+    "Há quem, ao acordar no meio da noite, sinta algo se mexendo atrás do celular. Não volte a dormir tão rápido: some como um sonho."
   ]
 }

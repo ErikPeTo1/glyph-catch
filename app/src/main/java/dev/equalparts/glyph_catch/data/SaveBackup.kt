@@ -109,7 +109,7 @@ object SaveBackup {
             db.inventoryDao().insertAllItems(save.inventory.filter { it.itemId in validItems })
 
             db.eggDao().deleteAll()
-            db.eggDao().insertAll(save.eggs.filter { Pokemon[it.speciesId] != null }.take(Eggs.MAX_EGGS))
+            db.eggDao().insertAll(save.eggs.filter { Pokemon[it.speciesId] != null }.take(Eggs.MAX_EGGS_OVAL_CHARM))
 
             db.activeItemDao().deleteAll()
             db.activeItemDao().insertAll(save.activeItems.filter { it.itemId in validItems })

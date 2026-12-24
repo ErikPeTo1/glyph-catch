@@ -18,6 +18,9 @@ sealed class ProfessorEvent(val professor: Professor, val gifts: List<Item>) {
     /** Oak explains how to find a hiding legendary with the compass, once the first rumor is out. */
     data object CompassTip : ProfessorEvent(Professor.OAK, emptyList())
 
+    /** With the first rumor out, Oak tells where they're kept: nobody found them in the Pokédex alone. */
+    data object RumorTip : ProfessorEvent(Professor.OAK, emptyList())
+
     /** A few catches after the Eevee, Oak explains friendship and gives Leftovers to start with. */
     data object FriendshipTip : ProfessorEvent(Professor.OAK, listOf(Item.LEFTOVERS))
 
@@ -50,6 +53,7 @@ object ProfessorEvents {
         chosen: Region? = null,
         openedAt: Map<Region, Int> = emptyMap(),
         compassTip: Boolean = false,
+        rumorTip: Boolean = false,
         birchThanks: Boolean = false,
         friendshipTip: Boolean = false,
         completed: Set<Region> = emptySet()
@@ -91,6 +95,9 @@ object ProfessorEvents {
         // Legendaries start hiding with the first rumor, so that's when Oak explains the compass
         if (compassTip && introSeen && pokedexCount >= Rumors.all.minOf { it.unlockAt }) {
             events += ProfessorEvent.CompassTip
+        }
+        if (rumorTip && introSeen && pokedexCount >= Rumors.all.minOf { it.unlockAt }) {
+            events += ProfessorEvent.RumorTip
         }
         if (friendshipTip && introSeen) events += ProfessorEvent.FriendshipTip
         REGION_REWARDS.forEach { (region, reward) ->
@@ -142,6 +149,7 @@ object ProfessorEvents {
         }
         if (event is ProfessorEvent.Intro) preferences.professorIntroSeen = true
         if (event is ProfessorEvent.CompassTip) preferences.compassTipSeen = true
+        if (event is ProfessorEvent.RumorTip) preferences.rumorTipSeen = true
         if (event is ProfessorEvent.FriendshipTip) preferences.friendshipTipSeen = true
         if (event is ProfessorEvent.BirchThanks) preferences.birchThanksPending = false
         // Like in Ruby and Sapphire: the Poochyena chasing Birch turns up on the Glyph Matrix

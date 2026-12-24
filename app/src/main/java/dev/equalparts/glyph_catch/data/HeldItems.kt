@@ -30,7 +30,7 @@ object HeldItems {
         db.pokemonDao().getCaughtPokemon(pokemonId)?.let { matchForm(db, it, null) }
     }
 
-    /** Genesect takes the color of the Drive it holds, and Rotom the shape of its appliance. */
+    /** Genesect takes the color of the Drive it holds (Rotom's appliances are picked on its page, not held). */
     private suspend fun matchForm(db: PokemonDatabase, pokemon: CaughtPokemon, held: Item?) {
         val form = Forms.heldForm(pokemon.speciesId, held) ?: return
         db.pokemonDao().updateForm(pokemon.id, form)

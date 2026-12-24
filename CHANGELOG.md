@@ -13,8 +13,8 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 - Max Repel: for an hour, only rare Pokémon appear (legendaries aren't affected). The clerk brings you two at 400 species, and after that daily missions can give more. Several add up their hours, like the Incense.
 - See what can bite with each rod and the Honey, region by region, on its page in the Bag or by tapping its banner on Home: the ones you have registered, a "?" for the rest, and the regions you have switched off greyed out so you know where to look.
 - Genesect's Drives: once you catch Genesect, Ada hands over the Douse, Shock, Burn and Chill Drive. Give it one to hold and its cannon changes color.
-- Deoxys's forms: with the Meteorite, Ada can switch your Deoxys between its Normal, Attack, Defense and Speed Forme when you call her.
-- Rotom's forms: after your first Rotom, the clerk calls once a day with an appliance the shop can't sell (Microwave, Washing Machine, Refrigerator, Electric Fan and Lawn Mower). Give one to Rotom to hold and it moves inside.
+- Deoxys's forms: with the Meteorite in your Bag, each Deoxys can switch between its Normal, Attack, Defense and Speed Forme on its page, under Forms.
+- Rotom's forms: after your first Rotom, the clerk calls once a day with an appliance the shop can't sell (Microwave, Washing Machine, Refrigerator, Electric Fan and Lawn Mower). Keep them in your Bag and move each Rotom into one, or back out, on its page, under Forms.
 - Mine expeditions: Roark offers two destinations to pick from, out of six: a cave, a mossy grotto, a crystal cavern, a volcano, sunken ruins and, once in a while, a rare metal vault. Each has its own look, its own stones, Gems and fossils, and a treasure that turns up there (the Lucky Egg in the cave, the Soothe Bell in the grotto, the Prism Scale in the crystal, Max Revives in the volcano, Odd Keystones in the ruins). The season tips the odds: the grotto in spring, the volcano in summer, the ruins in autumn and the crystal in winter. Without color, each wall keeps its own look in grey.
 - Scenic cards: a Pokémon at level 100 gets a card with a landscape behind it, in the PC and in the Pokédex. Legendaries show up in their habitat, and Normal, Water, Electric and Ground types in a landscape of their own. More types will follow.
 - The legendary compass comes in four styles (Radar, Dial, Arrow and Chevrons), in Settings → Glyph Matrix, with a button to try it on the Glyph Matrix.
@@ -26,20 +26,25 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 - A Discord server for players, to share catches and chat: Settings → Community.
 - Flee: pass on the Pokémon waiting without catching it, from Home or the notification. Shinies, legendaries, special appearances, Eggs, fossils and gifts can't flee. Thanks to the forum for the idea.
 - Let go of repeats (Settings): keep at most 1 to 5 of each Pokémon, and a new copy over that is let go at once, leaving its Rare Candy. Shinies, legendaries, special appearances, Eggs, fossils and gifts always stay.
+- Where did that rumor go? With the first rumor about a legendary, Professor Oak calls to tell you they're all kept in your Pokédex: a legendary you're missing shows a "?", and tapping it reads its rumor again.
+- Settings → Tutorials: hear again what the professors and everyone you've met explained (the welcome, the compass, rumors, friendship, Repels, Eggs, the mine, fossils, incense…). Only what you've already heard, and no gifts the second time.
 
 ### Changed
 
-- The rods now hook what they did in the games, even if that means more than one rod: Barboach, Luvdisc and Finneon moved from the Old Rod to the Good and Super Rod, Remoraid, Qwilfish and Relicanth can bite the Old Rod too, and Frillish and Alomomola, which only show up surfing in the games, left the rods (they still turn up on their own). Thanks to SeroRei for spotting Barboach.
+- The rods now hook what they did in the games, even if that means more than one rod: Barboach, Luvdisc and Finneon moved from the Old Rod to the Good and Super Rod, Remoraid, Qwilfish and Relicanth can bite the Old Rod too, and Frillish and Alomomola, which only show up surfing in the games, left the rods and now turn up in the wild without one, more often in the rain. Thanks to SeroRei for spotting Barboach.
 - Entei has a new, clearer sprite on the Glyph Matrix, made by Hail to the Duck.
 - Feebas now evolves into Milotic with the Prism Scale, like in Black and White, instead of the Linking Cord.
 - Spiritomb no longer appears in the wild: it only comes with the Odd Keystones.
+- Darkrai has changed its habits: it no longer turns up while you sleep like any other Pokémon. Wake up in the small hours after a long while with your phone locked, turn on the screen, and something may be lurking behind it. Be quick: it doesn't stay for long.
 - Delibird and Stantler no longer wait a whole year: outside Christmas they can turn up, rarely, all winter (three times as often when it snows), and their summary says which winter, like "Winter 2026".
+- Articuno and Moltres no longer make you wait for their season: winter and summer are still the best time to meet them, but the rest of the year they can turn up, rarely, after a long rest like a night's sleep.
 - A fused Kyurem at level 100 now passes its Exp. to the Reshiram or Zekrom inside, which comes out stronger when you split them.
 - Calls no longer come one right after another: after Roark, Ada, the clerk or anyone else calls, there's a short pause before the next one.
 - A fresh look in Nothing's style: new outline icons, Settings tidied up (the compass under Glyph Matrix; trainer name, bedtime, the waiting notification and the cry on tap under Game), and in the light theme sprites sit on light circles instead of black ones.
 - Ada's lab flows better: right after starting a fossil she offers to speed it up with a Revive, and when it's ready she asks whether to start another. A Max Revive now finishes the revival at once.
 - Below 10% battery, Electrode no longer appears on its own: Voltorb comes more often instead, and Electrode only by evolving.
 - In the Collector's shop, a − under each picked item takes it back one at a time.
+- The Oval Charm also lets you carry six Eggs instead of three, so the extra Eggs it finds no longer turn into Rare Candy when you already have three.
 - South of the equator the seasons now go the right way round (taken from your weather location): winter Pokémon from June to August, and so on.
 - The app no longer lists the physical activity permission. It was never used.
 
@@ -49,10 +54,17 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 - A Reshiram or Zekrom fused into Kyurem could appear in the wild again, as if you didn't have it. Now it counts as yours, also for the Super Repel.
 - With a tall keyboard or a larger display size, "Prof. Oak" could end up drawn over the text box when he asks your name. Now his sprite shrinks to make room. Thanks to Toothless-H for the fix.
 - "New wallpaper for your widgets!" showed on Appearance, but the wallpapers are picked in Widgets. Now it shows there.
+- With the queue full, a new Pokémon pushed out the rarest one waiting, even a legendary, and a new shiny could be turned away. Now the commonest one leaves, which can be the newcomer, and shinies and legendaries always stay.
+- An overdue rare group could reroll a shiny or a legendary away before it reached the queue. Now they're always kept.
+- With Hoenn, Sinnoh or Unova as your second region, Eggs incubated without the Eggs card on Home. Now it shows with any second region.
+- Two good nights in a row with the Glyph Toy switched off overnight could lose the second night's sleep bonus.
+- After a professor's tip with nothing to hand over, like the compass, the red dot stayed in the Pokégear and Call did nothing until you left it.
+- After using the phone for a while, locking it could count that time as face down and bring several Pokémon at once. Now only the time the Glyph Toy is really switched off counts.
 - A revived fossil waiting on the Glyph Matrix could be pushed out by new wild Pokémon when the queue was full, and was lost. Now it stays, like hatched Eggs (and so do Birch's Poochyena and Spiritomb). Thanks to Amar for reporting it.
 - With a Repel on, a species you hadn't registered yet could fill the whole queue (eight Nidoran♀ in a row): the Repel only knew about the ones already caught. Now one waiting to be caught counts too. Thanks to Roronoa for spotting it.
 - Turning the phone restarted what you were doing, like Professor Oak's welcome. Now nothing restarts.
 - Tapping Home at the bottom from a screen opened from Home, like Settings, didn't take you back. Now it does.
+- Tapping right after going back, for example to Home from the Pokédex, could open what was on the screen you just left, like Bulbasaur's page. Now the screen you leave ignores taps while it fades out.
 - Pokémon on the Glyph Matrix could look slightly blurred, with their brightest parts flattened. Now they show pixel-perfect, with the full range of brightness.
 - Day and night Pokémon changed at fixed hours, leaving 18:00 to 20:00 as neither. Now they follow sunrise and sunset, like the rest of the game.
 - The sleep bonus could be lost if the phone restarted during the day, and a short unlock at night could wipe the hours already slept.
@@ -64,6 +76,8 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 - The long lists of choices (Ada's fossils, Howard's incenses) now scroll instead of running off the screen.
 - The compass no longer points north for a moment when it starts, spins with the phone upright, or jitters with the legendary right behind you.
 - In French and Portuguese, 0 minutes face down showed as "1 minute".
+- In Spanish, French, Italian and Portuguese, Professor Juniper congratulated you in the masculine when you completed her Pokédex.
+- After a night with the Glyph Toy switched off, a Pokémon that evolves by day or by night could evolve as if it were still night, even with its Everstone taken off in the morning: an Eevee became Umbreon. Now those evolutions wait for its next level up.
 
 ## 4.0.0
 

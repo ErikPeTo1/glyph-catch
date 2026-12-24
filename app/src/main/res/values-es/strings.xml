@@ -144,6 +144,7 @@
     <string name="evolution_ready_title">¡Listo para evolucionar!</string>
     <string name="evolution_choose_prompt">Elige en qué evoluciona:</string>
     <string name="evolution_new">¡Nueva!</string>
+    <string name="form_new">¡Nueva!</string>
     <string name="everstone_title">Piedra Eterna</string>
     <string name="everstone_description">No evolucionará al subir de nivel. Las piedras y el Cordón Unión siguen funcionando.</string>
     <string name="form_label">Forma</string>
@@ -163,6 +164,11 @@
     <string name="form_east">Mar Este</string>
     <string name="form_white">Blanco</string>
     <string name="form_black">Negro</string>
+    <string name="form_heat">Calor</string>
+    <string name="form_wash">Lavado</string>
+    <string name="form_frost">Frío</string>
+    <string name="form_fan">Ventilador</string>
+    <string name="form_mow">Corte</string>
     <string name="settings_backup_title">Datos y privacidad</string>
     <string name="settings_section_backup_description">Copia de tu progreso, estadísticas anónimas e informar de un problema</string>
     <string name="settings_backup_export_title">Exportar progreso</string>
@@ -284,6 +290,8 @@
     <string name="components_exp_chip_max">MÁX</string>
     <string name="settings_widgets_title">Widgets</string>
     <string name="settings_section_widgets_description">Ponlos en la pantalla de inicio y elige su fondo</string>
+    <string name="settings_tutorials_title">Tutoriales</string>
+    <string name="settings_section_tutorials_description">Vuelve a ver lo que te han explicado los profesores y la gente que has conocido</string>
     <string name="widget_add">Añadir</string>
     <string name="widget_placed">En la pantalla de inicio: %1$d</string>
 </resources>

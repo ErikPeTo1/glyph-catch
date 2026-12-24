@@ -533,8 +533,8 @@ abstract class PokemonDatabase : RoomDatabase() {
                 PokemonDatabase::class.java,
                 "pokemon.db"
             )
+                // No destructive fallback: a missing migration must crash on testing, never wipe players' saves
                 .addMigrations(MIGRATION_8_9, MIGRATION_9_10)
-                .fallbackToDestructiveMigration(false)
                 .build().also { INSTANCE = it }
         }
     }

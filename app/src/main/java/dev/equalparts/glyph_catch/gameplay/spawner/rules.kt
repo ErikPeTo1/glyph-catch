@@ -9,6 +9,7 @@ import dev.equalparts.glyph_catch.data.Mining
 import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.PokemonSpecies
 import dev.equalparts.glyph_catch.data.Type
+import dev.equalparts.glyph_catch.gameplay.Nightmare
 import dev.equalparts.glyph_catch.gameplay.spawner.models.SpawnRules
 import dev.equalparts.glyph_catch.gameplay.spawner.models.SpawnScaling
 import dev.equalparts.glyph_catch.gameplay.spawner.models.increaseBy
@@ -27,6 +28,13 @@ private val WINTER_POOLS = listOf(
 
 /** The pool of the Spiritomb called with the Odd Keystones. */
 const val SPIRITOMB_POOL = "Spiritomb"
+
+/**
+ * Articuno and Moltres out of season: 0.5 % per Pokémon after 3 h face down (sleep included).
+ * About 7 of those in a night: some 3–4 % a night, so a few weeks; in season it's days.
+ */
+const val OFF_SEASON_BIRD_CHANCE = 0.5f
+const val OFF_SEASON_BIRD_MINUTES = 3 * 60
 
 /** The pools a Max Repel keeps away while it lasts: only rare Pokémon (and legendaries) get through. */
 val MAX_REPEL_POOLS = setOf("Common", "Uncommon", "$WINTER_POOL Delibird", "$WINTER_POOL Stantler")
@@ -284,6 +292,8 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
             Pokemon.EMOLGA at 1.0f
             Pokemon.KARRABLAST at 1.0f
             Pokemon.FOONGUS at 1.0f
+            // Surfing only in the games, so no rod: they come with the wild ones, and the rain draws them
+            Pokemon.FRILLISH at 1.0f
             Pokemon.JOLTIK at 1.0f
             Pokemon.FERROSEED at 1.0f
             Pokemon.TYNAMO at 1.0f
@@ -470,6 +480,7 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
             Pokemon.DRILBUR at 1.0f
             Pokemon.DARUMAKA at 1.0f
             Pokemon.ZORUA at 2.0f during time::night
+            Pokemon.ALOMOMOLA at 1.0f
             Pokemon.KLINK at 1.0f
             Pokemon.AXEW at 1.0f
             Pokemon.CUBCHOO at 1.0f
@@ -818,6 +829,9 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
         // - Articuno and Moltres have a tiny chance of appearing during season::winter
         //   and summer respectively, after the phone screen has been off for
         //   at least one hour. Chances increase with screen off time.
+        //   Out of season they can still come, rarely and only after a long rest (a night's
+        //   sleep counts): starting in autumn used to mean nine months without Moltres.
+        //   The first activator that holds wins, so in season the usual odds apply.
 
         special(Pokemon.ZAPDOS) {
             activate(50.percent) during weather::thunderstorm given {
@@ -829,11 +843,17 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
             activate(1.percent increaseBy { scaling.minutes / 60f }) during season::winter given {
                 trainer.hasNotFound(it) && scaling.minutes > 30
             }
+            activate(OFF_SEASON_BIRD_CHANCE) given {
+                phone.minutesOff > OFF_SEASON_BIRD_MINUTES && trainer.hasNotFound(it)
+            }
         }
 
         special(Pokemon.MOLTRES) {
             activate(1.percent increaseBy { scaling.minutes / 60f }) during season::summer given {
                 trainer.hasNotFound(it) && scaling.minutes > 30
+            }
+            activate(OFF_SEASON_BIRD_CHANCE) given {
+                phone.minutesOff > OFF_SEASON_BIRD_MINUTES && trainer.hasNotFound(it)
             }
         }
 
@@ -1069,10 +1089,9 @@ fun createSpawnRules(context: GameplayContext): SpawnRules {
             }
         }
 
-        special(Pokemon.DARKRAI) {
-            activate(10.percent) during sleep::isBedtime given {
-                trainer.hasNotFound(it) && trainer.hasRegistered(Pokemon.CRESSELIA)
-            }
+        // Darkrai never shows up on its own: it comes in a nightmare, when you wake up at night (see Nightmare)
+        pool(Nightmare.POOL) {
+            Pokemon.DARKRAI at 1.0f
         }
 
         special(Pokemon.MANAPHY) {

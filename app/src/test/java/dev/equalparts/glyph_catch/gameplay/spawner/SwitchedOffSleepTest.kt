@@ -64,6 +64,25 @@ class SwitchedOffSleepTest {
     }
 
     @Test
+    fun `a second good night with the toy off keeps its new bonus over yesterday's expiry`() {
+        // Yesterday's bonus ran out in the evening, while the toy was already switched off
+        var expiresAt = bedtime.minusHours(2).toInstant().toEpochMilli()
+        val tracker = SleepTracker(bedtimeMinutesProvider = { 23 * 60 }, bonusExpiresAtProvider = { expiresAt })
+        val back = wakeUp.plusMinutes(30)
+
+        tracker.resume(back, minutesOff = 60 + 480 + 30)
+        assertTrue(tracker.hasSleepBonus)
+        tracker.refresh(back.plusMinutes(1), isInteractive = false, currentMinutesOff = 571)
+        assertTrue(tracker.hasSleepBonus)
+
+        // The service writes the new expiry; once that one passes, the bonus ends as usual
+        expiresAt = back.plusHours(12).toInstant().toEpochMilli()
+        tracker.refresh(back.plusMinutes(2), isInteractive = false, currentMinutesOff = 572)
+        tracker.refresh(back.plusHours(13), isInteractive = false, currentMinutesOff = 573)
+        assertFalse(tracker.hasSleepBonus)
+    }
+
+    @Test
     fun `an expired sleep bonus is not restored on restart`() {
         val midday = wakeUp.plusHours(4)
         val expired = midday.minusMinutes(1).toInstant().toEpochMilli()

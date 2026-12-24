@@ -74,17 +74,20 @@ object Collector {
      * Takes the items and puts the Egg in the incubator, all or nothing. Returns false if there's
      * no room for it or the items aren't there anymore.
      */
-    suspend fun trade(db: PokemonDatabase, chosen: Map<Item, Int>, egg: Egg): Boolean = db.withTransaction {
-        val dao = db.inventoryDao()
-        val stock = dao.getAllItems().mapNotNull { row ->
-            Item.entries.getOrNull(row.itemId)?.let { it to row.quantity }
-        }.toMap()
-        if (Offer.forCount(chosen.values.sum()) == null || !affordable(stock, chosen)) return@withTransaction false
-        if (db.eggDao().countEggs() >= Eggs.MAX_EGGS) return@withTransaction false
-        chosen.forEach { (item, amount) -> if (amount > 0) dao.useItems(item.ordinal, amount) }
-        db.eggDao().insertEgg(egg)
-        true
-    }
+    suspend fun trade(db: PokemonDatabase, preferences: PreferencesManager, chosen: Map<Item, Int>, egg: Egg): Boolean =
+        db.withTransaction {
+            val dao = db.inventoryDao()
+            val stock = dao.getAllItems().mapNotNull { row ->
+                Item.entries.getOrNull(row.itemId)?.let { it to row.quantity }
+            }.toMap()
+            if (Offer.forCount(chosen.values.sum()) == null || !affordable(stock, chosen)) return@withTransaction false
+            if (db.eggDao().countEggs() >= Eggs.capacity(stock.filterValues { it > 0 }.keys, preferences)) {
+                return@withTransaction false
+            }
+            chosen.forEach { (item, amount) -> if (amount > 0) dao.useItems(item.ordinal, amount) }
+            db.eggDao().insertEgg(egg)
+            true
+        }
 
     /** Heart Scales for one Max Repel, once the clerk has explained them (at 400 species). */
     const val MAX_REPEL_PRICE = 3

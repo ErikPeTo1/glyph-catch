@@ -144,6 +144,7 @@
     <string name="evolution_ready_title">Prêt à évoluer !</string>
     <string name="evolution_choose_prompt">Choisis en quoi il évolue :</string>
     <string name="evolution_new">Nouveau !</string>
+    <string name="form_new">Nouvelle !</string>
     <string name="everstone_title">Pierre Stase</string>
     <string name="everstone_description">N\'évoluera pas en montant de niveau. Les pierres et le Fil de Liaison fonctionnent toujours.</string>
     <string name="form_label">Forme</string>
@@ -163,6 +164,11 @@
     <string name="form_east">Mer Orient</string>
     <string name="form_white">Blanc</string>
     <string name="form_black">Noir</string>
+    <string name="form_heat">Chaleur</string>
+    <string name="form_wash">Lavage</string>
+    <string name="form_frost">Froid</string>
+    <string name="form_fan">Hélice</string>
+    <string name="form_mow">Tondeuse</string>
     <string name="settings_backup_title">Données et confidentialité</string>
     <string name="settings_section_backup_description">Sauvegarde, statistiques anonymes et signaler un problème</string>
     <string name="settings_backup_export_title">Exporter la progression</string>
@@ -284,6 +290,8 @@
     <string name="components_exp_chip_max">MAX</string>
     <string name="settings_widgets_title">Widgets</string>
     <string name="settings_section_widgets_description">Ajoute-les à ton écran d’accueil et choisis leur fond</string>
+    <string name="settings_tutorials_title">Tutoriels</string>
+    <string name="settings_section_tutorials_description">Revois ce que les professeurs et les personnes que tu as rencontrées t\'ont expliqué</string>
     <string name="widget_add">Ajouter</string>
     <string name="widget_placed">Sur l’écran d’accueil : %1$d</string>
 </resources>

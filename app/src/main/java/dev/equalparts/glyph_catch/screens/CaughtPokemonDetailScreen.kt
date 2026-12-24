@@ -1,9 +1,12 @@
 package dev.equalparts.glyph_catch.screens
 
 import android.text.format.DateFormat
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,9 +14,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -32,6 +37,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -45,6 +52,7 @@ import dev.equalparts.glyph_catch.AppEmptyState
 import dev.equalparts.glyph_catch.AppScaffoldWithTopBar
 import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.ItemGlyphCircle
+import dev.equalparts.glyph_catch.PokemonSpriteCircle
 import dev.equalparts.glyph_catch.R
 import dev.equalparts.glyph_catch.components.formLabel
 import dev.equalparts.glyph_catch.data.CaughtPokemon
@@ -308,6 +316,7 @@ private fun CaughtPokemonDetailContent(
             }
 
             KyuremFusionSection(db = db, preferences = preferencesManager, kyurem = pokemon)
+            FormsSection(db = db, pokemon = pokemon)
 
             val everstone = canHoldEverstone(pokemon)
             if (everstone || friendshipEvolutions(pokemon).isNotEmpty()) {
@@ -526,6 +535,74 @@ private fun KyuremFusionSection(db: PokemonDatabase, preferences: PreferencesMan
             dismissButton = {
                 TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.caught_screen_release_cancel)) }
             }
+        )
+    }
+}
+
+/** Rotom's appliances and Deoxys's Meteorite: this one changes, the rest stay as they are. */
+@Composable
+private fun FormsSection(db: PokemonDatabase, pokemon: CaughtPokemon) {
+    val inventory by remember(db) { db.inventoryDao().watchAllItems() }.collectAsStateWithLifecycle(emptyList())
+    val owned = inventory.filter { it.quantity > 0 }.mapNotNull { Item.entries.getOrNull(it.itemId) }.toSet()
+    val forms = Forms.choosableForms(pokemon.speciesId, owned)
+    if (forms.isEmpty()) return
+    val found by remember(pokemon.speciesId) { db.pokemonDao().watchFormsFound(pokemon.speciesId) }
+        .collectAsStateWithLifecycle(emptyList())
+    val scope = rememberCoroutineScope()
+    val current = pokemon.form ?: "normal"
+
+    DetailSection(title = stringResource(R.string.detail_section_forms)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall),
+            verticalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)
+        ) {
+            forms.forEach { form ->
+                FormBubble(
+                    pokemon = pokemon,
+                    form = form,
+                    // Its usual look is known from catching it, even in saves from before forms were recorded
+                    known = form == forms.first() || form == current || form in found,
+                    current = form == current,
+                    onClick = { scope.launch { Forms.choose(db, pokemon, form) } }
+                )
+            }
+        }
+    }
+}
+
+/** The form's sprite, or a "?" until it has been seen, like an evolution not had yet. */
+@Composable
+private fun FormBubble(pokemon: CaughtPokemon, form: String, known: Boolean, current: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(AppSizes.spacingTiny),
+        modifier = Modifier
+            .width(76.dp)
+            .clip(shape)
+            .then(if (current) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, shape) else Modifier)
+            .clickable(enabled = !current, onClick = onClick)
+            .padding(vertical = AppSizes.spacingSmall)
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            PokemonSpriteCircle(
+                pokemonId = pokemon.speciesId,
+                pokemonName = formLabel(form),
+                showSprite = known,
+                size = 56.dp,
+                shiny = pokemon.isShiny,
+                form = form,
+                showShinyBadge = false
+            )
+            if (!known) {
+                Text(text = "?", style = MaterialTheme.typography.titleLarge, color = Color.White)
+            }
+        }
+        Text(
+            text = if (known) formLabel(form) else stringResource(R.string.form_new),
+            style = MaterialTheme.typography.labelSmall,
+            color = if (known) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
+            textAlign = TextAlign.Center
         )
     }
 }

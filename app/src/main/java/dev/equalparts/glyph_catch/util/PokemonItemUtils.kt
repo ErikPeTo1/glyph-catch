@@ -31,7 +31,7 @@ private fun CaughtPokemon.evolutionTargets(): List<PokemonSpecies> =
     Pokemon[speciesId]?.evolutionTargets(gender).orEmpty()
 
 /** Whether leveling up to [level] with this [friendship] meets this evolution's requirement. */
-private fun PokemonSpecies.evolvesOnLevelUp(level: Int, friendship: Int, time: DayTime): Boolean =
+private fun PokemonSpecies.evolvesOnLevelUp(level: Int, friendship: Int, time: DayTime?): Boolean =
     when (val requirement = evolutionRequirement) {
         is EvolutionRequirement.Level -> level >= requirement.level
         is EvolutionRequirement.Friendship ->
@@ -41,9 +41,10 @@ private fun PokemonSpecies.evolvesOnLevelUp(level: Int, friendship: Int, time: D
 
 /**
  * The automatic level-up evolution, if any. Pokémon holding an Everstone and those whose
- * evolution is chosen by the player never evolve automatically.
+ * evolution is chosen by the player never evolve automatically. With [time] null, evolutions
+ * that need day or night don't happen either.
  */
-fun findLevelEvolutionTarget(pokemon: CaughtPokemon, time: DayTime = DayTime.now()): PokemonSpecies? {
+fun findLevelEvolutionTarget(pokemon: CaughtPokemon, time: DayTime? = DayTime.now()): PokemonSpecies? {
     if (pokemon.evolutionLocked || pokemon.speciesId in CHOICE_EVOLUTIONS) return null
     return pokemon.evolutionTargets()
         .filter { it.evolvesOnLevelUp(pokemon.level, pokemon.friendship, time) }

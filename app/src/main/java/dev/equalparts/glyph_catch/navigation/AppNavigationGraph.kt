@@ -1,14 +1,26 @@
 package dev.equalparts.glyph_catch.navigation
 
+import androidx.compose.animation.AnimatedContentScope
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NamedNavArgument
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -52,7 +64,7 @@ fun AppNavigationGraph(navController: NavHostController, db: PokemonDatabase) {
         navController = navController,
         startDestination = AppScreen.Home.route
     ) {
-        composable(AppScreen.Home.route) {
+        screen(AppScreen.Home.route) {
             HomeScreen(
                 db = db,
                 weatherProvider = weatherProvider,
@@ -85,7 +97,7 @@ fun AppNavigationGraph(navController: NavHostController, db: PokemonDatabase) {
                 onSpeciesClick = { navController.navigate("pokedex/entry/$it") }
             )
         }
-        composable("home/pokegear") {
+        screen("home/pokegear") {
             PokegearScreen(
                 db = db,
                 preferencesManager = preferencesManager,
@@ -93,24 +105,24 @@ fun AppNavigationGraph(navController: NavHostController, db: PokemonDatabase) {
                 onMine = { navController.navigate("home/pokegear/mine") }
             )
         }
-        composable("home/pokegear/mine") {
+        screen("home/pokegear/mine") {
             MiningScreen(db = db, preferencesManager = preferencesManager, onBackClick = { navController.navigateUp() })
         }
-        composable("home/stats") {
+        screen("home/stats") {
             StatsScreen(db = db, preferencesManager = preferencesManager, onBackClick = { navController.navigateUp() })
         }
-        composable("home/missions") {
+        screen("home/missions") {
             MissionsScreen(db = db, preferencesManager = preferencesManager, onBackClick = {
                 navController.navigateUp()
             })
         }
-        composable(AppScreen.Pokedex.route) {
+        screen(AppScreen.Pokedex.route) {
             PokedexScreen(
                 db = db,
                 onPokemonClick = { speciesId -> navController.navigate("pokedex/entry/$speciesId") }
             )
         }
-        composable(
+        screen(
             route = "pokedex/entry/{speciesId}",
             arguments = listOf(navArgument("speciesId") { type = NavType.IntType })
         ) { backStackEntry ->
@@ -121,7 +133,7 @@ fun AppNavigationGraph(navController: NavHostController, db: PokemonDatabase) {
                 onNavigateUp = { navController.navigateUp() }
             )
         }
-        composable(
+        screen(
             route = AppScreen.Caught.route,
             arguments = listOf(
                 navArgument("search") {
@@ -140,7 +152,7 @@ fun AppNavigationGraph(navController: NavHostController, db: PokemonDatabase) {
             )
         }
         listOf("caught/detail/{pokemonId}", "home/detail/{pokemonId}").forEach { route ->
-            composable(
+            screen(
                 route = route,
                 arguments = listOf(
                     navArgument("pokemonId") {
@@ -148,7 +160,7 @@ fun AppNavigationGraph(navController: NavHostController, db: PokemonDatabase) {
                     }
                 )
             ) { backStackEntry ->
-                val pokemonId = backStackEntry.arguments?.getString("pokemonId") ?: return@composable
+                val pokemonId = backStackEntry.arguments?.getString("pokemonId") ?: return@screen
                 CaughtPokemonDetailScreen(
                     db = db,
                     preferencesManager = preferencesManager,
@@ -159,7 +171,7 @@ fun AppNavigationGraph(navController: NavHostController, db: PokemonDatabase) {
             }
         }
 
-        composable(AppScreen.Inventory.route) {
+        screen(AppScreen.Inventory.route) {
             InventoryScreen(
                 db = db,
                 onItemClick = { item ->
@@ -171,7 +183,7 @@ fun AppNavigationGraph(navController: NavHostController, db: PokemonDatabase) {
             )
         }
 
-        composable(
+        screen(
             route = "inventory/detail/{itemId}",
             arguments = listOf(
                 navArgument("itemId") {
@@ -195,7 +207,7 @@ fun AppNavigationGraph(navController: NavHostController, db: PokemonDatabase) {
                 }
             }
         ) { backStackEntry ->
-            val itemId = backStackEntry.arguments?.getInt("itemId") ?: return@composable
+            val itemId = backStackEntry.arguments?.getInt("itemId") ?: return@screen
             val selectedPokemonIdFlow = remember(backStackEntry) {
                 backStackEntry.savedStateHandle.getStateFlow<String?>(SELECTED_POKEMON_RESULT_KEY, null)
             }
@@ -227,7 +239,7 @@ fun AppNavigationGraph(navController: NavHostController, db: PokemonDatabase) {
             )
         }
 
-        composable(
+        screen(
             route = "inventory/detail/{itemId}/select",
             arguments = listOf(
                 navArgument("itemId") {
@@ -235,10 +247,10 @@ fun AppNavigationGraph(navController: NavHostController, db: PokemonDatabase) {
                 }
             )
         ) { backStackEntry ->
-            val itemId = backStackEntry.arguments?.getInt("itemId") ?: return@composable
+            val itemId = backStackEntry.arguments?.getInt("itemId") ?: return@screen
             val item = Item.entries.getOrNull(itemId) ?: run {
                 navController.navigateUp()
-                return@composable
+                return@screen
             }
             PokemonSelectionScreen(
                 db = db,
@@ -253,7 +265,7 @@ fun AppNavigationGraph(navController: NavHostController, db: PokemonDatabase) {
             )
         }
 
-        composable(AppScreen.Settings.route) {
+        screen(AppScreen.Settings.route) {
             SettingsScreen(
                 onBackClick = { navController.navigateUp() }
             )
@@ -262,3 +274,27 @@ fun AppNavigationGraph(navController: NavHostController, db: PokemonDatabase) {
 }
 
 private const val SELECTED_POKEMON_RESULT_KEY = "selectedPokemonId"
+
+/**
+ * [composable] for every screen here. Going back, the screen being left fades out on top of the one
+ * coming in, so while it fades it would catch the taps meant for the new one: it ignores them instead.
+ */
+private fun NavGraphBuilder.screen(
+    route: String,
+    arguments: List<NamedNavArgument> = emptyList(),
+    enterTransition: (AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition?)? = null,
+    exitTransition: (AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition?)? = null,
+    content: @Composable AnimatedContentScope.(NavBackStackEntry) -> Unit
+) = composable(route, arguments, enterTransition = enterTransition, exitTransition = exitTransition) { entry ->
+    val leaving = transition.targetState == EnterExitState.PostExit
+    val blockTaps = if (leaving) {
+        Modifier.pointerInput(Unit) {
+            awaitPointerEventScope {
+                while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+            }
+        }
+    } else {
+        Modifier
+    }
+    Box(blockTaps, propagateMinConstraints = true) { this@composable.content(entry) }
+}

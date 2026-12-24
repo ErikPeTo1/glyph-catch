@@ -445,6 +445,9 @@ internal class SleepTracker(
     private var baselineMinutesOff = 0
     private var wasBedtime = false
 
+    /** [resume] earned a new bonus, but the saved expiry is still the last one until the service renews it. */
+    private var bonusEarnedOnResume = false
+
     var isBedtime: Boolean = false
         private set
 
@@ -469,6 +472,7 @@ internal class SleepTracker(
         val latestBedtimeStart = computeLatestBedtimeStart(now, cachedBedtimeMinutes)
         val isInBedtime = isInBedtime(now, latestBedtimeStart)
         val nowMillis = now.toInstant().toEpochMilli()
+        if (isInBedtime || bonusExpiresAtProvider() > nowMillis) bonusEarnedOnResume = false
 
         if (previousBedtimeStart == null) {
             // Restore an active daytime bonus if the service restarted after waking up
@@ -496,7 +500,7 @@ internal class SleepTracker(
                 if (sleepGoalMetThisBedtime) {
                     hasSleepBonus = true
                 }
-            } else if (hasSleepBonus && bonusExpiresAtProvider() in 1L..nowMillis) {
+            } else if (hasSleepBonus && !bonusEarnedOnResume && bonusExpiresAtProvider() in 1L..nowMillis) {
                 hasSleepBonus = false
             }
             minutesOffOutsideBedtime = (currentMinutesOff - baselineMinutesOff).coerceAtLeast(0)
@@ -527,6 +531,7 @@ internal class SleepTracker(
         previousBedtimeStart = start
         minutesOffAtSleepStart = minutesOff - slept
         sleepGoalMetThisBedtime = slept >= sleepGoalMinutes
+        bonusEarnedOnResume = !inBedtime && sleepGoalMetThisBedtime
         hasSleepBonus = when {
             inBedtime -> false
             sleepGoalMetThisBedtime -> true

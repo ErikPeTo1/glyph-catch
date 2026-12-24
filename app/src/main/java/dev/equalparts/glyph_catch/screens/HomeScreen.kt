@@ -73,6 +73,7 @@ import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.Pokemon
 import dev.equalparts.glyph_catch.data.PokemonDatabase
 import dev.equalparts.glyph_catch.data.PreferencesManager
+import dev.equalparts.glyph_catch.data.REGION_POKEDEXES
 import dev.equalparts.glyph_catch.data.Revival
 import dev.equalparts.glyph_catch.data.Stat
 import dev.equalparts.glyph_catch.data.displayName
@@ -263,7 +264,7 @@ fun HomeScreen(
                     onStatsClick = onStatsClick,
                     onMissionsClick = onMissionsClick
                 )
-                EggsCard(db = db)
+                EggsCard(db = db, preferencesManager = preferencesManager)
                 FossilCard(preferencesManager)
                 Spacer(modifier = Modifier.height(AppSizes.spacingMedium))
                 TrainerTipCard(dailyTip = dailyTip)
@@ -296,10 +297,11 @@ fun HomeScreen(
  * Hidden until the Johto Pokédex: every baby Pokémon comes from Johto or later.
  */
 @Composable
-private fun EggsCard(db: PokemonDatabase) {
+private fun EggsCard(db: PokemonDatabase, preferencesManager: PreferencesManager) {
     val inventory by remember(db) { db.inventoryDao().watchAllItems() }.collectAsStateWithLifecycle(emptyList())
-    if (Item.POKEDEX_JOHTO !in inventory.ownedItems()) return
     val eggs by remember(db) { db.eggDao().watchEggs() }.collectAsStateWithLifecycle(emptyList())
+    // The breeder comes with the second region, whichever it is: it used to wait for Johto's Pokédex
+    if (eggs.isEmpty() && REGION_POKEDEXES.none { it in inventory.ownedItems() }) return
     Spacer(modifier = Modifier.height(AppSizes.spacingMedium))
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -307,7 +309,11 @@ private fun EggsCard(db: PokemonDatabase) {
             verticalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)
         ) {
             Text(
-                text = stringResource(R.string.home_eggs_title, eggs.size, Eggs.MAX_EGGS),
+                text = stringResource(
+                    R.string.home_eggs_title,
+                    eggs.size,
+                    Eggs.capacity(inventory.ownedItems(), preferencesManager)
+                ),
                 style = MaterialTheme.typography.titleMedium
             )
             if (eggs.isEmpty()) {

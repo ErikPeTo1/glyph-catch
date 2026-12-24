@@ -33,6 +33,7 @@ import dev.equalparts.glyph_catch.screens.settings.MatrixSettingsScreen
 import dev.equalparts.glyph_catch.screens.settings.SettingsDestination
 import dev.equalparts.glyph_catch.screens.settings.SettingsSectionList
 import dev.equalparts.glyph_catch.screens.settings.SleepSettingsScreen
+import dev.equalparts.glyph_catch.screens.settings.TutorialsSettingsScreen
 import dev.equalparts.glyph_catch.screens.settings.WeatherSettingsScreen
 import dev.equalparts.glyph_catch.screens.settings.WidgetSettingsScreen
 
@@ -137,6 +138,7 @@ private fun SettingsContent(
         SettingsDestination.Matrix -> MatrixSettingsScreen(modifier = modifier)
         SettingsDestination.Appearance -> AppearanceSettingsScreen(modifier = modifier)
         SettingsDestination.Widgets -> WidgetSettingsScreen(modifier = modifier)
+        SettingsDestination.Tutorials -> TutorialsSettingsScreen(modifier = modifier)
         SettingsDestination.Backup -> BackupSettingsScreen(
             modifier = modifier,
             onReportProblem = { onDestinationChange(SettingsDestination.Debug) }

@@ -74,6 +74,7 @@ fun CollectorCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
     val regions = remember(owned) { Region.active(owned, preferencesManager.disabledRegions) }
     val allowed: (Int) -> Boolean = { canSpawnSpecies(it, owned, regions) }
     val accepted = Collector.ACCEPTS.sumOf { stock[it] ?: 0 }
+    val room = Eggs.capacity(owned, preferencesManager)
     // Rolled each time the items are handed over: going back and giving them again rolls again
     var shiny by remember { mutableStateOf(false) }
 
@@ -85,7 +86,7 @@ fun CollectorCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
         if (!busy) {
             busy = true
             scope.launch {
-                val done = withContext(Dispatchers.IO) { Collector.trade(db, chosen, egg) }
+                val done = withContext(Dispatchers.IO) { Collector.trade(db, preferencesManager, chosen, egg) }
                 busy = false
                 step = if (done) CollectorStep.THANKS else CollectorStep.PICK
             }
@@ -101,7 +102,7 @@ fun CollectorCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
                         step = CollectorStep.SHOP
                     }.takeIf { Item.MAX_REPEL in stock },
                     DialogueChoice(context.getString(R.string.collector_menu_eggs)) {
-                        val canTrade = eggCount < Eggs.MAX_EGGS &&
+                        val canTrade = eggCount < room &&
                             Collector.babies(Collector.Offer.RANDOM, allowed).isNotEmpty() &&
                             accepted >= Collector.Offer.RANDOM.price
                         step = if (canTrade) CollectorStep.PICK else CollectorStep.NO_EGG
@@ -123,7 +124,7 @@ fun CollectorCall(db: PokemonDatabase, preferencesManager: PreferencesManager, o
         CollectorStep.NO_EGG -> {
             val pages = remember {
                 val reason = when {
-                    eggCount >= Eggs.MAX_EGGS -> R.string.collector_full
+                    eggCount >= room -> R.string.collector_full
                     // Unova has no babies: with only it on in the Town Map, no Egg can come out
                     Collector.babies(Collector.Offer.RANDOM, allowed).isEmpty() -> R.string.collector_no_babies
                     else -> R.string.collector_not_enough

@@ -12,6 +12,7 @@ enum class SettingsDestination(@field:StringRes val titleRes: Int, val parent: S
     Matrix(R.string.settings_graphics_title),
     Appearance(R.string.settings_appearance_title),
     Widgets(R.string.settings_widgets_title),
+    Tutorials(R.string.settings_tutorials_title),
     Backup(R.string.settings_backup_title),
     Debug(R.string.settings_debug_title, parent = Backup),
     Community(R.string.settings_community_title),
