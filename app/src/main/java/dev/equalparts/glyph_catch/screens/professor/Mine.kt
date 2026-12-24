@@ -1,6 +1,12 @@
 package dev.equalparts.glyph_catch.screens.professor
 
+import android.graphics.Bitmap
 import android.view.HapticFeedbackConstants
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -22,10 +28,10 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -42,11 +48,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -61,8 +69,10 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.equalparts.glyph_catch.AppAlertDialog
 import dev.equalparts.glyph_catch.AppScaffoldWithTopBar
 import dev.equalparts.glyph_catch.AppSizes
+import dev.equalparts.glyph_catch.ItemGlyphCircle
 import dev.equalparts.glyph_catch.LocalColorSprites
 import dev.equalparts.glyph_catch.LocalGlyphSprites
 import dev.equalparts.glyph_catch.R
@@ -71,6 +81,7 @@ import dev.equalparts.glyph_catch.data.Dig
 import dev.equalparts.glyph_catch.data.InventoryItem
 import dev.equalparts.glyph_catch.data.Item
 import dev.equalparts.glyph_catch.data.MineBiome
+import dev.equalparts.glyph_catch.data.MineUpgrade
 import dev.equalparts.glyph_catch.data.Mining
 import dev.equalparts.glyph_catch.data.MiningConfig
 import dev.equalparts.glyph_catch.data.MiningShapes
@@ -92,7 +103,9 @@ import dev.equalparts.glyph_catch.gameplay.spawner.Season
 import dev.equalparts.glyph_catch.rememberFemaleSprite
 import dev.equalparts.glyph_catch.screens.AnimatedPokemonSprite
 import dev.equalparts.glyph_catch.util.ItemSpriteUtils
+import kotlin.math.PI
 import kotlin.math.roundToInt
+import kotlin.math.sin
 import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -111,7 +124,10 @@ private val labMutex = Mutex()
 @Composable
 fun MiningScreen(db: PokemonDatabase, preferencesManager: PreferencesManager, onBackClick: () -> Unit) {
     val inventory by remember(db) { db.inventoryDao().watchAllItems() }.collectAsStateWithLifecycle(emptyList())
+    val spheres = inventory.firstOrNull { it.itemId == Item.SPHERE.ordinal }?.quantity
+    val scope = rememberCoroutineScope()
     val view = LocalView.current
+    val detector = remember { preferencesManager.mineUpgradeLevel(MineUpgrade.DETECTOR) }
     val maxCracks = remember { MiningConfig.maxCracks(preferencesManager.sturdyWall) }
     var dig by remember { mutableStateOf(preferencesManager.miningDig) }
     var fragments by remember { mutableIntStateOf(preferencesManager.miningFragments) }
@@ -119,16 +135,31 @@ fun MiningScreen(db: PokemonDatabase, preferencesManager: PreferencesManager, on
     var tool by remember { mutableStateOf(MiningTool.PICK) }
     val context = LocalContext.current
     val color = LocalColorSprites.current
-    var found by remember { mutableStateOf<List<Item>?>(null) }
+    var finished by remember { mutableStateOf<Dig?>(null) }
     val hadSpiritomb by produceState(false) {
         value = withContext(Dispatchers.IO) { db.pokemonDao().hasPokedexEntry(Pokemon.SPIRITOMB.id) }
     }
 
+    val offered = remember {
+        MiningConfig.DESTINATIONS + preferencesManager.mineUpgradeLevel(MineUpgrade.DESTINATIONS)
+    }
     LaunchedEffect(dig, fragments) {
-        if (dig == null && fragments > 0 && destinations.size < 2) {
-            val rolled = MineBiome.rollPair(Season.current(preferencesManager), Random)
+        if (dig == null && fragments > 0 && destinations.size < offered) {
+            val rolled = MineBiome.rollDestinations(Season.current(preferencesManager), Random, offered, destinations)
             preferencesManager.miningDestinations = rolled
             destinations = rolled
+        }
+    }
+
+    var rerolling by remember { mutableStateOf(false) }
+    fun reroll() {
+        if (rerolling) return
+        rerolling = true
+        // Outside the screen's scope, so leaving right away can't take the Spheres for nothing
+        val job = CatchRecorder.scope.async { MineBiome.reroll(db, preferencesManager, offered) }
+        scope.launch {
+            job.await()?.let { destinations = it }
+            rerolling = false
         }
     }
 
@@ -138,8 +169,9 @@ fun MiningScreen(db: PokemonDatabase, preferencesManager: PreferencesManager, on
         // Cleared before handing out the items, so a dig is never paid twice
         preferencesManager.miningDig = null
         preferencesManager.dailyStats.bump("mining_digs")
+        preferencesManager.mineLog += items.map { "${done.biome}:$it" } + done.biome.name
         dig = null
-        found = items
+        finished = done
         // Granted outside the screen's scope, so pressing Back right away can't lose the loot
         CatchRecorder.scope.launch { items.forEach { CatchRecorder.grant(db, it) } }
     }
@@ -161,7 +193,14 @@ fun MiningScreen(db: PokemonDatabase, preferencesManager: PreferencesManager, on
         dig = fresh
     }
 
-    AppScaffoldWithTopBar(title = stringResource(R.string.mine_title), onBackClick = onBackClick) { padding ->
+    AppScaffoldWithTopBar(
+        title = stringResource(R.string.mine_title),
+        onBackClick = onBackClick,
+        // From the first ones on, even once they're all spent
+        actions = {
+            spheres?.let { SpherePill(it, Modifier.padding(end = AppSizes.spacingLarge)) }
+        }
+    ) { padding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -193,8 +232,24 @@ fun MiningScreen(db: PokemonDatabase, preferencesManager: PreferencesManager, on
                             ExpeditionCard(
                                 biome = biome,
                                 color = color,
-                                onClick = { startExpedition(biome) }
+                                onClick = { if (!rerolling) startExpedition(biome) }
                             )
+                        }
+                        // Like the count in the corner, from the first Spheres on
+                        spheres?.let { count ->
+                            OutlinedButton(
+                                onClick = ::reroll,
+                                enabled = !rerolling && count >= MiningConfig.REROLL_PRICE
+                            ) {
+                                Text(stringResource(R.string.mine_reroll))
+                                ItemGlyphCircle(
+                                    Item.SPHERE,
+                                    stringResource(R.string.item_sphere_name),
+                                    modifier = Modifier.padding(horizontal = AppSizes.spacingSmall),
+                                    size = 28.dp
+                                )
+                                Text(MiningConfig.REROLL_PRICE.toString())
+                            }
                         }
                     } else {
                         Text(
@@ -210,7 +265,7 @@ fun MiningScreen(db: PokemonDatabase, preferencesManager: PreferencesManager, on
                     style = MaterialTheme.typography.labelLarge
                 )
                 CrackBar(activeDig.cracks, maxCracks)
-                MineWall(activeDig) { x, y ->
+                MineWall(activeDig, Mining.detected(activeDig, detector)) { x, y ->
                     view.performHapticFeedback(
                         if (tool == MiningTool.HAMMER) {
                             HapticFeedbackConstants.LONG_PRESS
@@ -240,22 +295,32 @@ fun MiningScreen(db: PokemonDatabase, preferencesManager: PreferencesManager, on
         }
     }
 
-    found?.let { items ->
-        AlertDialog(
-            onDismissRequest = { found = null },
-            title = { Text(stringResource(if (items.isEmpty()) R.string.mine_collapsed else R.string.mine_found)) },
+    finished?.let { done ->
+        val items = Mining.collected(done)
+        val cleared = Mining.isCleared(done)
+        AppAlertDialog(
+            onDismissRequest = { finished = null },
+            title = { Text(stringResource(if (cleared) R.string.mine_cleared else R.string.mine_collapsed)) },
             text = {
+                val loot = if (items.isEmpty()) {
+                    stringResource(R.string.mine_nothing)
+                } else {
+                    val lines = items.groupingBy { it }.eachCount().map { (item, count) ->
+                        context.getString(item.nameRes()) + if (count > 1) " ×$count" else ""
+                    }
+                    (listOf(stringResource(R.string.mine_found)) + lines).joinToString("\n")
+                }
+                // A vein is one treasure, however many it gives
+                val dug = done.items.count { Mining.isUncovered(done, it) }
                 Text(
-                    if (items.isEmpty()) {
-                        stringResource(R.string.mine_nothing)
+                    if (cleared) {
+                        loot
                     } else {
-                        items.groupingBy { it }.eachCount().entries.joinToString("\n") { (item, count) ->
-                            context.getString(item.nameRes()) + if (count > 1) " ×$count" else ""
-                        }
+                        loot + "\n\n" + stringResource(R.string.mine_treasures, dug, done.items.size)
                     }
                 )
             },
-            confirmButton = { TextButton(onClick = { found = null }) { Text(stringResource(android.R.string.ok)) } }
+            confirmButton = { TextButton(onClick = { finished = null }) { Text(stringResource(android.R.string.ok)) } }
         )
     }
 }
@@ -288,27 +353,41 @@ private fun CrackBar(cracks: Int, maxCracks: Int) {
 
 /**
  * The rock wall: pixel-art rock that gets harder-looking the more layers are left. Each biome keeps
- * its own silhouette in no-color mode too, desaturated to greyscale.
+ * its own silhouette in no-color mode too, desaturated to greyscale. [marks] are the cells the detector
+ * points at.
  */
 @Composable
-private fun MineWall(dig: Dig, onHit: (Int, Int) -> Unit) {
+private fun MineWall(dig: Dig, marks: List<Pair<Int, Int>>, onHit: (Int, Int) -> Unit) {
     val context = LocalContext.current
     val color = LocalColorSprites.current
     val tileFilter = if (color) null else MonochromeFilter
     // Ground first, then soft, medium and hard rock
     val tiles = wallTiles(dig.biome).map { ImageBitmap.imageResource(it) }
-    val ground = tiles[0]
-    val rocks = tiles.drop(1)
+    val textures = remember(dig.biome) {
+        tiles.map { tile -> RockTexture(IntArray(tile.width * tile.height).also { tile.readPixels(it) }, tile.width) }
+    }
+    // Each wall starts at a different point of the rock, the same one until it is finished
+    val shift = remember(dig.items) {
+        val random = Random(dig.items.fold(7) { sum, it -> sum * 31 + it.y * MiningConfig.WIDTH + it.x })
+        random.nextInt(MineWallArt.WIDTH) to random.nextInt(MineWallArt.HEIGHT)
+    }
+    val ground = remember(textures, shift) {
+        wallImage(
+            IntArray(MineWallArt.WIDTH * MineWallArt.HEIGHT) {
+                textures[0].at(it % MineWallArt.WIDTH + shift.first, it / MineWallArt.WIDTH + shift.second)
+            }
+        )
+    }
+    val rock = remember(textures, shift, dig.layers) {
+        wallImage(MineWallArt.paint(dig.layers, textures.drop(1), shift))
+    }
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(MiningConfig.WIDTH / MiningConfig.HEIGHT.toFloat())
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val cell = size.width / MiningConfig.WIDTH
-            for (y in 0 until MiningConfig.HEIGHT) {
-                for (x in 0 until MiningConfig.WIDTH) drawTile(ground, x, y, cell, tileFilter)
-            }
+            drawWall(ground, tileFilter)
         }
         // Each item's own icon, drawn over its cells
         dig.items.forEach { buried ->
@@ -344,18 +423,65 @@ private fun MineWall(dig: Dig, onHit: (Int, Int) -> Unit) {
                     }
                 }
         ) {
-            val cell = size.width / MiningConfig.WIDTH
-            for (y in 0 until MiningConfig.HEIGHT) {
-                for (x in 0 until MiningConfig.WIDTH) {
-                    val layers = dig.layers[y * MiningConfig.WIDTH + x]
-                    if (layers == 0) continue
-                    // 1-2 soft, 3-4 medium, 5-6 hard
-                    drawTile(rocks[((layers - 1) / 2).coerceIn(0, rocks.lastIndex)], x, y, cell, tileFilter)
-                }
+            drawWall(rock, tileFilter)
+        }
+        // On its own canvas, so the wall isn't drawn again with every twinkle
+        if (marks.isNotEmpty()) Sparkles(marks)
+    }
+}
+
+/** What the detector points at: little glints that come and go around each of the [cells]. */
+@Composable
+private fun Sparkles(cells: List<Pair<Int, Int>>) {
+    val time by rememberInfiniteTransition(label = "detector").animateFloat(
+        initialValue = 0f,
+        targetValue = SPARKLE_ROUNDS.toFloat(),
+        animationSpec = infiniteRepeatable(tween(SPARKLE_ROUNDS * SPARKLE_MILLIS, easing = LinearEasing)),
+        label = "glints"
+    )
+    Canvas(modifier = Modifier.fillMaxSize()) {
+        // The size of the rock's own pixels
+        val pixel = size.width / MineWallArt.WIDTH
+        cells.forEach { (x, y) ->
+            repeat(SPARKLES) { i ->
+                val turn = time + i / SPARKLES.toFloat()
+                val round = turn.toInt() % SPARKLE_ROUNDS
+                val progress = turn - turn.toInt()
+                // Each round somewhere else, always the same places for the same cell
+                val spot = Random(((y * MiningConfig.WIDTH + x) * SPARKLES + i) * SPARKLE_ROUNDS + round)
+                val left = x * MineWallArt.CELL + spot.nextInt(1, MineWallArt.CELL - 1)
+                val top = y * MineWallArt.CELL + spot.nextInt(3, MineWallArt.CELL + 1) - (progress * 3).toInt()
+                sparkle(left, top, (sin(progress * PI) * SPARKLE_REACH).roundToInt(), pixel)
             }
         }
     }
 }
+
+/** A four-pointed star of pixels, [reach] long each way, dark around so it shows on the palest rock too. */
+private fun DrawScope.sparkle(x: Int, y: Int, reach: Int, pixel: Float) {
+    fun box(color: Color, w: Int, h: Int) = drawRect(
+        color,
+        topLeft = Offset((x - w) * pixel, (y - h) * pixel),
+        size = Size((2 * w + 1) * pixel, (2 * h + 1) * pixel)
+    )
+    val shade = Color.Black.copy(alpha = 0.55f)
+    box(shade, reach + 1, 1)
+    box(shade, 1, reach + 1)
+    if (reach > 2) box(shade, 2, 2)
+    box(SparkleGold, reach, 0)
+    box(SparkleGold, 0, reach)
+    if (reach > 2) box(SparkleGold, 1, 1)
+    box(Color.White, reach / 2, 0)
+    box(Color.White, 0, reach / 2)
+}
+
+private val SparkleGold = Color(0xFFFFD95A)
+private const val SPARKLES = 3
+private const val SPARKLE_REACH = 5
+private const val SPARKLE_MILLIS = 1100
+
+/** Rounds before the same places come again. */
+private const val SPARKLE_ROUNDS = 8
 
 /** Faint tiled biome atmosphere behind an active expedition, fading into OLED black. */
 @Composable
@@ -392,9 +518,7 @@ private fun BiomeBackdrop(biome: MineBiome, color: Boolean) {
 /** Expedition destination card textured with the biome's rock so you see where you're heading. */
 @Composable
 private fun ExpeditionCard(biome: MineBiome, color: Boolean, onClick: () -> Unit) {
-    val tiles = wallTiles(biome)
-    val medium = ImageBitmap.imageResource(tiles[2])
-    val hard = ImageBitmap.imageResource(tiles[3])
+    val rock = ImageBitmap.imageResource(wallTiles(biome).last())
     val filter = if (color) null else MonochromeFilter
     val shape = RoundedCornerShape(12.dp)
     val borderColor = if (biome.isRare) {
@@ -415,7 +539,7 @@ private fun ExpeditionCard(biome: MineBiome, color: Boolean, onClick: () -> Unit
             val rows = (size.height / cell).toInt() + 1
             for (y in 0 until rows) {
                 for (x in 0 until cols) {
-                    drawTile(if ((x + y) % 2 == 0) medium else hard, x, y, cell, filter, alpha = 0.55f)
+                    drawTile(rock, x, y, cell, filter, alpha = 0.55f)
                 }
             }
         }
@@ -435,7 +559,7 @@ private fun ExpeditionCard(biome: MineBiome, color: Boolean, onClick: () -> Unit
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = AppSizes.spacingLarge, vertical = AppSizes.spacingMedium),
+                .padding(horizontal = AppSizes.spacingLarge, vertical = AppSizes.spacingXXLarge),
             verticalArrangement = Arrangement.spacedBy(AppSizes.spacingSmall)
         ) {
             Row(
@@ -455,31 +579,20 @@ private fun ExpeditionCard(biome: MineBiome, color: Boolean, onClick: () -> Unit
                     )
                 }
             }
-            Text(
-                stringResource(biome.hintRes()),
-                style = MaterialTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = 0.78f)
-            )
         }
     }
 }
 
-private fun MineBiome.titleRes(): Int = when (this) {
+internal fun MineBiome.titleRes(): Int = when (this) {
     MineBiome.CAVE -> R.string.mine_biome_cave
     MineBiome.MOSS -> R.string.mine_biome_moss
     MineBiome.CRYSTAL -> R.string.mine_biome_crystal
     MineBiome.VOLCANIC -> R.string.mine_biome_volcanic
     MineBiome.SUNKEN -> R.string.mine_biome_sunken
     MineBiome.METAL -> R.string.mine_biome_metal
-}
-
-private fun MineBiome.hintRes(): Int = when (this) {
-    MineBiome.CAVE -> R.string.mine_biome_cave_hint
-    MineBiome.MOSS -> R.string.mine_biome_moss_hint
-    MineBiome.CRYSTAL -> R.string.mine_biome_crystal_hint
-    MineBiome.VOLCANIC -> R.string.mine_biome_volcanic_hint
-    MineBiome.SUNKEN -> R.string.mine_biome_sunken_hint
-    MineBiome.METAL -> R.string.mine_biome_metal_hint
+    MineBiome.MAGNETIC -> R.string.mine_biome_magnetic
+    MineBiome.CRYPT -> R.string.mine_biome_crypt
+    MineBiome.DISTORTION -> R.string.mine_biome_distortion
 }
 
 /** The wall's tiles (ground, soft, medium, hard) for [biome]. */
@@ -520,9 +633,38 @@ private fun wallTiles(biome: MineBiome): List<Int> = when (biome) {
         R.drawable.mine_mono_rock_medium,
         R.drawable.mine_mono_rock_hard
     )
+    MineBiome.MAGNETIC -> listOf(
+        R.drawable.mine_magnetic_ground,
+        R.drawable.mine_magnetic_rock_soft,
+        R.drawable.mine_magnetic_rock_medium,
+        R.drawable.mine_magnetic_rock_hard
+    )
+    MineBiome.CRYPT -> listOf(
+        R.drawable.mine_crypt_ground,
+        R.drawable.mine_crypt_rock_soft,
+        R.drawable.mine_crypt_rock_medium,
+        R.drawable.mine_crypt_rock_hard
+    )
+    MineBiome.DISTORTION -> listOf(
+        R.drawable.mine_distortion_ground,
+        R.drawable.mine_distortion_rock_soft,
+        R.drawable.mine_distortion_rock_medium,
+        R.drawable.mine_distortion_rock_hard
+    )
 }
 
-/** One wall cell's pixel-art tile, scaled up without smoothing. */
+private fun wallImage(pixels: IntArray): ImageBitmap =
+    Bitmap.createBitmap(pixels, MineWallArt.WIDTH, MineWallArt.HEIGHT, Bitmap.Config.ARGB_8888).asImageBitmap()
+
+/** The whole wall, scaled up without smoothing. */
+private fun DrawScope.drawWall(image: ImageBitmap, colorFilter: ColorFilter?) = drawImage(
+    image,
+    dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()),
+    colorFilter = colorFilter,
+    filterQuality = FilterQuality.None
+)
+
+/** One cell of pixel-art rock, scaled up without smoothing. */
 private fun DrawScope.drawTile(
     image: ImageBitmap,
     x: Int,
@@ -533,6 +675,8 @@ private fun DrawScope.drawTile(
 ) {
     drawImage(
         image,
+        srcOffset = IntOffset(x * MineWallArt.CELL % image.width, y * MineWallArt.CELL % image.height),
+        srcSize = IntSize(MineWallArt.CELL, MineWallArt.CELL),
         dstOffset = IntOffset((x * cell).roundToInt(), (y * cell).roundToInt()),
         dstSize = IntSize(
             ((x + 1) * cell).roundToInt() - (x * cell).roundToInt(),

@@ -16,7 +16,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.equalparts.glyph_catch.AppAlertDialog
 import dev.equalparts.glyph_catch.AppBadge
 import dev.equalparts.glyph_catch.AppCard
 import dev.equalparts.glyph_catch.AppEmptyState
@@ -323,7 +323,6 @@ private fun CaughtPokemonDetailContent(
                         targets = evolutions,
                         detail = { requirementLabel(it.evolutionRequirement) }
                     )
-                    FriendshipEvolutionHint(pokemon = pokemon)
                     if (everstone) {
                         EverstoneRow(locked = pokemon.evolutionLocked) { locked ->
                             scope.launch { pokemonDao.updateEvolutionLocked(pokemon.id, locked) }
@@ -430,7 +429,7 @@ private fun ReleaseButton(pokemon: CaughtPokemon, onRelease: () -> Unit) {
         )
     }
     if (step > 0) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { step = 0 },
             title = {
                 Text(
@@ -524,7 +523,7 @@ private fun KyuremFusionSection(db: PokemonDatabase, preferences: PreferencesMan
     }
 
     confirm?.let { partner ->
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { confirm = null },
             title = { Text(stringResource(R.string.fusion_title)) },
             text = { Text(stringResource(R.string.fusion_confirm, partnerLabel(partner))) },

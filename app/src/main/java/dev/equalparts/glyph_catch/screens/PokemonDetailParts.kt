@@ -18,7 +18,6 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -45,6 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.equalparts.glyph_catch.AppAlertDialog
 import dev.equalparts.glyph_catch.AppCard
 import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.HeldItemBadge
@@ -138,7 +138,7 @@ fun PokemonHero(
                     }
                     if (asking) {
                         val heldName = stringResource(held.nameRes())
-                        AlertDialog(
+                        AppAlertDialog(
                             onDismissRequest = { asking = false },
                             title = { Text(stringResource(R.string.held_take_title, heldName)) },
                             text = {
@@ -263,7 +263,7 @@ private const val NICKNAME_LENGTH = 12
 @Composable
 private fun NicknameDialog(current: String?, speciesName: String, onSave: (String?) -> Unit, onDismiss: () -> Unit) {
     var text by rememberSaveable { mutableStateOf(current.orEmpty()) }
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.nickname_title)) },
         text = {

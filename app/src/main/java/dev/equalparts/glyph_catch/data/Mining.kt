@@ -1,7 +1,9 @@
 package dev.equalparts.glyph_catch.data
 
+import androidx.room.withTransaction
 import dev.equalparts.glyph_catch.gameplay.spawner.Season
 import dev.equalparts.glyph_catch.util.EventHelpers
+import kotlin.math.exp
 import kotlin.random.Random
 import kotlinx.serialization.Serializable
 
@@ -14,9 +16,9 @@ object MiningConfig {
     const val MIN_ITEMS = 2
     const val MAX_ITEMS = 4
 
-    /** The wall gives way once the cracks reach this; a sturdy wall (a setting) takes twice as many. */
+    /** The wall gives way once the cracks reach this; a sturdy wall (a setting) takes half as many again. */
     const val MAX_CRACKS = 50
-    const val STURDY_MAX_CRACKS = 100
+    const val STURDY_MAX_CRACKS = 75
 
     fun maxCracks(sturdy: Boolean): Int = if (sturdy) STURDY_MAX_CRACKS else MAX_CRACKS
     const val PICK_CRACKS = 1
@@ -29,8 +31,8 @@ object MiningConfig {
     /** Fragments you can hold, counting the one being dug. */
     const val MAX_FRAGMENTS = 3
 
-    /** Halloween week (25–31 Oct): Roark keeps more for you. */
-    const val HALLOWEEN_MAX_FRAGMENTS = 5
+    /** Halloween week (25–31 Oct): Roark keeps this many more for you. */
+    const val HALLOWEEN_EXTRA_FRAGMENTS = 2
 
     const val REVIVE_MILLIS = 60 * 60 * 1000L
 
@@ -72,85 +74,82 @@ object MiningConfig {
     const val MAX_GEMS = 4
 
     /**
-     * How likely each biome is for a new expedition, by season: Moss in spring, Volcano in summer,
-     * Sunken ruins in autumn, Crystal in winter, Cave steady year-round, and Metal as a rare vault.
+     * Spheres pay for Roark's upgrades. They come on top of the wall's own treasures, never instead of
+     * one, at about four and a half per wall: some 140 walls for every upgrade.
      */
-    val BIOME_WEIGHTS: Map<Season, Map<MineBiome, Double>> = mapOf(
-        Season.SPRING to mapOf(
-            MineBiome.CAVE to 0.18,
-            MineBiome.MOSS to 0.36,
-            MineBiome.CRYSTAL to 0.14,
-            MineBiome.VOLCANIC to 0.10,
-            MineBiome.SUNKEN to 0.14,
-            MineBiome.METAL to 0.08
-        ),
-        Season.SUMMER to mapOf(
-            MineBiome.CAVE to 0.18,
-            MineBiome.MOSS to 0.14,
-            MineBiome.CRYSTAL to 0.10,
-            MineBiome.VOLCANIC to 0.36,
-            MineBiome.SUNKEN to 0.14,
-            MineBiome.METAL to 0.08
-        ),
-        Season.AUTUMN to mapOf(
-            MineBiome.CAVE to 0.18,
-            MineBiome.MOSS to 0.14,
-            MineBiome.CRYSTAL to 0.14,
-            MineBiome.VOLCANIC to 0.10,
-            MineBiome.SUNKEN to 0.36,
-            MineBiome.METAL to 0.08
-        ),
-        Season.WINTER to mapOf(
-            MineBiome.CAVE to 0.18,
-            MineBiome.MOSS to 0.10,
-            MineBiome.CRYSTAL to 0.36,
-            MineBiome.VOLCANIC to 0.14,
-            MineBiome.SUNKEN to 0.14,
-            MineBiome.METAL to 0.08
-        )
+    const val SPHERE_CHANCE = 0.9
+    const val MIN_SPHERES = 3
+    const val MAX_SPHERES = 7
+
+    /** Destinations to pick from before any upgrade. */
+    const val DESTINATIONS = 2
+
+    /** Spheres to be offered other destinations: about three walls' worth. */
+    const val REROLL_PRICE = 15
+
+    /** The biome each season favors; the rest share what's left evenly. */
+    val SEASON_BIOMES: Map<Season, MineBiome> = mapOf(
+        Season.SPRING to MineBiome.MOSS,
+        Season.SUMMER to MineBiome.VOLCANIC,
+        Season.AUTUMN to MineBiome.CRYPT,
+        Season.WINTER to MineBiome.CRYSTAL
     )
+
+    fun biomeWeights(season: Season): Map<MineBiome, Double> = MineBiome.entries.associateWith {
+        when (it) {
+            SEASON_BIOMES[season] -> 0.32
+            MineBiome.METAL -> 0.05
+            MineBiome.DISTORTION -> 0.03
+            else -> 0.10
+        }
+    }
 }
 
 /**
  * Where an expedition goes: each regular biome owns its own stones, gems, fossils and signature
- * treasure; [METAL] is a rare industrial vault with boosted rare drops.
+ * treasure. The rare ones break the rule: [METAL] is a vault with boosted treasures, and in
+ * [DISTORTION] anything can turn up.
  */
 enum class MineBiome(
     val stones: List<Item>,
     val gems: List<Item>,
     val fossils: List<Item>,
     val exclusive: List<Pair<Item, Double>> = emptyList(),
-    val isRare: Boolean = false
+    val isRare: Boolean = false,
+    /** How many times bigger its veins are. */
+    val gemVein: Int = 1,
+    val sphereVein: Int = 1
 ) {
     CAVE(
-        stones = listOf(Item.MOON_STONE, Item.SHINY_STONE),
+        stones = listOf(Item.MOON_STONE),
         gems = listOf(Item.NORMAL_GEM, Item.ROCK_GEM, Item.GROUND_GEM, Item.FIGHTING_GEM),
-        fossils = listOf(Item.SKULL_FOSSIL, Item.PLUME_FOSSIL),
+        fossils = listOf(Item.PLUME_FOSSIL),
         exclusive = listOf(Item.LUCKY_EGG to 0.0125)
     ),
     MOSS(
         stones = listOf(Item.LEAF_STONE, Item.SUN_STONE),
-        gems = listOf(Item.GRASS_GEM, Item.BUG_GEM, Item.POISON_GEM, Item.FLYING_GEM),
-        fossils = listOf(Item.OLD_AMBER, Item.ROOT_FOSSIL),
+        gems = listOf(Item.GRASS_GEM, Item.BUG_GEM, Item.POISON_GEM),
+        fossils = listOf(Item.ROOT_FOSSIL),
         exclusive = listOf(Item.SOOTHE_BELL to 0.0125)
     ),
     CRYSTAL(
-        stones = listOf(Item.WATER_STONE, Item.ICE_STONE),
-        gems = listOf(Item.WATER_GEM, Item.ICE_GEM, Item.FAIRY_GEM),
-        fossils = listOf(Item.COVER_FOSSIL, Item.CLAW_FOSSIL),
+        stones = listOf(Item.ICE_STONE, Item.SHINY_STONE),
+        gems = listOf(Item.ICE_GEM, Item.FAIRY_GEM),
+        fossils = listOf(Item.CLAW_FOSSIL),
         exclusive = listOf(Item.PRISM_SCALE to 0.03)
     ),
     VOLCANIC(
-        stones = listOf(Item.FIRE_STONE, Item.THUNDER_STONE),
-        gems = listOf(Item.FIRE_GEM, Item.STEEL_GEM, Item.DRAGON_GEM),
-        fossils = listOf(Item.ARMOR_FOSSIL),
+        stones = listOf(Item.FIRE_STONE),
+        gems = listOf(Item.FIRE_GEM, Item.DRAGON_GEM),
+        fossils = listOf(Item.OLD_AMBER),
         exclusive = listOf(Item.MAX_REVIVE to 0.05)
     ),
     SUNKEN(
-        stones = listOf(Item.DUSK_STONE, Item.DAWN_STONE),
-        gems = listOf(Item.GHOST_GEM, Item.DARK_GEM, Item.PSYCHIC_GEM),
-        fossils = listOf(Item.HELIX_FOSSIL, Item.DOME_FOSSIL),
-        exclusive = listOf(Item.ODD_KEYSTONE to 0.25)
+        stones = listOf(Item.WATER_STONE),
+        gems = listOf(Item.WATER_GEM, Item.PSYCHIC_GEM),
+        fossils = listOf(Item.HELIX_FOSSIL, Item.DOME_FOSSIL, Item.COVER_FOSSIL),
+        // On top of the ones any wall can hold
+        exclusive = listOf(Item.HEART_SCALE to 0.15)
     ),
     METAL(
         stones = listOf(Item.THUNDER_STONE, Item.SHINY_STONE),
@@ -162,19 +161,40 @@ enum class MineBiome(
             Item.MAX_REVIVE to 0.12
         ),
         isRare = true
+    ),
+    MAGNETIC(
+        stones = listOf(Item.THUNDER_STONE),
+        gems = listOf(Item.STEEL_GEM, Item.FLYING_GEM),
+        fossils = listOf(Item.ARMOR_FOSSIL),
+        sphereVein = 2
+    ),
+    CRYPT(
+        stones = listOf(Item.DUSK_STONE, Item.DAWN_STONE),
+        gems = listOf(Item.GHOST_GEM, Item.DARK_GEM),
+        fossils = listOf(Item.SKULL_FOSSIL),
+        exclusive = listOf(Item.ODD_KEYSTONE to 0.25, Item.LEFTOVERS to 0.01)
+    ),
+    DISTORTION(
+        stones = EVOLUTION_STONES,
+        gems = Incenses.GEMS,
+        fossils = FOSSILS.keys.toList(),
+        isRare = true,
+        gemVein = 3
     );
 
     val exclusiveItems: Set<Item> get() = exclusive.map { it.first }.toSet()
 
+    /** What this biome is known for, in the order Roark's notebook lists it. */
+    val loot: List<Item>
+        get() = stones + gems + fossils + exclusiveItems + listOfNotNull(Item.SPHERE.takeIf { sphereVein > 1 })
+
     companion object {
-        /** The five standard biomes that partition every stone, gem and fossil. */
+        /** The standard biomes that partition every stone, gem and fossil. */
         val REGULAR: List<MineBiome> = entries.filterNot { it.isRare }
 
         fun roll(season: Season, random: Random, exclude: Set<MineBiome> = emptySet()): MineBiome {
-            val weights = MiningConfig.BIOME_WEIGHTS.getValue(season).filterKeys { it !in exclude }
-            val total = weights.values.sum()
-            if (total <= 0.0) return entries.firstOrNull { it !in exclude } ?: CAVE
-            var roll = random.nextDouble() * total
+            val weights = MiningConfig.biomeWeights(season).filterKeys { it !in exclude }
+            var roll = random.nextDouble() * weights.values.sum()
             for ((biome, weight) in weights) {
                 if (roll < weight) return biome
                 roll -= weight
@@ -182,12 +202,66 @@ enum class MineBiome(
             return weights.keys.last()
         }
 
-        /** Two distinct destinations for an expedition, weighted by [season]. */
-        fun rollPair(season: Season, random: Random): List<MineBiome> {
-            val first = roll(season, random)
-            val second = roll(season, random, setOf(first))
-            return listOf(first, second)
+        /**
+         * [count] distinct destinations for an expedition, weighted by [season], keeping the [current]
+         * ones. Those that come with the upgrades are always regular, so the rare biomes stay rare.
+         * The first ones are never any of [avoid], so at least that many change.
+         */
+        fun rollDestinations(
+            season: Season,
+            random: Random,
+            count: Int = MiningConfig.DESTINATIONS,
+            current: List<MineBiome> = emptyList(),
+            avoid: List<MineBiome> = emptyList()
+        ): List<MineBiome> {
+            val picked = current.toMutableList()
+            while (picked.size < count) {
+                val out = if (picked.size >= MiningConfig.DESTINATIONS) entries - REGULAR.toSet() else avoid
+                picked += roll(season, random, (picked + out).toSet())
+            }
+            return picked
         }
+
+        /** Other destinations than the ones offered, for Spheres, or `null` without enough of them. */
+        suspend fun reroll(db: PokemonDatabase, preferences: PreferencesManager, count: Int): List<MineBiome>? =
+            db.withTransaction {
+                val dao = db.inventoryDao()
+                val spheres = dao.getItem(Item.SPHERE.ordinal)?.quantity ?: 0
+                if (spheres < MiningConfig.REROLL_PRICE) return@withTransaction null
+                dao.useItems(Item.SPHERE.ordinal, MiningConfig.REROLL_PRICE)
+                val season = Season.current(preferences)
+                rollDestinations(season, Random, count, avoid = preferences.miningDestinations)
+                    .also { preferences.miningDestinations = it }
+            }
+    }
+}
+
+/** What Roark can improve, and what each step costs in Spheres. */
+enum class MineUpgrade(val key: String, val base: Int, val prices: List<Int>) {
+    /** Destinations to choose from. */
+    DESTINATIONS("mine_upgrade_destinations", MiningConfig.DESTINATIONS, listOf(40, 160)),
+
+    /** Expeditions you can save up. */
+    STORAGE("mine_upgrade_storage", MiningConfig.MAX_FRAGMENTS, listOf(60, 180)),
+
+    /** Treasures marked on a new wall. */
+    DETECTOR("mine_upgrade_detector", 0, listOf(50, 150));
+
+    /** The price of the step after [level], or `null` once there's nothing left to improve. */
+    fun priceAfter(level: Int): Int? = prices.getOrNull(level)
+
+    companion object {
+        /** Pays for the next step, all or nothing. */
+        suspend fun buy(db: PokemonDatabase, preferences: PreferencesManager, upgrade: MineUpgrade): Boolean =
+            db.withTransaction {
+                val level = preferences.mineUpgradeLevel(upgrade)
+                val price = upgrade.priceAfter(level) ?: return@withTransaction false
+                val dao = db.inventoryDao()
+                if ((dao.getItem(Item.SPHERE.ordinal)?.quantity ?: 0) < price) return@withTransaction false
+                dao.useItems(Item.SPHERE.ordinal, price)
+                preferences.setMineUpgradeLevel(upgrade, level + 1)
+                true
+            }
     }
 }
 
@@ -254,9 +328,8 @@ object Mining {
         val items = mutableListOf<Buried>()
         val taken = mutableSetOf<Pair<Int, Int>>()
         val wanted = random.nextInt(MiningConfig.MIN_ITEMS, MiningConfig.MAX_ITEMS + 1)
-        repeat(wanted * 20) {
-            if (items.size == wanted) return@repeat
-            val item = pick(fossils, hasFossil = items.any { it.item.isFossil }, biome, random)
+
+        fun bury(item: Item) {
             val turns = if (item in MiningConfig.ROTATES) random.nextInt(4) else 0
             val shape = shape(item, turns)
             val x = random.nextInt(0, MiningConfig.WIDTH - shape[0].length + 1)
@@ -268,7 +341,9 @@ object Mining {
                     val spooky = if (halloween) vein * MiningConfig.HALLOWEEN_KEYSTONE_MULTIPLIER else vein
                     if (hadSpiritomb) spooky * MiningConfig.SPIRITOMB_KEYSTONE_MULTIPLIER else spooky
                 }
-                item.isGem -> random.nextInt(MiningConfig.MIN_GEMS, MiningConfig.MAX_GEMS + 1)
+                item.isGem -> random.nextInt(MiningConfig.MIN_GEMS, MiningConfig.MAX_GEMS + 1) * biome.gemVein
+                item == Item.SPHERE ->
+                    random.nextInt(MiningConfig.MIN_SPHERES, MiningConfig.MAX_SPHERES + 1) * biome.sphereVein
                 else -> 1
             }
             val buried = Buried(item, x, y, count, turns)
@@ -278,11 +353,39 @@ object Mining {
                 taken += cells
             }
         }
-        val layers = List(MiningConfig.WIDTH * MiningConfig.HEIGHT) {
-            random.nextInt(MiningConfig.MIN_LAYERS, MiningConfig.MAX_LAYERS + 1)
+        repeat(wanted * 20) {
+            if (items.size < wanted) bury(pick(fossils, items.any { it.item.isFossil }, biome, random))
         }
-        return Dig(layers, items, biome = biome)
+        if (random.nextDouble() < MiningConfig.SPHERE_CHANCE) {
+            repeat(20) { if (items.none { it.item == Item.SPHERE }) bury(Item.SPHERE) }
+        }
+        return Dig(rockLayers(random), items, biome = biome)
     }
+
+    /** The rock's layers, with the hard and the soft rock gathered in patches you can dig around. */
+    private fun rockLayers(random: Random): List<Int> {
+        val cells = MiningConfig.WIDTH * MiningConfig.HEIGHT
+        val layers = List(cells) { random.nextInt(MiningConfig.MIN_LAYERS, MiningConfig.MAX_LAYERS + 1) }.sorted()
+        val lumps = List(ROCK_LUMPS) {
+            val x = random.nextDouble(MiningConfig.WIDTH.toDouble())
+            val y = random.nextDouble(MiningConfig.HEIGHT.toDouble())
+            Triple(x, y, random.nextDouble(-1.0, 1.0))
+        }
+        val hardness = List(cells) { i ->
+            lumps.sumOf { (x, y, weight) ->
+                val dx = i % MiningConfig.WIDTH + 0.5 - x
+                val dy = i / MiningConfig.WIDTH + 0.5 - y
+                weight * exp(-(dx * dx + dy * dy) / ROCK_LUMP_SPREAD)
+            } + random.nextDouble(ROCK_JITTER)
+        }
+        // As much hard and soft rock as ever: only where it goes changes
+        val rank = hardness.indices.sortedBy { hardness[it] }.withIndex().associate { (place, i) -> i to place }
+        return List(cells) { layers[rank.getValue(it)] }
+    }
+
+    private const val ROCK_LUMPS = 24
+    private const val ROCK_LUMP_SPREAD = 5.0
+    private const val ROCK_JITTER = 0.15
 
     /** One blow: the pick digs deep where it lands, the hammer digs wider but cracks the wall more. */
     fun hit(dig: Dig, x: Int, y: Int, tool: MiningTool, maxCracks: Int = MiningConfig.MAX_CRACKS): Dig {
@@ -312,13 +415,35 @@ object Mining {
     fun collected(dig: Dig): List<Item> =
         dig.items.filter { isUncovered(dig, it) }.flatMap { buried -> List(buried.count) { buried.item } }
 
-    fun isFinished(dig: Dig, maxCracks: Int = MiningConfig.MAX_CRACKS): Boolean = dig.cracks >= maxCracks ||
-        (dig.items.isNotEmpty() && dig.items.all { isUncovered(dig, it) })
+    /** Nothing left to dig out. */
+    fun isCleared(dig: Dig): Boolean = dig.items.isNotEmpty() && dig.items.all { isUncovered(dig, it) }
 
-    /** A new expedition fits if fewer than the maximum are waiting, counting the one being dug. */
-    fun canReceiveFragment(waiting: Int, digging: Boolean, halloween: Boolean = EventHelpers.isHalloween()): Boolean =
-        waiting + (if (digging) 1 else 0) <
-            if (halloween) MiningConfig.HALLOWEEN_MAX_FRAGMENTS else MiningConfig.MAX_FRAGMENTS
+    fun isFinished(dig: Dig, maxCracks: Int = MiningConfig.MAX_CRACKS): Boolean =
+        dig.cracks >= maxCracks || isCleared(dig)
+
+    /**
+     * The spots the detector marks: one still covered cell in the middle of each of the first [count]
+     * treasures. Spheres don't count, being on nearly every wall.
+     */
+    fun detected(dig: Dig, count: Int): List<Pair<Int, Int>> = dig.items
+        .filter { it.item != Item.SPHERE }
+        .take(count)
+        .map { buried -> cells(buried).let { it[it.size / 2] } }
+        .filter { (x, y) -> dig.layers[y * MiningConfig.WIDTH + x] > 0 }
+
+    /**
+     * A new expedition fits if fewer than the maximum are waiting, counting the one being dug; [extra]
+     * is the room Roark has added.
+     */
+    fun canReceiveFragment(
+        waiting: Int,
+        digging: Boolean,
+        halloween: Boolean = EventHelpers.isHalloween(),
+        extra: Int = 0
+    ): Boolean {
+        val room = MiningConfig.MAX_FRAGMENTS + extra + if (halloween) MiningConfig.HALLOWEEN_EXTRA_FRAGMENTS else 0
+        return waiting + (if (digging) 1 else 0) < room
+    }
 
     /**
      * Biome-exclusive drops first, then universal treasures, gems, at most one fossil per wall, and

@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.equalparts.glyph_catch.AppAlertDialog
 import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.ItemGlyphCircle
 import dev.equalparts.glyph_catch.PokemonSpriteCircle
@@ -226,7 +226,7 @@ private fun CollectorPicker(
     val next = Collector.Offer.after(count)
     val items = Collector.ACCEPTS.filter { (stock[it] ?: 0) > 0 }
 
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.collector_pick_title)) },
         text = {
@@ -338,7 +338,7 @@ private fun CollectorPicker(
 /** For thirty items, the baby is yours to pick. Once in a long while, they all show up shiny. */
 @Composable
 private fun BabyChoice(babies: List<Int>, shiny: Boolean, busy: Boolean, onPick: (Int) -> Unit, onBack: () -> Unit) {
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onBack,
         title = { Text(stringResource(R.string.collector_choose_title)) },
         text = {
@@ -391,12 +391,16 @@ fun CollectorContactCard(onCall: () -> Unit) {
     NpcContactCard(Npc.COLLECTOR, stringResource(R.string.collector_subtitle), onCall = onCall)
 }
 
-/** Someone met along the way who stays in the Pokégear's contacts. */
+/**
+ * Someone met along the way who stays in the Pokégear's contacts. With [onTalk], the main button is
+ * something else and calling them goes under it.
+ */
 @Composable
 fun NpcContactCard(
     npc: Npc,
     subtitle: String,
     action: String = stringResource(R.string.pokegear_call),
+    onTalk: (() -> Unit)? = null,
     onCall: () -> Unit
 ) {
     dev.equalparts.glyph_catch.AppCard(modifier = Modifier.fillMaxWidth()) {
@@ -416,7 +420,10 @@ fun NpcContactCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Button(onClick = onCall) { Text(action) }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Button(onClick = onCall) { Text(action) }
+                onTalk?.let { TextButton(onClick = it) { Text(stringResource(R.string.pokegear_call)) } }
+            }
         }
     }
 }

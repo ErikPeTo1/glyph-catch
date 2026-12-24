@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -33,6 +32,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.equalparts.glyph_catch.AppAlertDialog
 import dev.equalparts.glyph_catch.AppScaffoldWithTopBar
 import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.R
@@ -200,7 +200,7 @@ internal fun UseItemDialog(
     val holdable = item.isHoldable
     val heldBefore = remember(selectedPokemon) { HeldItems.of(selectedPokemon) }
 
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = {
             if (!isProcessingSelection) {
                 onClose()

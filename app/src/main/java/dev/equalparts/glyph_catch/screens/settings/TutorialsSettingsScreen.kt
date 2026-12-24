@@ -89,6 +89,7 @@ fun TutorialsSettingsScreen(modifier: Modifier) {
         if (preferences.breederMet) add(npc(context.getString(R.string.collector_menu_eggs), NpcEvent.Breeder))
         if (preferences.collectorMet) add(npc(context.getString(R.string.npc_collector), NpcEvent.Collector))
         if (preferences.minerMet) add(npc(context.getString(R.string.mine_title), NpcEvent.Miner))
+        if (preferences.spheresExplained) add(npc(context.getString(R.string.item_sphere_name), NpcEvent.Spheres))
         if (preferences.scientistMet) add(npc(context.getString(R.string.scientist_menu_fossils), NpcEvent.Scientist))
         if (preferences.ruinManiacMet) add(npc(context.getString(R.string.item_incense_name), NpcEvent.RuinManiac))
     }

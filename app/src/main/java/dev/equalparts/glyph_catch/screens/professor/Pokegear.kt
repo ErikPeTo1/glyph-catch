@@ -237,7 +237,8 @@ private fun NpcEventHost(db: PokemonDatabase, preferencesManager: PreferencesMan
         genesectCaught = Forms.GENESECT in registered,
         rotomCaught = Forms.ROTOM in registered,
         applianceToday = preferencesManager.lastApplianceDay == LocalDate.now().toEpochDay(),
-        ruinManiacMet = preferencesManager.ruinManiacMet
+        ruinManiacMet = preferencesManager.ruinManiacMet,
+        spheresExplained = preferencesManager.spheresExplained
     )
         .firstOrNull { it !in finished } ?: return
 
@@ -283,6 +284,7 @@ fun PokegearScreen(
     var callingCollector by remember { mutableStateOf(false) }
     var callingScientist by remember { mutableStateOf(false) }
     var callingRuinManiac by remember { mutableStateOf(false) }
+    var callingMiner by remember { mutableStateOf(false) }
     var giftCall by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -314,6 +316,7 @@ fun PokegearScreen(
                         Npc.MINER,
                         pluralStringResource(R.plurals.miner_subtitle, fragments, fragments),
                         action = stringResource(R.string.miner_dig),
+                        onTalk = { callingMiner = true },
                         onCall = onMine
                     )
                 }
@@ -341,6 +344,10 @@ fun PokegearScreen(
     }
     if (callingScientist) {
         ScientistCall(db, preferencesManager, onClose = { callingScientist = false })
+        return
+    }
+    if (callingMiner) {
+        MinerCall(db, preferencesManager, onClose = { callingMiner = false })
         return
     }
     if (callingRuinManiac) {

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardColors
 import androidx.compose.material3.CardDefaults
@@ -152,11 +154,51 @@ fun AppCard(
     }
 }
 
+/** Every dialog in the app: the gray of the chips, or white, instead of Material's own tint. */
+@Composable
+fun AppAlertDialog(
+    onDismissRequest: () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    dismissButton: @Composable (() -> Unit)? = null,
+    title: @Composable (() -> Unit)? = null,
+    text: @Composable (() -> Unit)? = null
+) {
+    val colors = MaterialTheme.colorScheme
+    val dark = isSystemInDarkTheme()
+    MaterialTheme(
+        // What is this same gray elsewhere goes a step lighter, or it would disappear in here
+        colorScheme = if (dark) {
+            colors.copy(
+                surfaceVariant = CatchColors.DialogGray,
+                primaryContainer = CatchColors.DialogGray,
+                secondaryContainer = CatchColors.DialogGray,
+                outline = CatchColors.LightGray.copy(alpha = 0.35f)
+            )
+        } else {
+            colors
+        }
+    ) {
+        AlertDialog(
+            onDismissRequest = onDismissRequest,
+            confirmButton = confirmButton,
+            dismissButton = dismissButton,
+            title = title,
+            text = text,
+            containerColor = if (dark) CatchColors.MediumGray else CatchColors.White
+        )
+    }
+}
+
 @Composable
 private fun spriteCircleStyle(isGlyphMode: Boolean, caught: Boolean = true): Pair<Color, Color?> {
     val dark = isSystemInDarkTheme()
     if (!caught) {
-        return if (dark) CatchColors.MediumGray to null else LIGHT_UNCAUGHT_BG to LIGHT_UNCAUGHT_BORDER
+        return if (dark) {
+            MaterialTheme.colorScheme.surfaceVariant to null
+        } else {
+            LIGHT_UNCAUGHT_BG to
+                LIGHT_UNCAUGHT_BORDER
+        }
     }
     return if (dark || isGlyphMode) CatchColors.Black to null else LIGHT_SPRITE_BG to LIGHT_SPRITE_BORDER
 }
@@ -595,6 +637,7 @@ fun AppScaffoldWithTopBar(
     title: String,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
+    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable (paddingValues: androidx.compose.foundation.layout.PaddingValues) -> Unit
 ) {
     Scaffold(
@@ -616,6 +659,7 @@ fun AppScaffoldWithTopBar(
                         )
                     }
                 },
+                actions = actions,
                 windowInsets = WindowInsets(
                     left = AppSizes.none,
                     top = AppSizes.none,

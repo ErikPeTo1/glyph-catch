@@ -6,6 +6,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NpcEventsTest {
+    @Test
+    fun `roark explains the spheres with the first one, once`() {
+        fun calls(bag: Set<Item>, explained: Boolean) = NpcEvent.Spheres in
+            NpcEvents.pending(0, 0, bag, breederMet = true, spheresExplained = explained)
+        assertTrue(calls(setOf(Item.SPHERE), explained = false))
+        assertTrue(!calls(emptySet(), explained = false))
+        assertTrue(!calls(setOf(Item.SPHERE), explained = true))
+    }
+
     private fun pending(caughtEver: Int, eeveeReceived: Boolean, developerCalled: Boolean = true) = NpcEvents.pending(
         caughtEver = caughtEver,
         pokedexCount = caughtEver,

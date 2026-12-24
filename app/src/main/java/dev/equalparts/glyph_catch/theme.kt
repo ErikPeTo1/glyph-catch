@@ -16,6 +16,7 @@ object CatchColors {
     val Black = Color(0xFF000000)
     val DarkGray = Color(0xFF090909)
     val MediumGray = Color(0xFF1A1A1A)
+    val DialogGray = Color(0xFF2C2C2C)
     val LightGray = Color(0xFF888888)
     val VeryLightGray = Color(0xFFF5F5F5)
     val White = Color(0xFFFFFFFF)

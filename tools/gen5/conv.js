@@ -1,5 +1,5 @@
 const {PNG}=require('pngjs');const fs=require('fs');
-const RES='C:/Users/Paku/eclipse-workspace/GlyphCatch/app/src/main/res/drawable/';
+const RES=`${__dirname}/../../app/src/main/res/drawable-nodpi/`;
 const mask=PNG.sync.read(fs.readFileSync(RES+'sprite_0025.png'));
 const N=25;
 function lum(r,g,b){return 0.299*r+0.587*g+0.114*b;}

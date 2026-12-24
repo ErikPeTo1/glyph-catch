@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
@@ -55,6 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.equalparts.glyph_catch.AppAlertDialog
 import dev.equalparts.glyph_catch.AppBadge
 import dev.equalparts.glyph_catch.AppCard
 import dev.equalparts.glyph_catch.AppSizes
@@ -1011,7 +1011,7 @@ private fun LurePoolDialog(
     onSpeciesClick: (Int) -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(item.nameRes())) },
         text = {
@@ -1041,7 +1041,7 @@ private fun IncenseLineDialog(db: PokemonDatabase, line: List<ActiveItem>, onDis
         LaunchedEffect(Unit) { onDismiss() }
         return
     }
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.incense_line_title)) },
         text = {
@@ -1067,7 +1067,7 @@ private fun IncenseLineDialog(db: PokemonDatabase, line: List<ActiveItem>, onDis
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.ok)) } }
     )
     putOut?.let { item ->
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { putOut = null },
             text = { Text(stringResource(R.string.incense_put_out_confirm, stringResource(item.nameRes()))) },
             confirmButton = {
@@ -1369,7 +1369,7 @@ private fun ToyOffHint(preferences: PreferencesManager) {
     }
     if (!show) return
     toyOffHintShown = true
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = { show = false },
         title = { Text(stringResource(R.string.home_toy_off_title)) },
         text = { Text(stringResource(R.string.home_toy_off_body)) },

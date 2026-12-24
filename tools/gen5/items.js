@@ -2,7 +2,7 @@
 // Usage: node items.js helix-fossil dome-fossil ...
 const fs = require('fs');
 const {convert, preview, PNG} = require('./conv');
-const RES = 'C:/Users/Paku/eclipse-workspace/GlyphCatch/app/src/main/res/';
+const RES = `${__dirname}/../../app/src/main/res/`;
 
 for (const name of process.argv.slice(2)) {
   const file = `items_src/${name}.png`;

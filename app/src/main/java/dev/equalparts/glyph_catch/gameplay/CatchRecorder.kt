@@ -8,6 +8,7 @@ import dev.equalparts.glyph_catch.data.Eggs
 import dev.equalparts.glyph_catch.data.EvolutionRequirement
 import dev.equalparts.glyph_catch.data.FriendshipRules
 import dev.equalparts.glyph_catch.data.Item
+import dev.equalparts.glyph_catch.data.MineUpgrade
 import dev.equalparts.glyph_catch.data.Mining
 import dev.equalparts.glyph_catch.data.MiningConfig
 import dev.equalparts.glyph_catch.data.Pokemon
@@ -172,7 +173,11 @@ internal object CatchRecorder {
         val digging = preferences.miningDig != null
         if (preferences.minerMet &&
             totalCaught % MiningConfig.CATCHES_PER_FRAGMENT == 0 &&
-            Mining.canReceiveFragment(preferences.miningFragments, digging)
+            Mining.canReceiveFragment(
+                preferences.miningFragments,
+                digging,
+                extra = preferences.mineUpgradeLevel(MineUpgrade.STORAGE)
+            )
         ) {
             preferences.miningFragments += 1
         }

@@ -15,11 +15,13 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import dev.equalparts.glyph_catch.AppCard
@@ -113,6 +115,13 @@ fun HiddenSettingsScreen(modifier: Modifier, onHide: () -> Unit = {}) {
                 PokemonGlyphToyService.forceNightmare(context)
             }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.hidden_nightmare_now))
+            }
+            var expeditions by remember { mutableIntStateOf(prefs.miningFragments) }
+            OutlinedButton(onClick = {
+                prefs.miningFragments += 1
+                expeditions = prefs.miningFragments
+            }, modifier = Modifier.fillMaxWidth()) {
+                Text("+1 · " + pluralStringResource(R.plurals.miner_subtitle, expeditions, expeditions))
             }
         }
 

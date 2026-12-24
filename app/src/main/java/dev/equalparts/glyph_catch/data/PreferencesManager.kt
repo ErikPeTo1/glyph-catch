@@ -436,7 +436,7 @@ class PreferencesManager(context: Context) {
             if (value == null) remove(KEY_MINING_DIG) else putString(KEY_MINING_DIG, json.encodeToString(value))
         }
 
-    /** The two destinations offered for the next expedition, kept so backing out can't reroll them. */
+    /** The destinations offered for the next expedition, kept so backing out can't reroll them. */
     var miningDestinations: List<MineBiome>
         get() = prefs.getString(KEY_MINING_DESTINATIONS, null)
             ?.split(',')
@@ -451,6 +451,16 @@ class PreferencesManager(context: Context) {
             }
         }
 
+    /** How many times Roark has improved this for you. */
+    fun mineUpgradeLevel(upgrade: MineUpgrade): Int = prefs.getInt(upgrade.key, 0)
+
+    fun setMineUpgradeLevel(upgrade: MineUpgrade, level: Int) = prefs.edit { putInt(upgrade.key, level) }
+
+    /** Roark's notebook: the biomes dug in, and what came out of each as "BIOME:ITEM". */
+    var mineLog: Set<String>
+        get() = prefs.getStringSet(KEY_MINE_LOG, emptySet()).orEmpty()
+        set(value) = prefs.edit { putStringSet(KEY_MINE_LOG, value) }
+
     /** The scientist who revives fossils is in the Pokégear. */
     var scientistMet: Boolean
         get() = prefs.getBoolean(KEY_SCIENTIST_MET, false)
@@ -460,6 +470,11 @@ class PreferencesManager(context: Context) {
     var ruinManiacMet: Boolean
         get() = prefs.getBoolean(KEY_RUIN_MANIAC_MET, false)
         set(value) = prefs.edit { putBoolean(KEY_RUIN_MANIAC_MET, value) }
+
+    /** Roark has called about the first Spheres. */
+    var spheresExplained: Boolean
+        get() = prefs.getBoolean(KEY_SPHERES_EXPLAINED, false)
+        set(value) = prefs.edit { putBoolean(KEY_SPHERES_EXPLAINED, value) }
 
     /** The fossil being revived (0: none), when it started and when it's ready. */
     var reviveSpecies: Int
@@ -1058,9 +1073,11 @@ class PreferencesManager(context: Context) {
         private const val KEY_MINER_MET = "miner_met"
         private const val KEY_MINING_FRAGMENTS = "mining_fragments"
         private const val KEY_MINING_DIG = "mining_dig"
+        private const val KEY_MINE_LOG = "mine_log"
         private const val KEY_MINING_DESTINATIONS = "mining_destinations"
         private const val KEY_SCIENTIST_MET = "scientist_met"
         private const val KEY_RUIN_MANIAC_MET = "ruin_maniac_met"
+        private const val KEY_SPHERES_EXPLAINED = "spheres_explained"
         private const val KEY_REVIVE_SPECIES = "revive_species"
         private const val KEY_REVIVE_STARTED_AT = "revive_started_at"
         private const val KEY_REVIVE_READY_AT = "revive_ready_at"

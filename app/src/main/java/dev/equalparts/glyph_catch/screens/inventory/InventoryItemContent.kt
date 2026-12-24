@@ -124,8 +124,8 @@ fun InventoryItemContent(
         item.isKeyItem -> Unit
         // Fossils and the Max Revive are taken to Ada in the Pokégear, not used on a Pokémon
         item.isFossil || item == Item.MAX_REVIVE || item == Item.REVIVE -> Unit
-        // Heart Scales pay the Collector, and Howard takes the Gems, both in the Pokégear
-        item == Item.HEART_SCALE || item.isGem -> Unit
+        // Heart Scales pay the Collector, Howard takes the Gems and Roark the Spheres, all in the Pokégear
+        item == Item.HEART_SCALE || item == Item.SPHERE || item.isGem -> Unit
         item == Item.ODD_KEYSTONE -> OddKeystoneActions(
             db,
             preferencesManager,

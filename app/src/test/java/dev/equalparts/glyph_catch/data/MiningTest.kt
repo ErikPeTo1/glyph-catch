@@ -35,6 +35,7 @@ class MiningTest {
         Mining.cells(stone).forEach { (x, y) -> dig = Mining.hit(dig, x, y, MiningTool.PICK) }
         assertEquals(listOf(Item.MAX_REVIVE), Mining.collected(dig))
         assertTrue(Mining.isFinished(dig))
+        assertTrue(Mining.isCleared(dig))
     }
 
     @Test
@@ -42,6 +43,7 @@ class MiningTest {
         var dig = wall(MiningConfig.MAX_LAYERS, Buried(Item.FIRE_STONE, 8, 5))
         repeat(MiningConfig.MAX_CRACKS) { dig = Mining.hit(dig, 0, 0, MiningTool.PICK) }
         assertTrue(Mining.isFinished(dig))
+        assertFalse(Mining.isCleared(dig))
         assertEquals(dig, Mining.hit(dig, 8, 5, MiningTool.HAMMER))
         assertTrue(Mining.collected(dig).isEmpty())
     }
@@ -68,7 +70,7 @@ class MiningTest {
     }
 
     @Test
-    fun `a sturdy wall takes twice the cracks`() {
+    fun `a sturdy wall takes half as many cracks again`() {
         val dig = Mining.newDig(Region.entries.toSet(), Random(1)).copy(cracks = MiningConfig.MAX_CRACKS)
         assertTrue(Mining.isFinished(dig, MiningConfig.maxCracks(sturdy = false)))
         assertFalse(Mining.isFinished(dig, MiningConfig.maxCracks(sturdy = true)))
@@ -81,7 +83,7 @@ class MiningTest {
     fun `new walls hold items that fit and don't overlap`() {
         repeat(200) { seed ->
             val dig = Mining.newDig(Region.entries.toSet(), Random(seed))
-            assertTrue(dig.items.size in MiningConfig.MIN_ITEMS..MiningConfig.MAX_ITEMS)
+            assertTrue(dig.items.count { it.item != Item.SPHERE } in MiningConfig.MIN_ITEMS..MiningConfig.MAX_ITEMS)
             val cells = dig.items.flatMap { Mining.cells(it) }
             assertEquals(cells.size, cells.toSet().size)
             assertTrue(cells.all { (x, y) -> x in 0 until MiningConfig.WIDTH && y in 0 until MiningConfig.HEIGHT })
@@ -101,5 +103,7 @@ class MiningTest {
         assertFalse(Mining.canReceiveFragment(waiting = 3, digging = false, halloween = false))
         assertTrue(Mining.canReceiveFragment(waiting = 4, digging = false, halloween = true))
         assertFalse(Mining.canReceiveFragment(waiting = 4, digging = true, halloween = true))
+        assertTrue(Mining.canReceiveFragment(waiting = 4, digging = false, halloween = false, extra = 2))
+        assertFalse(Mining.canReceiveFragment(waiting = 5, digging = false, halloween = false, extra = 2))
     }
 }

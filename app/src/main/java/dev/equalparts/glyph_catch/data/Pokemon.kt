@@ -164,7 +164,10 @@ enum class Item {
     DRAGON_INCENSE,
     DARK_INCENSE,
     STEEL_INCENSE,
-    FAIRY_INCENSE
+    FAIRY_INCENSE,
+
+    // What Roark takes for the mine's upgrades
+    SPHERE
 }
 
 /**

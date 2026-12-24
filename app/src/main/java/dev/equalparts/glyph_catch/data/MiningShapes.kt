@@ -30,6 +30,8 @@ internal object MiningShapes {
         Item.ODD_KEYSTONE to listOf(".##.", "####", "####", ".##."),
         Item.SOOTHE_BELL to listOf(".#.", "###", "###"),
         Item.LUCKY_EGG to listOf(".##.", "####", ".##."),
+        Item.LEFTOVERS to listOf(".#", "##", "##", "##"),
+        Item.SPHERE to listOf("##", "##"),
         Item.NORMAL_GEM to listOf("###", ".#."),
         Item.FIRE_GEM to listOf("###", ".#."),
         Item.WATER_GEM to listOf("###", ".#."),

@@ -81,6 +81,9 @@ sealed class NpcEvent(val gift: Item?, val giftCount: Int = 1) {
     /** With the first Gem in the Bag, Howard the Ruin Maniac introduces himself. */
     data object RuinManiac : NpcEvent(null)
 
+    /** With the first Sphere in the Bag, Roark explains what he takes them for (see [MineUpgrade]). */
+    data object Spheres : NpcEvent(null)
+
     /** After the first Rotom, the clerk gives away an appliance a day that the shop can't sell. */
     data class RotomAppliance(val appliance: Item) : NpcEvent(appliance)
 }
@@ -115,7 +118,8 @@ object NpcEvents {
         genesectCaught: Boolean = false,
         rotomCaught: Boolean = false,
         applianceToday: Boolean = false,
-        ruinManiacMet: Boolean = true
+        ruinManiacMet: Boolean = true,
+        spheresExplained: Boolean = true
     ): List<NpcEvent> = buildList {
         if (!eeveeReceived && caughtEver >= EEVEE_GIFT_CATCHES) add(NpcEvent.EeveeGift)
         ROD_UNLOCK_COUNTS.forEach { (rod, count) ->
@@ -139,6 +143,7 @@ object NpcEvents {
         if (!scientistMet && inBag.any { it.isFossil }) add(NpcEvent.Scientist)
         if (scientistMet && genesectCaught && Item.DOUSE_DRIVE !in inBag) add(NpcEvent.GenesectDrives)
         if (!ruinManiacMet && inBag.any { it.isGem }) add(NpcEvent.RuinManiac)
+        if (!spheresExplained && Item.SPHERE in inBag) add(NpcEvent.Spheres)
         // Ada does the change, so the appliances wait until you know her
         if (scientistMet && rotomCaught && !applianceToday) {
             Forms.ROTOM_APPLIANCES.keys.firstOrNull { it !in inBag }?.let { add(NpcEvent.RotomAppliance(it)) }
@@ -159,7 +164,7 @@ object NpcEvents {
         NpcEvent.Collector -> Npc.COLLECTOR
         NpcEvent.Developer, NpcEvent.JapaneseThanks -> Npc.DEVELOPER
         NpcEvent.EeveeGift -> Npc.DEVELOPER
-        NpcEvent.Miner -> Npc.MINER
+        NpcEvent.Miner, NpcEvent.Spheres -> Npc.MINER
         NpcEvent.Scientist, NpcEvent.GenesectDrives -> Npc.SCIENTIST
         NpcEvent.RuinManiac -> Npc.RUIN_MANIAC
     }
@@ -183,6 +188,7 @@ object NpcEvents {
             }
             NpcEvent.Scientist -> preferences.scientistMet = true
             NpcEvent.RuinManiac -> preferences.ruinManiacMet = true
+            NpcEvent.Spheres -> preferences.spheresExplained = true
             NpcEvent.GenesectDrives -> Forms.GENESECT_DRIVES.keys.forEach { drive ->
                 if (db.inventoryDao().getItem(drive.ordinal) == null) {
                     db.inventoryDao().insertItem(InventoryItem(itemId = drive.ordinal, quantity = 1))

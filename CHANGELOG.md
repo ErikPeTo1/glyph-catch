@@ -15,7 +15,9 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 - Genesect's Drives: once you catch Genesect, Ada hands over the Douse, Shock, Burn and Chill Drive. Give it one to hold and its cannon changes color.
 - Deoxys's forms: with the Meteorite in your Bag, each Deoxys can switch between its Normal, Attack, Defense and Speed Forme on its page, under Forms.
 - Rotom's forms: after your first Rotom, the clerk calls once a day with an appliance the shop can't sell (Microwave, Washing Machine, Refrigerator, Electric Fan and Lawn Mower). Keep them in your Bag and move each Rotom into one, or back out, on its page, under Forms.
-- Mine expeditions: Roark offers two destinations to pick from, out of six: a cave, a mossy grotto, a crystal cavern, a volcano, sunken ruins and, once in a while, a rare metal vault. Each has its own look, its own stones, Gems and fossils, and a treasure that turns up there (the Lucky Egg in the cave, the Soothe Bell in the grotto, the Prism Scale in the crystal, Max Revives in the volcano, Odd Keystones in the ruins). The season tips the odds: the grotto in spring, the volcano in summer, the ruins in autumn and the crystal in winter. Without color, each wall keeps its own look in grey.
+- Mine expeditions: Roark offers two destinations to pick from, out of nine: a cave, a mossy grotto, a crystal cavern, a volcano, sunken ruins, a magnetic grotto, the catacombs and, once in a while, a rare metal vault or the even rarer Distortion Rift, where any stone and any fossil can turn up. Each has its own look, its own stones, Gems and fossils, and most have a treasure of their own (the Lucky Egg in the cave, the Soothe Bell in the grotto, the Prism Scale in the crystal, Max Revives in the volcano, Odd Keystones in the catacombs). The season tips the odds: the grotto in spring, the volcano in summer, the catacombs in autumn and the crystal in winter. Without color, each wall keeps its own look in grey.
+- Spheres, on top of the usual treasures in most mine walls. Call Roark and trade them for upgrades: up to four destinations to pick from, room for two more expeditions, and a detector that makes the rock glint where treasures are. For 15 Spheres you can also ask for other destinations than the ones offered. He calls to explain it when you find your first ones, and the mine shows how many you have.
+- Roark's notebook: call him to see what each part of the mine can hold, with a "?" for what you haven't dug up there yet.
 - Scenic cards: a Pokémon at level 100 gets a card with a landscape behind it, in the PC and in the Pokédex. Legendaries show up in their habitat, and Normal, Water, Electric and Ground types in a landscape of their own. More types will follow.
 - The legendary compass comes in four styles (Radar, Dial, Arrow and Chevrons), in Settings → Glyph Matrix, with a button to try it on the Glyph Matrix.
 - Gems turn up in the mine, a few of one type at a time: one for every type but Electric (charging the phone already brings those).
@@ -31,6 +33,10 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 
 ### Changed
 
+- The mine wall looks like real rock: broken edges instead of squares, with the hard and the soft rock gathered in patches you can dig around. Each place has been redrawn.
+- Every pop-up window has the same look now: one of the app's own grays (white in the light theme).
+- When an expedition ends, it says whether you got everything there was or the wall gave way, and then how many treasures you dug out of how many.
+- Sturdy wall (Settings) now takes half as many cracks again before it gives way, instead of twice as many: with twice, almost every wall gave up everything.
 - The rods now hook what they did in the games, even if that means more than one rod: Barboach, Luvdisc and Finneon moved from the Old Rod to the Good and Super Rod, Remoraid, Qwilfish and Relicanth can bite the Old Rod too, and Frillish and Alomomola, which only show up surfing in the games, left the rods and now turn up in the wild without one, more often in the rain. Thanks to SeroRei for spotting Barboach.
 - Entei has a new, clearer sprite on the Glyph Matrix, made by Hail to the Duck.
 - Feebas now evolves into Milotic with the Prism Scale, like in Black and White, instead of the Linking Cord.

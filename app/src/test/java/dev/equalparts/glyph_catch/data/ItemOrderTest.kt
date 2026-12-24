@@ -124,7 +124,8 @@ class ItemOrderTest {
             "DRAGON_INCENSE",
             "DARK_INCENSE",
             "STEEL_INCENSE",
-            "FAIRY_INCENSE"
+            "FAIRY_INCENSE",
+            "SPHERE"
         )
         assertEquals(saved, Item.entries.map { it.name })
     }

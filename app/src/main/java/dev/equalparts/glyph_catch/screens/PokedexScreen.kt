@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -42,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.equalparts.glyph_catch.AppAlertDialog
 import dev.equalparts.glyph_catch.AppCard
 import dev.equalparts.glyph_catch.AppEmptyState
 import dev.equalparts.glyph_catch.AppScreenHeader
@@ -192,7 +192,7 @@ fun PokedexScreen(db: PokemonDatabase, onPokemonClick: (Int) -> Unit = {}) {
     }
 
     openRumor?.let { rumor ->
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { openRumor = null },
             confirmButton = {
                 TextButton(onClick = { openRumor = null }) { Text(stringResource(android.R.string.ok)) }

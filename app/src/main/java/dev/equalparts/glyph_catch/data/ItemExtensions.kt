@@ -97,6 +97,7 @@ fun Item.nameRes(): Int = when (this) {
     Item.POKE_RADAR -> R.string.item_poke_radar_name
     Item.OVAL_CHARM -> R.string.item_oval_charm_name
     Item.HEART_SCALE -> R.string.item_heart_scale_name
+    Item.SPHERE -> R.string.item_sphere_name
     Item.PRISM_SCALE -> R.string.item_prism_scale_name
     Item.ODD_KEYSTONE -> R.string.item_odd_keystone_name
     Item.SOOTHE_BELL -> R.string.item_soothe_bell_name
@@ -205,6 +206,7 @@ fun Item.descriptionRes(): Int = when (this) {
     Item.POKE_RADAR -> R.string.item_poke_radar_description
     Item.OVAL_CHARM -> R.string.item_oval_charm_description
     Item.HEART_SCALE -> R.string.item_heart_scale_description
+    Item.SPHERE -> R.string.item_sphere_description
     Item.PRISM_SCALE -> R.string.item_prism_scale_description
     Item.ODD_KEYSTONE -> R.string.item_odd_keystone_description
     Item.SOOTHE_BELL -> R.string.item_soothe_bell_description
@@ -285,7 +287,7 @@ enum class BagPocket(@StringRes val label: Int) {
  */
 val BAG_ORDER: List<Pair<BagPocket, List<Item>>> = listOf(
     BagPocket.EVOLUTION to EVOLUTION_STONES +
-        listOf(Item.LINKING_CORD, Item.PRISM_SCALE, Item.HEART_SCALE, Item.RARE_CANDY) + Incenses.GEMS,
+        listOf(Item.LINKING_CORD, Item.PRISM_SCALE, Item.HEART_SCALE, Item.SPHERE, Item.RARE_CANDY) + Incenses.GEMS,
     // Everything that can be switched on and off; the Town Map picks the regions Pokémon come from
     BagPocket.ACTIVE to FISHING_RODS + listOf(Item.HONEY) + Incenses.ALL + listOf(
         Item.REPEL,

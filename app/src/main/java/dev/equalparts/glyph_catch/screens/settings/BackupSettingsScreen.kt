@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -26,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import dev.equalparts.glyph_catch.AppAlertDialog
 import dev.equalparts.glyph_catch.AppCard
 import dev.equalparts.glyph_catch.AppSizes
 import dev.equalparts.glyph_catch.R
@@ -142,7 +142,7 @@ fun BackupSettingsScreen(modifier: Modifier, onReportProblem: () -> Unit) {
             DateFormat.getBestDateTimePattern(Locale.getDefault(), "dMMMyyyyHHmm"),
             Locale.getDefault()
         ).format(Date(save.exportedAt))
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { if (!busy) pendingImport = null },
             title = { Text(stringResource(R.string.settings_backup_import_confirm_title)) },
             text = {

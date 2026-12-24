@@ -2,10 +2,11 @@
 // block is opaque. Writes data/MiningShapes.kt. Usage: node mining_shapes.js
 const fs = require('fs');
 const {PNG} = require('pngjs');
-const ROOT = 'C:/Users/Paku/eclipse-workspace/GlyphCatch/app/src/main/';
+const ROOT = `${__dirname}/../../app/src/main/`;
 const ITEMS = ['FIRE_STONE', 'WATER_STONE', 'THUNDER_STONE', 'LEAF_STONE', 'MOON_STONE', 'SUN_STONE',
   'SHINY_STONE', 'DUSK_STONE', 'DAWN_STONE', 'ICE_STONE', 'HELIX_FOSSIL', 'DOME_FOSSIL', 'OLD_AMBER',
-  'ROOT_FOSSIL', 'CLAW_FOSSIL', 'SKULL_FOSSIL', 'ARMOR_FOSSIL', 'COVER_FOSSIL', 'PLUME_FOSSIL', 'MAX_REVIVE', 'REVIVE', 'INCENSE', 'HEART_SCALE', 'PRISM_SCALE', 'ODD_KEYSTONE', 'SOOTHE_BELL', 'LUCKY_EGG'];
+  'ROOT_FOSSIL', 'CLAW_FOSSIL', 'SKULL_FOSSIL', 'ARMOR_FOSSIL', 'COVER_FOSSIL', 'PLUME_FOSSIL', 'MAX_REVIVE', 'REVIVE', 'INCENSE', 'HEART_SCALE', 'PRISM_SCALE', 'ODD_KEYSTONE', 'SOOTHE_BELL', 'LUCKY_EGG',
+  'LEFTOVERS', 'SPHERE'];
 // Gems: one per type but Electric, all cut alike
 const GEMS = ['NORMAL', 'FIRE', 'WATER', 'GRASS', 'ICE', 'FIGHTING', 'POISON', 'GROUND', 'FLYING', 'PSYCHIC', 'BUG', 'ROCK',
   'GHOST', 'DRAGON', 'DARK', 'STEEL', 'FAIRY'].map(t => `${t}_GEM`);
@@ -50,7 +51,8 @@ const OVERRIDES = {
   HEART_SCALE: ['#.', '##'],
   INCENSE: ['##', '##'],
   // Smaller than the stones: a scale, like the Heart Scale, in a little prism
-  PRISM_SCALE: ['.#.', '###']
+  PRISM_SCALE: ['.#.', '###'],
+  SPHERE: ['##', '##']
 };
 // A cut gem: wide on top, pointed below
 GEMS.forEach(g => { OVERRIDES[g] = ['###', '.#.']; });

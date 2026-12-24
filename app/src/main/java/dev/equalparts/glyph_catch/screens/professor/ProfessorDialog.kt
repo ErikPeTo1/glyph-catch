@@ -90,7 +90,8 @@ sealed class DialogueAsk {
 /** Stands for the player's name in a page written before they gave it. */
 const val PLAYER_NAME = "\u0000player\u0000"
 
-class DialogueChoice(val label: String, val advances: Boolean = true, val onPick: () -> Unit)
+/** An answer to pick; one that costs Spheres shows how many next to it. */
+class DialogueChoice(val label: String, val advances: Boolean = true, val spheres: Int? = null, val onPick: () -> Unit)
 
 /**
  * A professor talking, in the style of the main games: tap to show the whole line, tap again
@@ -110,7 +111,8 @@ fun CharacterDialog(
     name: String,
     pages: List<DialoguePage>,
     onFinish: () -> Unit,
-    onDismiss: (() -> Unit)? = null
+    onDismiss: (() -> Unit)? = null,
+    top: @Composable () -> Unit = {}
 ) {
     val context = LocalContext.current
     var index by remember(pages) { mutableIntStateOf(0) }
@@ -151,6 +153,7 @@ fun CharacterDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                top()
                 // What's left above the text, so the sprite shrinks when the keyboard is up
                 Column(
                     modifier = Modifier.weight(1f),
@@ -305,14 +308,29 @@ private fun ChoiceBox(choices: List<DialogueChoice>, onPick: (DialogueChoice) ->
                 .padding(vertical = 4.dp)
         ) {
             choices.forEach { choice ->
-                Text(
-                    text = "▶ " + choice.label,
-                    color = Color.White,
-                    style = MaterialTheme.typography.bodyLarge,
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .clickable { onPick(choice) }
                         .padding(horizontal = 16.dp, vertical = 10.dp)
-                )
+                ) {
+                    Text(
+                        text = "▶ " + choice.label,
+                        color = Color.White,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    choice.spheres?.let { price ->
+                        ItemGlyphCircle(
+                            Item.SPHERE,
+                            stringResource(R.string.item_sphere_name),
+                            modifier = Modifier.padding(start = 8.dp),
+                            backgroundColor = Color.Transparent,
+                            size = 32.dp
+                        )
+                        Text(price.toString(), color = Color.White, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
             }
         }
     }
@@ -497,6 +515,11 @@ object NpcScripts {
             DialoguePage(context.getString(R.string.ruin_maniac_call_2)),
             DialoguePage(context.getString(R.string.ruin_maniac_call_3, Incenses.GEMS_PER_INCENSE)),
             DialoguePage(context.getString(R.string.professor_number))
+        )
+        NpcEvent.Spheres -> listOf(
+            DialoguePage(context.getString(R.string.miner_spheres_1), gifts = listOf(Item.SPHERE)),
+            DialoguePage(context.getString(R.string.miner_spheres_2)),
+            DialoguePage(context.getString(R.string.miner_spheres_3))
         )
         NpcEvent.GenesectDrives -> listOf(
             DialoguePage(context.getString(R.string.scientist_drives_1)),
