@@ -46,7 +46,7 @@ Este projeto é feito pela comunidade e para a comunidade. Obrigado! <3\
 
 Pull requests that shaped Glyph Catch, even when the final code ended up written differently:
 
-- [fraustiz](https://github.com/fraustiz): the clock on the Phone (4a) Pro’s small Glyph Matrix ([#1](https://github.com/ErikPeTo1/glyph-catch/pull/1)).
+- [fraustiz](https://github.com/fraustiz): the clock on the Phone (4a) Pro’s small Glyph Matrix ([#1](https://github.com/ErikPeTo1/glyph-catch/pull/1)), and the idea of flicking the phone to catch there.
 - [Timotej979](https://github.com/Timotej979): live weather from Open-Meteo with no API key, sending only rounded coordinates ([#2](https://github.com/ErikPeTo1/glyph-catch/pull/2)).
 
 ### Ideas from the community

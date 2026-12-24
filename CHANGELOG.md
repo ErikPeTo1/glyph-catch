@@ -25,7 +25,7 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 - Only one incense burns at a time: light another and it waits in line, shown on Home, until the first burns out. Tap it on Home to light one of the others first (the one burning keeps the time it had left) or put one out.
 - While Ada revives a fossil, Home shows it with a progress bar, like the Eggs. Thanks to Amar for the idea.
 - The Collector gives a Max Repel for 3 Heart Scales, once the clerk has brought you the first ones.
-- Throw to catch, on the Phone (4a) Pro: with the Glyph Toy on and a Poké Ball on the Glyph Matrix, flick your wrist with the phone in your hand and you catch the first Pokémon waiting. Hold on tight! It's off until you turn it on in Settings → Glyph Matrix.
+- Throw to catch, on the Phone (4a) Pro: with the Glyph Toy on and a Poké Ball on the Glyph Matrix, flick your wrist with the phone in your hand and you catch the first Pokémon waiting. Hold on tight! It's off until you turn it on in Settings → Glyph Matrix. Thanks to Fraustiz for the idea.
 - A Discord server for players, to share catches and chat: Settings → Community.
 - Flee: pass on the Pokémon waiting without catching it, from Home or the notification. Shinies, legendaries, special appearances, Eggs, fossils and gifts can't flee. Thanks to the forum for the idea.
 - Let go of repeats (Settings): keep at most 1 to 5 of each Pokémon, and a new copy over that is let go at once, leaving its Rare Candy. Shinies, legendaries, special appearances, Eggs, fossils and gifts always stay.
@@ -59,8 +59,6 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 ### Fixed
 
 - "Select all but one" and "select all" in the PC no longer let go of one-of-a-kind gifts: Erik's Eevee, Birch's Poochyena and the Odd Keystone Spiritomb stay locked, like favorites. Shinies are left out of both too; you can still release one by hand. Keeping a set number of copies never lets the Eevee go either.
-- A Reshiram or Zekrom fused into Kyurem could appear in the wild again, as if you didn't have it. Now it counts as yours, also for the Super Repel.
-- With a tall keyboard or a larger display size, "Prof. Oak" could end up drawn over the text box when he asks your name. Now his sprite shrinks to make room. Thanks to Toothless-H for the fix.
 - "New wallpaper for your widgets!" showed on Appearance, but the wallpapers are picked in Widgets. Now it shows there.
 - With the queue full, a new Pokémon pushed out the rarest one waiting, even a legendary, and a new shiny could be turned away. Now the commonest one leaves, which can be the newcomer, and shinies and legendaries always stay.
 - An overdue rare group could reroll a shiny or a legendary away before it reached the queue. Now they're always kept.
@@ -68,10 +66,6 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 - Two good nights in a row with the Glyph Toy switched off overnight could lose the second night's sleep bonus.
 - After a professor's tip with nothing to hand over, like the compass, the red dot stayed in the Pokégear and Call did nothing until you left it.
 - After using the phone for a while, locking it could count that time as face down and bring several Pokémon at once. Now only the time the Glyph Toy is really switched off counts.
-- A revived fossil waiting on the Glyph Matrix could be pushed out by new wild Pokémon when the queue was full, and was lost. Now it stays, like hatched Eggs (and so do Birch's Poochyena and Spiritomb). Thanks to Amar for reporting it.
-- With a Repel on, a species you hadn't registered yet could fill the whole queue (eight Nidoran♀ in a row): the Repel only knew about the ones already caught. Now one waiting to be caught counts too. Thanks to Roronoa for spotting it.
-- Turning the phone restarted what you were doing, like Professor Oak's welcome. Now nothing restarts.
-- Tapping Home at the bottom from a screen opened from Home, like Settings, didn't take you back. Now it does.
 - Tapping right after going back, for example to Home from the Pokédex, could open what was on the screen you just left, like Bulbasaur's page. Now the screen you leave ignores taps while it fades out.
 - Pokémon on the Glyph Matrix could look slightly blurred, with their brightest parts flattened. Now they show pixel-perfect, with the full range of brightness.
 - Day and night Pokémon changed at fixed hours, leaving 18:00 to 20:00 as neither. Now they follow sunrise and sunset, like the rest of the game.
@@ -87,6 +81,16 @@ All notable changes to Glyph Catch since it was continued from [Equal Parts' ori
 - In Spanish, French, Italian and Portuguese, Professor Juniper congratulated you in the masculine when you completed her Pokédex.
 - After a night with the Glyph Toy switched off, a Pokémon that evolves by day or by night could evolve as if it were still night, even with its Everstone taken off in the morning: an Eevee became Umbreon. Now those evolutions wait for its next level up.
 
+## 4.0.1
+
+### Fixed
+
+- A revived fossil waiting on the Glyph Matrix could be pushed out by new wild Pokémon when the queue was full, and was lost. Now it stays, like hatched Eggs (and so does Birch's Poochyena). Thanks to Amar for reporting it.
+- With a Repel or Super Repel on, a species you hadn't registered yet could fill the whole queue (eight Nidoran♀ in a row): the repels only knew about the ones already caught. Now one waiting to be caught counts too. Thanks to Roronoa for spotting it.
+- A Reshiram or Zekrom fused into Kyurem could appear in the wild again, as if you didn't have it. Now it counts as yours, also for the Super Repel.
+- Turning the phone restarted what you were doing, like Professor Oak's welcome. Now nothing restarts.
+- Tapping Home at the bottom from a screen opened from Home, like Settings, didn't take you back. Now it does.
+- With a tall keyboard or a larger display size, "Prof. Oak" could end up drawn over the text box when he asks your name. Now his sprite shrinks to make room. Thanks to Toothless-H for the fix.
 ## 4.0.0
 
 ### New
