@@ -23,6 +23,7 @@ what to improve.
 - **Usage:** all-time counts of what you do in the game, like Pokémon caught, Eggs hatched, missions completed,
   digs in the mine, catches by button (Glyph button, app, widget or notification), and how often you use
   each PC filter, sort order, "Select all" and releases. Only totals: no times, no list of what you did.
+- **Fleeing:** the three species you've passed on ("Flee") the most, and how many times each.
 - **Bag:** how many Incenses, evolution stones and Linking Cords you have.
 
 **What's never sent:** your name or the name you gave Professor Oak, nicknames, your location,
@@ -60,4 +61,4 @@ you, there's no way to tell which ones were yours afterwards.
 
 ## Questions
 
-Open an [issue](https://github.com/ErikPeTo1/glyph-catch/issues) on GitHub.
+Ask on the [Discord server](https://discord.gg/MXMttXBfeF).
